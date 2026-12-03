@@ -26,6 +26,7 @@
   const pt = document.getElementById("pt")!;
   const sq = pt.firstElementChild as HTMLElement;
   let failsafe = 0;
+  let arriving = false; // clicks during arrival navigate normally, no transition
 
   type Rect = { left: number; top: number; width: number; height: number };
   const inView = (r: Rect) => r.width > 0 && r.left >= 0 && r.top >= 0 && r.left + r.width <= innerWidth && r.top + r.height <= innerHeight;
@@ -39,12 +40,14 @@
   const note = (v?: string) => { try { v ? sessionStorage.setItem("pt", v) : sessionStorage.removeItem("pt"); } catch {} };
   const end = () => {
     for (const a of pt.getAnimations({ subtree: true })) a.cancel();
+    pt.style.pointerEvents = "";
     if (pt.matches(":popover-open")) pt.hidePopover();
     html.classList.remove("pt-in");
     document.querySelector(".pt-target")?.classList.remove("pt-target");
   };
 
   async function arrive() {
+    arriving = true;
     try {
       await document.fonts.ready;
       await new Promise(requestAnimationFrame); // layout and hash scroll settled
@@ -62,12 +65,15 @@
         sq.style.transform = `scale(${coverScale(r, innerWidth, innerHeight)})`; // still full pink
       } else place({ left: 0, top: 0, width: innerWidth, height: innerHeight });
       pt.showPopover(); // same frame as removing pt-in, so the cover never blinks
+      pt.style.pointerEvents = "none"; // visible links stay clickable under the transparent cover
       html.classList.remove("pt-in");
       if (!target) { await pt.animate({ opacity: [1, 0] }, { duration: 150, fill: "forwards" }).finished; return; }
       // hold 160ms from navigation start (= the old page's grow end); a slow load has held long enough already
       await new Promise((r) => setTimeout(r, Math.max(0, 160 - performance.now())));
       await sq.animate([{ transform: sq.style.transform }, { transform: "scale(1)" }], { duration: 520, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" }).finished;
-    } finally {
+    } catch {} // a cancelled animation (bfcache restore mid-arrival) rejects .finished
+    finally {
+      arriving = false;
       end();
     }
   }
@@ -79,6 +85,7 @@
     document.addEventListener("click", (e) => {
       const a = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
       if (e.defaultPrevented || !a || !shouldAnimate({ href: a.href, target: a.target, download: a.hasAttribute("download") }, e, location.href)) return;
+      if (arriving) return;
       e.preventDefault();
       if (pt.matches(":popover-open")) return; // already leaving
       // grow from the C dot (the menu's own when the click is in the open menu), else from the click
