@@ -30,13 +30,20 @@
     const ac = new AbortController();
     let done = false;
     // cancel() drops every effect, so each element falls back to its normal CSS, which is the final state
-    const end = () => {
+    const end = (e?: Event) => {
       if (done) return;
       done = true;
       ac.abort();
       for (const a of anims) { a.finished.catch(() => {}); a.cancel(); } // cancel rejects finished; never leave that unhandled
       html.classList.remove("intro-run", "overflow-hidden");
-      layer.remove();
+      if (e?.type !== "pointerdown" && e?.type !== "touchstart") return layer.remove();
+      // a tap's click is hit-tested after this: keep a transparent layer under the finger until it lands, so it never hits a link nobody saw.
+      // Inline styles, since the class rule went with intro-run; always gone within 500ms, and at once for a key or wheel
+      layer.style.cssText = "display:block;position:fixed;inset:0;z-index:60;opacity:0";
+      const gone = new AbortController();
+      const drop = () => { gone.abort(); layer.remove(); };
+      for (const t of ["click", "pointercancel", "keydown", "wheel"]) addEventListener(t, drop, { capture: true, passive: true, signal: gone.signal });
+      setTimeout(drop, 500);
     };
     const play = (els: Iterable<Element>, keyframes: Keyframe[], delay: number, duration: number, easing = "linear", stagger = 0) => {
       let i = 0;
@@ -48,8 +55,8 @@
       html.classList.add("overflow-hidden"); // same scroll lock as the menu
       // any input ends it; the key isn't prevented, so a Tab still lands on the skip link
       for (const t of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(t, end, { capture: true, passive: true, signal: ac.signal });
-      // the big C is the first thing seen: give its webfont a moment to arrive, never long
-      await Promise.race([document.fonts.load('900 1em "Big Shoulders Display"'), new Promise((r) => setTimeout(r, 500))]);
+      // the big C is the first thing seen: give its webfont a moment to arrive (150ms at most, inside the C's own fade)
+      await Promise.race([document.fonts.load('900 1em "Big Shoulders Display"'), new Promise((r) => setTimeout(r, 150))]);
       if (done || getComputedStyle(layer).visibility === "hidden") return; // skipped, or the CSS failsafe already uncovered the page
 
       const mark = layer.querySelector<HTMLElement>(".intro-mark")!;
