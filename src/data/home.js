@@ -8,7 +8,7 @@ import nexusLogo from "../assets/logos/nexus-logo.webp";
 import cncpLogo from "../assets/logos/cncp-logo.webp";
 import icpepLogo from "../assets/logos/icpeppup-logo.webp";
 
-const cream = "#DFDCC9"; // near-black brand colors (OpenAI, Anthropic) stay cream
+const cream = "#DFDCC9"; // near-black brand colors (OpenAI, Notion) stay cream
 
 export const expertise = [
   {
@@ -63,7 +63,7 @@ export const expertise = [
     name: "AI & Automation",
     claim: "I build with AI, and teach people to use it well.",
     logos: [
-      { name: "Anthropic", slug: "anthropic", color: cream },
+      { name: "Claude", slug: "claude", color: "#D97757" },
       { name: "OpenAI", slug: "openai", color: cream },
       { name: "Gemini", slug: "gemini", color: "#8E75B2" },
       { name: "n8n", slug: "n8n", color: "#FF91AC" },
