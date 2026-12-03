@@ -74,8 +74,9 @@ export const expertise = [
     name: "Productivity",
     claim: "I set up the docs, notes and chat that keep a team moving.",
     logos: [
-      // Microsoft 365 has no single-colour mark (its logo is a multicolour loop), so the Microsoft logo stands in (Simple Icons, CC0; user's pick); lit in its blue square's colour
-      { name: "Microsoft 365", slug: "microsoft", color: "#00A4EF" },
+      // Microsoft 365: the 2022 logo from Wikimedia Commons (Microsoft trademark). The file holds a cream silhouette and the real
+      // gradient logo; Expertise.astro crossfades to the gradient when the cell lights (user's pick), so `color` only tints the silhouette
+      { name: "Microsoft 365", slug: "microsoft365", color: "#7B83EB" },
       { name: "Notion", slug: "notion", color: cream },
       { name: "Obsidian", slug: "obsidian", color: "#7C3AED" },
       { name: "Slack", slug: "slack", color: "#E01E5A" },
