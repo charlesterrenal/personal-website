@@ -97,3 +97,12 @@ test("transition cover on every page: hidden popover, top-bar dot hook", () => {
 test("both covers carry the CSS failsafe", () => {
   const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
   assert.match(css, /@keyframes cover-failsafe/); assert.match(css, /\.pt-in [^{]*\.pt[^{]*\{[^}]*cover-failsafe/); });
+
+test("intro layer only on /, hidden from screen readers; hero text unchanged", () => {
+  const h = page("/");
+  assert.equal(count(h, /<div class="intro-layer" aria-hidden="true" data-intro/g), 1);
+  for (const p of ["/blog/", "/events/", "/privacy/"]) assert.equal(page(p).includes("data-intro"), false);
+  assert.equal(count(h, /\sdata-line[\s>]/g), 3); // attributes only: Astro inlines the intro script, whose selectors name them too
+  const text = h.match(/<h1[\s\S]*?<\/h1>/)[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  assert.equal(text, "I build things, and build up the people around them.");
+  assert.equal(count(h, /\sdata-c-mark[\s>]/g), 1); });

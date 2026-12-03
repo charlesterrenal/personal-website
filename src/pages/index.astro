@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Intro from "../components/home/Intro.astro";
 import Hero from "../components/home/Hero.astro";
 import About from "../components/home/About.astro";
 import Expertise from "../components/home/Expertise.astro";
@@ -11,6 +12,8 @@ import Contact from "../components/home/Contact.astro";
 ---
 
 <BaseLayout>
+  {/* body level, outside <main>: its container-type must never become the fixed layer's containing block */}
+  <Intro slot="intro" />
   <Hero />
   <About />
   <Expertise />

@@ -1,0 +1,78 @@
+---
+// Opening intro, first load of the session on / only (prepaint.js adds html.intro-run before first paint): the C mark appears big
+// on a dark layer, its pink square snaps in, it flies into the top bar, the layer fades and the hero assembles itself (~2s).
+// Any input ends it at once. No JS / reduced motion / no intro-run: the layer is display:none and the page is untouched.
+---
+
+<div class="intro-layer" aria-hidden="true" data-intro><div class="intro-bg"></div><span class="intro-mark"><span class="intro-c font-display font-black text-text">C</span><span class="intro-sq"></span></span></div>
+
+<style is:global>
+  /* hidden by default in its own rule, so no selector a browser can't parse can ever show it */
+  .intro-layer { display: none; }
+  /* catches pointer events while it plays; hides itself at 3s if the script never runs */
+  html.intro-run .intro-layer { display: grid; place-items: center; position: fixed; inset: 0; z-index: 60; animation: cover-failsafe 0s linear 3s forwards; }
+  .intro-bg { position: absolute; inset: 0; background: #111; }
+  /* the top bar's 32px C mark (C at 6/-4, 7px square at 24/24), every length scaled by --s */
+  .intro-mark { --s: 6; position: relative; width: calc(var(--s) * 32px); height: calc(var(--s) * 32px); transform-origin: 0 0; }
+  @media (min-width: 768px) { .intro-mark { --s: 8; } }
+  /* start hidden, so the script's first frame doesn't blink them */
+  .intro-c { position: absolute; left: calc(var(--s) * 6px); top: calc(var(--s) * -4px); font-size: calc(var(--s) * 32px); line-height: normal; opacity: 0; }
+  .intro-sq { position: absolute; left: calc(var(--s) * 24px); top: calc(var(--s) * 24px); width: calc(var(--s) * 7px); height: calc(var(--s) * 7px); background: #d24973; transform: scale(0); }
+</style>
+
+<script>
+  const html = document.documentElement;
+  const layer = document.querySelector<HTMLElement>("[data-intro]");
+  if (layer && html.classList.contains("intro-run")) run(layer);
+
+  async function run(layer: HTMLElement) {
+    const anims: Animation[] = [];
+    const ac = new AbortController();
+    let done = false;
+    // cancel() drops every effect, so each element falls back to its normal CSS, which is the final state
+    const end = () => {
+      if (done) return;
+      done = true;
+      ac.abort();
+      for (const a of anims) { a.finished.catch(() => {}); a.cancel(); } // cancel rejects finished; never leave that unhandled
+      html.classList.remove("intro-run", "overflow-hidden");
+      layer.remove();
+    };
+    const play = (els: Iterable<Element>, keyframes: Keyframe[], delay: number, duration: number, easing = "linear", stagger = 0) => {
+      let i = 0;
+      for (const el of els) anims.push(el.animate(keyframes, { delay: delay + i++ * stagger, duration, easing, fill: "both" }));
+    };
+    const $ = (s: string) => document.querySelectorAll(s);
+    try {
+      if (scrollY !== 0) return;
+      html.classList.add("overflow-hidden"); // same scroll lock as the menu
+      // any input ends it; the key isn't prevented, so a Tab still lands on the skip link
+      for (const t of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(t, end, { capture: true, passive: true, signal: ac.signal });
+      // the big C is the first thing seen: give its webfont a moment to arrive, never long
+      await Promise.race([document.fonts.load('900 1em "Big Shoulders Display"'), new Promise((r) => setTimeout(r, 500))]);
+      if (done || getComputedStyle(layer).visibility === "hidden") return; // skipped, or the CSS failsafe already uncovered the page
+
+      const mark = layer.querySelector<HTMLElement>(".intro-mark")!;
+      const m = mark.getBoundingClientRect();
+      const t = document.querySelector("[data-c-mark]")!.getBoundingClientRect();
+      const out = "ease-out", rise = "cubic-bezier(.16,1,.3,1)";
+      play(mark.querySelectorAll(".intro-c"), [{ opacity: 0 }, { opacity: 1 }], 0, 150);
+      play(mark.querySelectorAll(".intro-sq"), [{ transform: "scale(0)" }, { transform: "scale(1)" }], 250, 120, "cubic-bezier(0.3, 1.6, 0.6, 1)");
+      play([mark], [{ transform: "none" }, { transform: `translate(${t.left - m.left}px, ${t.top - m.top}px) scale(${t.width / m.width})` }], 600, 500, "cubic-bezier(.65,0,.35,1)");
+      // the real mark swaps in the moment the flying one lands
+      play($("[data-c-mark]"), [{ opacity: 0 }, { opacity: 0, offset: 0.999 }, { opacity: 1 }], 0, 1100);
+      play([mark], [{ opacity: 1 }, { opacity: 1, offset: 0.999 }, { opacity: 0 }], 0, 1100);
+      play(layer.querySelectorAll(".intro-bg"), [{ opacity: 1 }, { opacity: 0 }], 1000, 300);
+      play($(matchMedia("(min-width: 768px)").matches ? ".morph-nav li" : "[data-topbar] .menu-sq"), [{ opacity: 0, transform: "translateX(16px)" }, { opacity: 1, transform: "none" }], 1050, 300, out, 40);
+      play($(".hero .photo"), [{ opacity: 0, transform: "translateX(40px)" }, { opacity: 1, transform: "none" }], 1100, 500, out);
+      play($(".hero [data-line] > span"), [{ transform: "translateY(110%)" }, { transform: "none" }], 1200, 500, rise, 80);
+      play($(".hero .intro > p, .hero .intro > a"), [{ opacity: 0 }, { opacity: 1 }], 1500, 300);
+      play($(".hero [data-marquee]"), [{ transform: "translateY(100%)" }, { transform: "none" }], 1500, 500, rise);
+      await Promise.all(anims.map((a) => a.finished));
+    } catch {
+      // a cancelled animation rejects its finished promise; any other error just ends the intro
+    } finally {
+      end();
+    }
+  }
+</script>

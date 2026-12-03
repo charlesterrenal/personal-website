@@ -26,9 +26,9 @@ const name = "CHARLES VINCENT TERRENAL ·";
 
   <div class="intro container-site absolute inset-x-0 z-10 flex flex-col items-start gap-5 md:gap-6">
     <h1 class="t-h2 font-medium">
-      <span class="block">I build things,</span>
-      <span class="block">and build up the people</span>
-      <span class="block">around them.</span>
+      <span class="block overflow-clip" data-line><span class="inline-block">I build things,</span></span>
+      <span class="block overflow-clip" data-line><span class="inline-block">and build up the people</span></span>
+      <span class="block overflow-clip" data-line><span class="inline-block">around them.</span></span>
     </h1>
     <p class="t-body text-muted">Currently at <span class="font-medium text-text">StellarPH</span></p>
     <a href="#work" class="flex min-h-11 items-center text-[16px] font-medium text-accent-text underline md:min-h-0 md:text-[17px]">See my work<span aria-hidden="true">&nbsp;→</span></a>
@@ -52,6 +52,8 @@ const name = "CHARLES VINCENT TERRENAL ·";
   .photo { inset: 0 0 auto 0; height: calc(540px - (844px - var(--h))); }
   .fade { background: linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.85) 82%, #111 100%); }
   .intro { top: calc(490px - (844px - var(--h))); }
+  /* statement lines: masks for the opening intro (Intro.astro); the margin keeps descenders uncut at rest */
+  [data-line] { overflow-clip-margin: 0.15em; }
   .marquee { height: 0.82em; } /* ~18% of the line box cut at the bottom, as in Figma */
   .track { margin-left: -0.06em; animation: marquee 90s linear infinite; }
   .track span { padding-right: 0.3em; }
