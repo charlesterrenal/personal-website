@@ -16,10 +16,11 @@ const name = "CHARLES VINCENT TERRENAL ·";
 
 <section class="hero relative overflow-hidden">
   <div class="photo absolute">
-    {/* one <img> per crop, toggled by the same CSS breakpoints as the layout; lazy so hidden crops are never fetched */}
-    <img src={p.src} width={p.attributes.width} height={p.attributes.height} alt={alt} class="size-full object-cover object-bottom md:hidden" />
-    <img src={t.src} width={t.attributes.width} height={t.attributes.height} alt={alt} class="hidden size-full object-cover object-bottom md:block lg:hidden" />
-    <img src={d.src} width={d.attributes.width} height={d.attributes.height} alt={alt} class="hidden size-full object-cover object-bottom lg:block" />
+    <picture class="block h-full">
+      <source media="(min-width: 1024px)" srcset={d.src} width={d.attributes.width} height={d.attributes.height} />
+      <source media="(min-width: 768px)" srcset={t.src} width={t.attributes.width} height={t.attributes.height} />
+      <img src={p.src} width={p.attributes.width} height={p.attributes.height} alt={alt} class="size-full object-cover object-bottom" fetchpriority="high" />
+    </picture>
     <div class="fade absolute inset-0"></div>
   </div>
 
