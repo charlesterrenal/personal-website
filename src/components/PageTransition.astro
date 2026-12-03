@@ -7,12 +7,16 @@
 <div id="pt" popover="manual" aria-hidden="true" class="pt"><div class="pt-sq"></div></div>
 
 <style is:global>
-  .pt { inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; }
+  /* hidden by default: browsers without the Popover API have no UA rule hiding it. Separate rules, so a selector they can't parse drops only its own rule */
+  .pt { display: none; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; }
+  .pt:popover-open { display: block; }
   /* scales about its center (coverScale assumes that); JS sets left/top/width/height */
   .pt-sq { position: fixed; background: #d24973; }
   /* arrival, before any JS: full-screen pink; hides itself at 3s if the script never runs */
   html.pt-in .pt { display: block; z-index: 2147483647; position: fixed; animation: cover-failsafe 0s linear 3s forwards; }
   html.pt-in .pt-sq { inset: 0; }
+  /* jump straight to a #hash target on arrival (global.css smooth-scrolls), so the landing square is measured where it rests */
+  html.pt-in { scroll-behavior: auto; }
 </style>
 
 <script>
@@ -45,6 +49,7 @@
       await document.fonts.ready;
       await new Promise(requestAnimationFrame); // layout and hash scroll settled
       if (getComputedStyle(pt).visibility === "hidden") return; // the CSS failsafe already uncovered the page (slow fonts)
+      if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); // instant: pt-in sets scroll-behavior auto
       const dot = document.querySelector<HTMLElement>("[data-topbar] [data-c-dot]");
       const home = location.pathname === "/" && !location.hash;
       const target = [...(home ? [] : document.querySelectorAll<HTMLElement>(".sh-square")), dot].find((el) => el && inView(box(el)));
@@ -67,7 +72,8 @@
     }
   }
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.remove("pt-in");
+  // no Popover API (Safari < 17, old Firefox ESR): plain navigation, like reduced motion
+  if (!("showPopover" in pt) || matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.remove("pt-in");
   else {
     // on document (bubble), so MobileMenu's own link handler has already called dialog.close()
     document.addEventListener("click", (e) => {
@@ -82,14 +88,18 @@
         const [x, y] = e.detail ? [e.clientX, e.clientY] : [l.left + l.width / 2, l.top + l.height / 2]; // detail 0: keyboard
         r = { left: x - 3.5, top: y - 3.5, width: 7, height: 7 };
       }
-      pt.showPopover();
-      place(r);
-      sq.animate([{ transform: "scale(1)" }, { transform: `scale(${coverScale(r, innerWidth, innerHeight)})` }], { duration: 520, easing: "cubic-bezier(.7,0,.84,0)", fill: "forwards" }).onfinish = () => {
-        note(String(Date.now()));
-        location.href = a.href;
-        // navigation didn't happen (aborted, 204): uncover
-        failsafe = setTimeout(() => { note(); end(); }, 4000);
-      };
+      try {
+        pt.showPopover();
+        place(r);
+        sq.animate([{ transform: "scale(1)" }, { transform: `scale(${coverScale(r, innerWidth, innerHeight)})` }], { duration: 520, easing: "cubic-bezier(.7,0,.84,0)", fill: "forwards" }).onfinish = () => {
+          note(String(Date.now()));
+          location.href = a.href;
+          // navigation didn't happen (aborted, 204): uncover
+          failsafe = setTimeout(() => { note(); end(); }, 4000);
+        };
+      } catch {
+        location.href = a.href; // never swallow the click
+      }
     });
     // restored from bfcache: never show a leftover cover
     addEventListener("pageshow", (e) => { if (e.persisted) { clearTimeout(failsafe); note(); end(); } });
