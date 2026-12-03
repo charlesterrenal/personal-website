@@ -57,20 +57,30 @@ const { current, links } = Astro.props;
 
 <style>
   @media (prefers-reduced-motion: no-preference) {
-    .menu[open] {
-      animation: menu-fade 150ms ease-out;
+    /* transitions (not keyframes) so close() animates too; overlay/display keep the dialog painted until done */
+    .menu {
+      opacity: 0;
+      transition: opacity 150ms ease-out, overlay 150ms allow-discrete, display 150ms allow-discrete;
+    }
+    .menu[open] { opacity: 1; }
+    @starting-style {
+      .menu[open] { opacity: 0; }
+    }
+    .menu nav li {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 150ms, transform 150ms ease-in;
     }
     .menu[open] nav li {
-      animation: menu-rise 150ms ease-out backwards;
+      opacity: 1;
+      transform: none;
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
     }
-    .menu[open] nav li:nth-child(2) { animation-delay: 40ms; }
-    .menu[open] nav li:nth-child(3) { animation-delay: 80ms; }
-  }
-  @keyframes menu-fade {
-    from { opacity: 0; }
-  }
-  @keyframes menu-rise {
-    from { opacity: 0; transform: translateY(12px); }
+    .menu[open] nav li:nth-child(2) { transition-delay: 40ms; }
+    .menu[open] nav li:nth-child(3) { transition-delay: 80ms; }
+    @starting-style {
+      .menu[open] nav li { opacity: 0; transform: translateY(12px); }
+    }
   }
 </style>
 
