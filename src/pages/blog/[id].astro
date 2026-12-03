@@ -1,17 +1,32 @@
 ---
 import { render } from "astro:content";
-import PostLayout from "../../layouts/PostLayout.astro";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import PostNav from "../../components/PostNav.astro";
 import { getPublished } from "../../lib/collections.js";
+import { formatDate } from "../../lib/dates.js";
 
 export async function getStaticPaths() {
-  const posts = await getPublished("blog");
-  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+  const posts = await getPublished("blog"); // newest first
+  const link = (p) => p && { href: `/blog/${p.id}/`, title: p.data.title };
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: link(posts[i - 1]), older: link(posts[i + 1]) },
+  }));
 }
 
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
+const { data } = post;
 const { Content } = await render(post);
 ---
 
-<PostLayout title={post.data.title} date={post.data.date} description={post.data.description} meta={post.data.tags} back={{ href: "/blog/", label: "blog" }}>
+<ArticleLayout
+  title={data.title}
+  description={data.description}
+  back={{ href: "/blog/", label: "All posts" }}
+  facts={[formatDate(data.date)]}
+  tags={data.tags}
+  cover={data.cover && { src: data.cover, alt: data.coverAlt }}
+>
   <Content />
-</PostLayout>
+  <PostNav slot="after" older={older} newer={newer} />
+</ArticleLayout>

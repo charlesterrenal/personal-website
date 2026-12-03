@@ -1,0 +1,62 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "./BaseLayout.astro";
+import "../styles/prose.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  back: { href: string; label: string };
+  facts: string[];
+  tags?: string[];
+  cover?: { src: ImageMetadata; alt: string };
+  photos?: { src: ImageMetadata; alt: string }[];
+  links?: { href: string; label: string; external?: boolean }[];
+}
+
+const { title, description, back, facts, tags = [], cover, photos = [], links = [] } = Astro.props;
+// reading column: fixed 680 (desktop) / 600 (tablet) / full (phone)
+const column = "mx-auto w-full md:max-w-[600px] lg:max-w-[680px]";
+---
+
+<BaseLayout title={`${title} - Charles Terrenal`} description={description} type="article" current={back.href === "/blog/" ? "blog" : "events"}>
+  <article class="container-site py-section">
+    <header class:list={[column, "mb-10 md:mb-12 lg:mb-16"]}>
+      <a href={back.href} class="flex min-h-11 items-center self-start t-small text-muted transition-colors hover:text-text md:min-h-0">← {back.label}</a>
+      <h1 class="t-h1 mt-4 md:mt-10">{title}</h1>
+      <div class="mt-6 flex flex-col gap-2 md:mt-10">
+        {facts.map((fact) => <p class="t-small text-muted">{fact}</p>)}
+        {tags.length > 0 && (
+          <ul class="flex flex-wrap gap-x-5 t-label">
+            {tags.map((tag) => <li>{tag}</li>)}
+          </ul>
+        )}
+      </div>
+    </header>
+    {cover && (
+      <Image src={cover.src} alt={cover.alt} widths={[640, 1280, 2480]} sizes="(min-width: 1440px) 1240px, 100vw" loading="eager" class="mb-10 aspect-[2/1] w-full object-cover md:mb-12 lg:mb-16" />
+    )}
+    {photos.length > 0 && (
+      <div class:list={[column, "mb-10 grid grid-cols-1 gap-3 md:mb-12 lg:mb-16"]}>
+        {photos.map((photo) => (
+          <Image src={photo.src} alt={photo.alt} widths={[640, 1280]} sizes="(min-width: 768px) 680px, 100vw" class="w-full" />
+        ))}
+      </div>
+    )}
+    <div class:list={[column, "prose"]}>
+      <slot />
+    </div>
+    {links.length > 0 && (
+      <ul class:list={[column, "mt-10 flex flex-col"]}>
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="flex min-h-11 items-center self-start t-small text-accent-text underline transition-colors hover:text-text md:min-h-0" {...(l.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+              {l.label}{l.external && <><span aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (opens in a new tab)</span></>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <slot name="after" />
+  </article>
+</BaseLayout>
