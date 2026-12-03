@@ -5,7 +5,8 @@
 /*
   Breakpoints: phone < 768, tablet 768-1023 (md), desktop >= 1024 (lg).
   Desktop is the 1440 design scaled by 100vw/1440 between 1024 and 1440:
-  clamp(X * 1024/1440, X/14.4 vw, X). Above 1440 nothing grows; .container-site centers.
+  clamp(X * 1024/1440, X/14.4 vw, X), except .t-h1/.t-h2 whose floors stay at 56/38 so they never dip
+  below phone/tablet sizes. Above 1440 nothing grows; .container-site centers.
 */
 :root {
   --pad: 24px;
@@ -87,8 +88,8 @@
   @media (min-width: 1024px) {
     .t-display { font-size: clamp(213.33px, 20.833vw, 300px); }
     .t-section { font-size: clamp(79.64px, 7.778vw, 112px); }
-    .t-h1 { font-size: clamp(45.51px, 4.444vw, 64px); }
-    .t-h2 { font-size: clamp(31.29px, 3.056vw, 44px); }
+    .t-h1 { font-size: clamp(56px, 4.444vw, 64px); }
+    .t-h2 { font-size: clamp(38px, 3.056vw, 44px); }
   }
 }
 

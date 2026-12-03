@@ -36,8 +36,8 @@ const { current, links } = Astro.props;
         ))}
       </ul>
     </nav>
-    <div class="mt-auto flex flex-col gap-4 pt-10">
-      <a href={`mailto:${email}`} class="font-display text-[28px] font-black leading-7 tracking-[-0.01em] text-accent-text underline transition-colors hover:text-text">{email}</a>
+    <div class="mt-auto flex flex-col gap-2 pt-10">
+      <a href={`mailto:${email}`} class="flex min-h-11 items-center self-start font-display text-[28px] font-black leading-7 tracking-[-0.01em] text-accent-text underline transition-colors hover:text-text">{email}</a>
       <ul class="flex flex-wrap gap-x-6">
         {socials.map((s) => (
           <li>
