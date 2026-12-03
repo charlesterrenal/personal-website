@@ -48,3 +48,8 @@ test("photo viewer: exactly one labelled dialog on /events/ and the recap", () =
   for (const p of ["/events/", "/events/example-event/"]) { const h = page(p);
     assert.equal(count(h, /<dialog id="photo-viewer"/g), 1);
     assert.match(h, /<dialog id="photo-viewer"[^>]*aria-label="Photo viewer"/); } });
+
+test("/: one h1, decorative marquee hidden, about and expertise sections", () => { const h = page("/");
+  assert.equal(count(h, /<h1/g), 1);
+  assert.match(h, /data-marquee[^>]*aria-hidden="true"|aria-hidden="true"[^>]*data-marquee/);
+  assert.match(h, /id="about"/); assert.match(h, /id="expertise"/); });

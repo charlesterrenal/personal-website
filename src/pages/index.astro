@@ -1,9 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/home/Hero.astro";
+import About from "../components/home/About.astro";
+import Expertise from "../components/home/Expertise.astro";
 import App from "../App.jsx";
 ---
 
 <BaseLayout>
   <link slot="head" rel="preload" as="image" href="/images/email-avatar.jpeg" />
+  <Hero />
+  <About />
+  <Expertise />
+  <!-- interim: 9b/9c replace the rest of the old app -->
   <App client:only="react" />
 </BaseLayout>

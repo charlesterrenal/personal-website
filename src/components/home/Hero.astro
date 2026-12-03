@@ -1,0 +1,72 @@
+---
+import { getImage } from "astro:assets";
+import desktop from "../../assets/home/hero-desktop.jpg";
+import tablet from "../../assets/home/hero-tablet.jpg";
+import phone from "../../assets/home/hero-phone.jpg";
+
+// photos are exported from Figma with crop baked in (faces on the LED screen stay out of frame); the fades are CSS
+const [d, t, p] = await Promise.all([
+  getImage({ src: desktop, format: "webp", width: 1240, quality: 80 }),
+  getImage({ src: tablet, format: "webp", width: 840, quality: 80 }),
+  getImage({ src: phone, format: "webp", width: 780, quality: 80 }),
+]);
+const name = "CHARLES VINCENT TERRENAL ·";
+---
+
+<section class="hero relative overflow-hidden">
+  <div class="photo absolute">
+    <picture>
+      <source media="(min-width: 1024px)" srcset={d.src} width={d.attributes.width} height={d.attributes.height} />
+      <source media="(min-width: 768px)" srcset={t.src} width={t.attributes.width} height={t.attributes.height} />
+      <img src={p.src} width={p.attributes.width} height={p.attributes.height} alt="Charles speaking into a microphone on stage at a tech event." class="size-full object-cover object-bottom" fetchpriority="high" />
+    </picture>
+    <div class="fade absolute inset-0"></div>
+  </div>
+
+  <div class="intro container-site absolute inset-x-0 z-10 flex flex-col items-start gap-5 md:gap-6">
+    <h1 class="t-h2 font-medium">
+      <span class="block">I build things,</span>
+      <span class="block">and build up the people</span>
+      <span class="block">around them.</span>
+    </h1>
+    <p class="t-body text-muted">Currently at <span class="font-medium text-text">StellarPH</span></p>
+    <a href="#work" class="flex min-h-11 items-center text-[16px] font-medium text-accent-text underline md:min-h-0 md:text-[17px]">See my work →</a>
+  </div>
+
+  <div class="marquee t-display absolute bottom-0 left-0 w-full overflow-hidden text-text" data-marquee aria-hidden="true">
+    <div class="track flex w-max whitespace-nowrap">
+      <span>{name}</span><span>{name}</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* u = one px of the 1440 design; scales down to 71% at 1024 */
+  .hero {
+    --u: clamp(0.7111px, 0.06944vw, 1px);
+    height: 844px;
+    margin-top: -68px; /* top bar sits over the hero */
+  }
+  .photo { inset: 0 0 auto 0; height: 540px; }
+  .fade { background: linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.85) 82%, #111 100%); }
+  .intro { top: 490px; }
+  .marquee { height: 0.82em; } /* ~18% of the line box cut at the bottom, as in Figma */
+  .track { margin-left: -0.06em; animation: marquee 90s linear infinite; }
+  .track span { padding-right: 0.3em; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  @media (min-width: 768px) {
+    .hero { height: 1024px; margin-top: -72px; }
+    .photo { inset: 0 0 0 auto; width: 420px; height: auto; }
+    .fade { background: linear-gradient(90deg, #111 0%, rgba(17,17,17,.85) 25%, rgba(17,17,17,0) 50%), linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.75) 80%, #111 100%); }
+    .intro { top: 360px; }
+  }
+  @media (min-width: 1024px) {
+    .hero { height: calc(820 * var(--u)); }
+    .photo { width: calc(620 * var(--u)); }
+    .intro { top: calc(230 * var(--u)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
+  }
+</style>

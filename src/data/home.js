@@ -1,0 +1,114 @@
+// Homepage content. Sections (src/components/home/) read from here.
+// Logo `slug` = file in src/icons/; `color` = brand hex shown on hover / when the row is lit.
+// `slug: null` = no usable official SVG, so the name shows as text (shortcut: replace when one is found).
+const cream = "#DFDCC9"; // near-black brand colors (OpenAI, Anthropic) stay cream
+
+export const expertise = [
+  {
+    name: "Networking",
+    claim: "I've worked on enterprise networks, on site and remote.",
+    logos: [
+      { name: "Cisco", slug: "cisco", color: "#1BA0D7" },
+      { name: "Fortinet", slug: "fortinet", color: "#EE3124" },
+      { name: "Linux", slug: "linux", color: "#FCC624" },
+      { name: "GNS3", slug: null, color: cream },
+      { name: "EVE-NG", slug: null, color: cream },
+      { name: "Wireshark", slug: "wireshark", color: "#1679A7" },
+    ],
+  },
+  {
+    name: "Homelab",
+    claim: "I run my own server at home and watch it like production.",
+    logos: [
+      { name: "Proxmox", slug: "proxmox", color: "#E57000" },
+      { name: "Docker", slug: "docker", color: "#6172FF" },
+      { name: "Portainer", slug: "portainer", color: "#13BEF9" },
+      { name: "Tailscale", slug: "tailscale", color: "#ECEAE3" },
+      { name: "Cloudflare", slug: "cloudflare", color: "#F38020" },
+      { name: "nginx", slug: "nginx", color: "#009639" },
+      { name: "Uptime Kuma", slug: "uptimekuma", color: "#5CDD8B" },
+      { name: "bash", slug: "gnubash", color: "#4EAA25" },
+    ],
+  },
+  {
+    name: "Web & IoT",
+    claim: "I ship web apps on real deadlines, and sometimes the hardware too.",
+    logos: [
+      { name: "Next.js", slug: "nextdotjs", color: "#ECEAE3" },
+      { name: "React", slug: "react", color: "#61DAFB" },
+      { name: "Supabase", slug: "supabase", color: "#3FCF8E" },
+      { name: "Vercel", slug: "vercel", color: "#ECEAE3" },
+      { name: "FastAPI", slug: "fastapi", color: "#009688" },
+      { name: "Espressif", slug: "espressif", color: "#E7352C" },
+      { name: "MQTT", slug: "mqtt", color: "#ECEAE3" },
+    ],
+  },
+  {
+    name: "AI & Automation",
+    claim: "I build with AI, and teach people to use it well.",
+    logos: [
+      { name: "Python", slug: "python", color: "#3776AB" },
+      { name: "n8n", slug: "n8n", color: "#FF91AC" },
+      { name: "OpenAI", slug: "openai", color: cream },
+      { name: "Anthropic", slug: "anthropic", color: cream },
+      { name: "Gemini", slug: "gemini", color: "#8E75B2" },
+      { name: "OpenRouter", slug: "openrouter", color: "#94A3B8" },
+    ],
+  },
+];
+
+// Placeholders from the Figma Work frame until projects are picked.
+export const work = Array.from({ length: 3 }, () => ({
+  image: "[PROJECT IMAGE]",
+  year: "[Year]",
+  name: "[Project name]",
+  line: "[One line: what it does and who it's for.]",
+  stack: ["[logo]", "[logo]", "[logo]", "[logo]"],
+}));
+
+export const experience = [
+  {
+    company: "StellarPH",
+    logo: "/images/stellar-logo.webp",
+    url: "https://stellarph.io",
+    dates: "Jun 2026 – present",
+    role: "Tech Team",
+    line: "Led intern delivery of HackathonsPH through launch and shipped PH100 2026 on a fixed deadline.",
+  },
+  {
+    company: "ST Telemedia GDC",
+    logo: "/images/stt-logo.webp", // 9b swaps in the STTGDC SVG
+    url: "https://www.sttelemediagdc.com/ph-en/",
+    dates: "Feb – May 2026",
+    role: "Network & Security",
+    line: "Configured Cisco 9200 switches, built a Proxmox syslog server over VPN, and three AppSheet apps.",
+  },
+  {
+    company: "Nexus Technologies",
+    logo: "/images/nexus-logo.webp",
+    url: "https://nexustech.com.ph",
+    dates: "Jul – Sep 2025",
+    role: "Solutions & Services",
+    line: "Serviced 400+ thermal printers and inspected networks across five client sites.",
+  },
+];
+
+export const communities = [
+  {
+    name: "ICPEP.SE PUP Manila",
+    role: "AVP Internal",
+    line: "Internal affairs, paperwork, and updates for the CpE student body.",
+    color: "#E5482A",
+    url: "https://www.facebook.com/ICPEP.SE.PUPManila",
+    logo: "/images/icpeppup-logo.webp",
+  },
+  {
+    name: "CNCP",
+    role: "[Role]",
+    line: "[One line]",
+    color: "#7B5CFF",
+    url: "https://www.linkedin.com/company/cncp-mnl/",
+    logo: "/images/cncp-logo.webp",
+  },
+  { name: "[Community]", role: "[Role]", line: "[One line]", color: "#D24973", url: null, logo: null },
+];

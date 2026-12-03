@@ -1,0 +1,44 @@
+---
+import { Image } from "astro:assets";
+import katakuri from "../../assets/home/katakuri.jpg";
+import cracks from "../../assets/home/cracks.svg";
+
+const offClock = [
+  "I read One Piece as manga, not anime.",
+  "My favorite character is Katakuri. The pink on this site is his.",
+  "I hate bulky tech, so I picked a smaller laptop and phone.",
+];
+---
+
+<section id="about" data-reveal class="container-site py-section">
+  <div class="grid [--g:clamp(28.4px,2.778vw,40px)] lg:grid-cols-[minmax(0,520fr)_minmax(0,600fr)] lg:gap-x-[clamp(85.33px,8.333vw,120px)]">
+    <h2 class="t-section lg:col-start-1">About</h2>
+    <p class="t-h3 mt-4 max-w-[600px] md:mt-5 lg:col-start-1 lg:row-start-2 lg:mt-[var(--g)]">I usually don't have the title. I'm just the one who speaks up first.</p>
+
+    <div class="mt-10 flex max-w-[600px] flex-col gap-5 md:mt-12 md:gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mt-[var(--g)] lg:gap-7">
+      <p>What pulls me in isn't getting something to work. It's <em>how</em> I get it there. I'm in love with that process. And I don't do anything halfway: once I start something, I see it through.</p>
+      <p>Pressure is part of anything worth doing, and I've come to see it as a blessing. When a team is struggling, I want to be in it with them first, feeling what they feel. Then, when it matters, I take the lead, because people follow an example. Making the call under pressure is what builds a leader, and that's who I'm working to become.</p>
+      <p>I want to become a network engineer, and one day lead a community and a startup of my own. For now, I'm building connections and putting my work out there.</p>
+    </div>
+
+    <figure class="mt-12 flex flex-col gap-5 md:mt-14 md:flex-row md:gap-[88px] lg:col-start-1 lg:row-start-3 lg:mt-[var(--g)] lg:flex-col lg:gap-5">
+      <div class="relative aspect-[520/280] w-full shrink-0 md:w-[340px] lg:w-full">
+        <img src={cracks.src} alt="" aria-hidden="true" class="cracks pointer-events-none absolute max-w-none" />
+        <Image src={katakuri} alt="Close-up manga panel of Katakuri from One Piece, scarred and narrow-eyed." width={1040} quality={80} class="absolute inset-0 size-full object-cover object-bottom" />
+        <div class="absolute inset-x-0 bottom-0 h-[25.7%] bg-gradient-to-b from-bg/0 to-bg/95"></div>
+      </div>
+      <figcaption class="min-w-0 flex-1 overflow-hidden">
+        <p class="t-label text-accent-text" style="letter-spacing:0">Off the clock</p>
+        <ul class="t-small mt-2.5 flex flex-col gap-1.5 text-muted">
+          {offClock.map((line) => <li>{line}</li>)}
+        </ul>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* 720x400 crack art over the 520x280 strip: -100/-60 offsets, in % so it scales with the strip */
+  .cracks { left: -19.23%; top: -21.43%; width: 138.46%; height: 142.86%; animation: glow 4s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+</style>

@@ -1,0 +1,29 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="724" height="400" viewBox="0 0 724 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Cracks (hairline, faint glow)" filter="url(#filter0_d_0_4)">
+<g clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M620 130L632.2 137.8L651.8 131.4L667.3 136.9L686.4 126.4L710.8 134.9" stroke-width="0.75" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.9"/>
+<path id="Vector_2" d="M630 268.6L638.1 259.7L649.7 256.5L660.1 242.8" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
+<path id="Vector_3" d="M684.3 281.6L698.9 291.8L701.9 314" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
+<path id="Vector_4" d="M620 260L630 268.6L648.9 265.8L662.7 273.4L673.8 271L684.3 281.6" stroke-width="0.75" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.9"/>
+<path id="Vector_5" d="M56.1 235.4L37.1 246.6" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
+<path id="Vector_6" d="M100 240L88.9 233.7L70.5 243.8L56.1 235.4L41.1 242.9" stroke-width="0.75" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.9"/>
+<path id="Vector_7" d="M653.4 367.9L674.3 356.2L690.2 361.5" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
+<path id="Vector_8" d="M687.7 387.7L711 381.4L723.9 384.1" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
+<path id="Vector_9" d="M620 340L641.5 345.5L653.4 367.9L665.7 371.4L670.5 381.9L687.7 387.7" stroke-width="0.75" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.9"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_4" x="-4" y="-4" width="728" height="408" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.823529 0 0 0 0 0.286275 0 0 0 0 0.45098 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_4" result="shape"/>
+</filter>
+<clipPath id="clip0_0_4">
+<rect width="720" height="400" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,20 @@
+---
+// Section entrance: `data-reveal` on an element fades + lifts it once when ~15% is visible. Hidden state only exists after this script runs (no-JS and reduced motion see everything).
+---
+
+<script>
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("reveal-ready");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("is-revealed");
+          io.unobserve(e.target);
+        }
+      },
+      { threshold: 0.15 },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+  }
+</script>
