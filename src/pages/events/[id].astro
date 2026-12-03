@@ -20,4 +20,7 @@ const links = [
 
 <ArticleLayout title={data.title} back={{ href: "/events/", label: "All events" }} facts={[formatDate(data.date), data.role, data.event, data.location].filter(Boolean)} photos={data.photos} links={links}>
   <Content />
+  <div slot="after" class="mt-10 border-t border-border pt-6 md:mt-12 md:pt-10 lg:mt-16">
+    <a href="/events/" class="flex min-h-11 items-center self-start t-small text-accent-text transition-colors hover:text-text md:min-h-0">← All events</a>
+  </div>
 </ArticleLayout>

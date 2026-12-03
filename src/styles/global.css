@@ -29,6 +29,7 @@
 }
 
 @layer base {
+  body { overflow-x: clip; }
   html {
     color-scheme: dark;
     background-color: theme("colors.bg");
@@ -111,8 +112,9 @@
 }
 
 @layer components {
-  /* runs a block to the screen's right edge: past the side padding and, above 1440, past the centered container */
+  /* runs a block to the body's right edge: past the side padding and, above 1440, past the centered container; cqw (main's width) not vw, so a classic scrollbar doesn't cause sideways scroll */
+  main { container-type: inline-size; }
   .bleed-r {
-    margin-right: calc(-1 * var(--pad) - max(0px, (100vw - 1440px) / 2));
+    margin-right: calc(-1 * var(--pad) - max(0px, (100cqw - 1440px) / 2));
   }
 }

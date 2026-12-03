@@ -21,30 +21,31 @@ const { label, peek = false, class: className } = Astro.props;
 </div>
 
 <script>
-  // peek rows: dim the partly visible next item and make it, and the arrow, step the row by one item
+  // peek rows: dim the item clipped on the right and make it, and the arrow, step the row forward by one item
+  // expects its items as direct children of the track (no wrapper elements)
   for (const row of document.querySelectorAll<HTMLElement>(".scroll-row[data-peek]")) {
     const track = row.querySelector<HTMLElement>("[data-track]")!;
     const next = row.querySelector<HTMLButtonElement>("[data-next]")!;
     const items = [...track.children] as HTMLElement[];
-    const step = (item: HTMLElement) => {
+    const clipped = (i: HTMLElement) => i.getBoundingClientRect().right > track.getBoundingClientRect().right + 1;
+    const update = () => {
+      const edge = track.getBoundingClientRect().right;
+      // dim only the item peeking in from the right, not ones still fully off-screen
+      for (const i of items) i.toggleAttribute("data-dim", clipped(i) && i.getBoundingClientRect().left < edge);
+      next.hidden = !items.some(clipped);
+    };
+    const step = () => {
+      const item = items.find(clipped);
+      if (!item) return;
       const left = item.getBoundingClientRect().left - track.getBoundingClientRect().left;
       track.scrollBy({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) e.target.toggleAttribute("data-dim", e.intersectionRatio < 0.98);
-        next.hidden = !items.some((i) => i.hasAttribute("data-dim"));
-      },
-      { root: track, threshold: [0.98] },
-    );
-    items.forEach((i) => io.observe(i));
-    next.addEventListener("click", () => {
-      const dim = items.find((i) => i.hasAttribute("data-dim"));
-      if (dim) step(dim);
-    });
+    track.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
+    next.addEventListener("click", step);
     track.addEventListener("click", (e) => {
-      const item = items.find((i) => i.hasAttribute("data-dim") && i.contains(e.target as Node));
-      if (item) { e.preventDefault(); e.stopPropagation(); step(item); }
+      if (items.some((i) => i.hasAttribute("data-dim") && i.contains(e.target as Node))) { e.preventDefault(); e.stopPropagation(); step(); }
     }, true);
   }
 </script>
