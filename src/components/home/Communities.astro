@@ -1,139 +1,62 @@
 ---
 import { Image } from "astro:assets";
 import SectionHeader from "../SectionHeader.astro";
+import Carousel from "../Carousel.astro";
 import { communities } from "../../data/home.js";
 import standIn from "../../assets/home/community-stand-in.png"; // stand-in: Figma uses the PH100 talk photo on every slide
 
 // the slide shown focused at load, so a neighbor peeks on both sides
 const start = Math.min(1, communities.length - 1);
-const arrow = "M8 28h40M31 11l17 17-17 17";
 ---
 
 <section id="communities" data-reveal class="py-section">
   <div class="container-site"><SectionHeader title="Communities" tagline="The people I build with." /></div>
-  <div class="cm relative" data-carousel data-start={start}>
-    <ul data-track tabindex="0" aria-label="Communities" class="cm-track relative flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {
-        communities.map((c, i) => (
-          <li class="cm-slide relative shrink-0" data-focus={i === start ? "" : undefined} style={`--c:${c.color}`}>
-            <Image src={standIn} alt="Speaking at a PH100 event, pointing at a screen of photos" widths={[480, 720, 768]} sizes="(min-width: 1024px) 720px, 560px" format="webp" class="cm-img absolute inset-0 size-full object-cover" />
-            <span aria-hidden="true" class="cm-tint absolute inset-0" />
-            <span aria-hidden="true" class="cm-fade absolute inset-x-0 bottom-0 h-[60%]" />
-            <div class="cm-cap absolute inset-x-5 bottom-5 flex flex-col gap-1.5 md:inset-x-8 md:bottom-7">
-              <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[clamp(48px,4.444vw,64px)]">{c.name}</h3>
-              <p class="flex items-center gap-2.5 text-base md:text-lg">
-                {c.logo && <img src={c.logo} alt="" width="24" height="24" loading="lazy" class="size-6 bg-white object-contain" />}
-                {c.role}
-              </p>
-              <p class="t-small text-text/80">{c.line}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="sr-only" aria-live="polite" data-live></p>
+  <Carousel label="Communities" start={start} count={communities.length} prevLabel="Previous community" nextLabel="Next community" class="cm">
     {
-      communities.length > 1 && (
-        <>
-          <button type="button" data-prev aria-label="Previous community" class="cm-arrow invisible absolute top-1/2 hidden size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-text transition-colors hover:text-accent-text lg:flex">
-            <svg aria-hidden="true" viewBox="0 0 56 56" class="size-14 -scale-x-100" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square"><path d={arrow} /></svg>
-          </button>
-          <button type="button" data-next aria-label="Next community" class="cm-arrow absolute top-1/2 hidden size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-text transition-colors hover:text-accent-text lg:flex">
-            <svg aria-hidden="true" viewBox="0 0 56 56" class="size-14" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square"><path d={arrow} /></svg>
-          </button>
-        </>
-      )
+      communities.map((c, i) => (
+        <li class="cs-slide cs-media relative overflow-hidden" data-focus={i === start ? "" : undefined} style={`--c:${c.color}`}>
+          <Image src={standIn} alt="Speaking at a PH100 event, pointing at a screen of photos" widths={[480, 720, 768]} sizes="(min-width: 1024px) 720px, 560px" format="webp" class="cm-img absolute inset-0 size-full object-cover" />
+          <span aria-hidden="true" class="cm-tint absolute inset-0" />
+          <span aria-hidden="true" class="cm-fade absolute inset-x-0 bottom-0 h-[60%]" />
+          <div data-caption class="cm-cap absolute inset-x-5 bottom-5 flex flex-col gap-1.5 md:inset-x-8 md:bottom-7">
+            <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[clamp(48px,4.444vw,64px)]">{c.name}</h3>
+            <p class="flex items-center gap-2.5 text-base md:text-lg">
+              {c.logo && <Image src={c.logo} alt="" width={24} densities={[1, 2]} class="size-6 bg-white object-contain" />}
+              {c.role}
+            </p>
+            <p class="t-small text-text/80">{c.line}</p>
+          </div>
+        </li>
+      ))
     }
-  </div>
+  </Carousel>
 </section>
 
 <style>
+  /* .cm is the Carousel root (another component), so its rules are :global; the class is unique to this section */
   /* focused slide fw x fh, neighbors shrink by scale sx/sy (Figma focused 310x400 / 560x360 / 720x440; neighbors 240x320 / 360x240 / 480x300) */
-  .cm { --fw: 310px; --fh: 400px; --sx: 0.7742; --sy: 0.8; --gap: 16px; }
-  @media (min-width: 768px) { .cm { --fw: 560px; --fh: 360px; --sx: 0.6429; --sy: 0.6667; --gap: 24px; } }
+  :global(.cm) { --fw: 310px; --fh: 400px; --sx: 0.7742; --sy: 0.8; --gap: 16px; }
+  @media (min-width: 768px) { :global(.cm) { --fw: 560px; --fh: 360px; --sx: 0.6429; --sy: 0.6667; --gap: 24px; } }
   @media (min-width: 1024px) {
-    .cm { --u: clamp(0.7111px, 0.06944vw, 1px); --fw: calc(720 * var(--u)); --fh: calc(440 * var(--u)); --sx: 0.6667; --sy: 0.6818; --gap: calc(40 * var(--u)); }
+    :global(.cm) { --fw: calc(720 * var(--u)); --fh: calc(440 * var(--u)); --sx: 0.6667; --sy: 0.6818; --gap: calc(40 * var(--u)); }
   }
-  .cm-track { scroll-snap-type: x mandatory; padding-inline: calc(50% - var(--fw) / 2); height: var(--fh); }
-  .cm-slide {
-    width: var(--fw);
-    height: var(--fh);
-    overflow: hidden;
-    scroll-snap-align: center;
-    /* uniform spacing, so the focused-to-neighbor gap matches the design */
-    margin-left: calc(var(--gap) - var(--fw) * (1 - var(--sx)) / 2);
-    transform: scale(var(--sx), var(--sy));
-    opacity: 0.35;
-    cursor: pointer;
-    transition: transform 300ms, opacity 300ms;
+  :global(.cm .cs-track) { height: var(--fh); align-items: center; }
+  .cm-img { filter: grayscale(1); transition: filter 300ms, transform 300ms; }
+  /* hover (mouse) on the focused slide: the photo zooms in slightly inside its frame (carousel timing) */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(.cm [data-focus]:hover) .cm-img { transform: scale(1.04); }
   }
-  .cm-slide:first-child { margin-left: 0; }
-  .cm-slide[data-focus] { transform: none; opacity: 1; cursor: auto; }
-  .cm-img { filter: grayscale(1); transition: filter 300ms; }
-  .cm-slide[data-focus] .cm-img { filter: none; }
+  :global(.cm [data-focus]) .cm-img { filter: none; }
   .cm-tint { background: color-mix(in srgb, var(--c) 30%, transparent); mix-blend-mode: color; transition: opacity 300ms; }
-  .cm-slide[data-focus] .cm-tint { opacity: 0; }
+  :global(.cm [data-focus]) .cm-tint { opacity: 0; }
   .cm-fade {
     --b: color-mix(in srgb, var(--c) 31%, #111);
     background: linear-gradient(to bottom, rgb(17 17 17 / 0), color-mix(in srgb, var(--b) 78%, transparent) 45%, var(--b));
   }
   .cm-cap { transition: opacity 300ms; }
-  .cm-slide:not([data-focus]) .cm-cap, .cm-slide:not([data-focus]) .cm-fade { opacity: 0; }
+  :global(.cm .cs-slide:not([data-focus])) .cm-cap, :global(.cm .cs-slide:not([data-focus])) .cm-fade { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
-    .cm-slide, .cm-img, .cm-tint, .cm-cap { transition: none; }
+    .cm-img, .cm-tint, .cm-cap { transition: none; }
   }
 </style>
 
-<script>
-  for (const root of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
-    const track = root.querySelector<HTMLElement>("[data-track]")!;
-    const slides = [...track.children] as HTMLElement[];
-    const live = root.querySelector<HTMLElement>("[data-live]")!;
-    const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
-    const next = root.querySelector<HTMLButtonElement>("[data-next]");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let current = Number(root.dataset.start) || 0;
-    let announce = false; // stay quiet until the user moves it
-
-    const center = (s: HTMLElement) => s.offsetLeft + s.offsetWidth / 2;
-    const nearest = () => {
-      const mid = track.scrollLeft + track.clientWidth / 2;
-      let best = 0;
-      slides.forEach((s, i) => { if (Math.abs(center(s) - mid) < Math.abs(center(slides[best]) - mid)) best = i; });
-      return best;
-    };
-    // an arrow sits in the middle of the visible part of its neighbor
-    const place = (btn: HTMLElement | null, i: number) => {
-      if (!btn) return;
-      btn.classList.toggle("invisible", !slides[i]);
-      if (!slides[i]) return;
-      const r = slides[i].getBoundingClientRect(), t = track.getBoundingClientRect();
-      btn.style.left = `${(Math.max(r.left, t.left) + Math.min(r.right, t.right)) / 2 - t.left}px`;
-    };
-    const update = () => {
-      const i = nearest();
-      if (i !== current || !slides[i].hasAttribute("data-focus")) {
-        current = i;
-        slides.forEach((s, n) => s.toggleAttribute("data-focus", n === i));
-        if (announce) live.textContent = slides[i].querySelector(".cm-cap")!.textContent!.replace(/\s+/g, " ").trim();
-      }
-      place(prev, i - 1);
-      place(next, i + 1);
-    };
-    const go = (i: number) => {
-      const s = slides[i];
-      if (!s) return;
-      announce = true;
-      track.scrollTo({ left: center(s) - track.clientWidth / 2, behavior: reduced.matches ? "auto" : "smooth" });
-    };
-    let raf = 0;
-    track.addEventListener("scroll", () => { announce = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
-    new ResizeObserver(update).observe(track);
-    slides.forEach((s, i) => s.addEventListener("click", () => i !== current && go(i)));
-    prev?.addEventListener("click", () => go(current - 1));
-    next?.addEventListener("click", () => go(current + 1));
-    // open on the start slide, quietly (announce is still false)
-    track.scrollTo({ left: center(slides[current]) - track.clientWidth / 2, behavior: "auto" });
-    update();
-  }
-</script>

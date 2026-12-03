@@ -17,8 +17,8 @@ const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
             <div class="flex flex-col gap-3.5">
               <p class="t-body">{area.claim}</p>
               <ul class="flex flex-wrap items-center gap-x-3.5 gap-y-3 md:gap-x-3 lg:gap-x-4">
-                {area.logos.map((l) => (
-                  <li class="xp-logo flex h-6 items-center md:h-7 [&>svg]:size-6 md:[&>svg]:size-7" style={`--brand:${l.color}`} title={l.name}>
+                {area.logos.map((l, i) => (
+                  <li class="xp-logo flex h-6 items-center md:h-7 [&>svg]:size-6 md:[&>svg]:size-7" style={`--brand:${l.color};--i:${i}`} title={l.name}>
                     <span class="sr-only">{l.name}</span>
                     {l.slug ? <Fragment set:html={icon(l.slug)} /> : <span class="t-label uppercase" aria-hidden="true">{l.name}</span>}
                   </li>
@@ -35,12 +35,13 @@ const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
 <style>
   .xp-name { color: #8c8a80; transition: color 150ms; }
   .xp-logo { color: #dfdcc9; transition: color 150ms; }
+  /* lighting up: logos take their brand color one by one, left to right, on the slow side (user's call); going back is instant-ish, all at once */
   @media (hover: hover) {
     .xp-row:hover .xp-name { color: #dfdcc9; }
-    .xp-row:hover .xp-logo { color: var(--brand); }
+    .xp-row:hover .xp-logo { color: var(--brand); transition: color 300ms ease-out calc(var(--i) * 120ms); }
   }
   .xp-row[data-lit] .xp-name { color: #dfdcc9; }
-  .xp-row[data-lit] .xp-logo { color: var(--brand); }
+  .xp-row[data-lit] .xp-logo { color: var(--brand); transition: color 300ms ease-out calc(var(--i) * 120ms); }
   /* touch + reduced motion: no scroll effect, every row in brand colors */
   @media (hover: none) and (prefers-reduced-motion: reduce) {
     .xp-name { color: #dfdcc9; }

@@ -13,7 +13,7 @@ const links = [
 ];
 ---
 
-<header class="relative z-10 mx-auto max-w-site px-6 pt-5 md:px-10 md:pt-8">
+<header data-topbar class="relative z-10 mx-auto max-w-site px-6 pt-5 md:px-10 md:pt-8">
   <div class="flex h-12 items-center justify-between md:h-10">
     <a href="/" aria-label="Charles Terrenal, home" class="-m-1.5 block p-1.5">
       <span class="relative block size-8" aria-hidden="true">
@@ -21,22 +21,64 @@ const links = [
         <span class="absolute left-6 top-6 size-[7px] bg-accent"></span>
       </span>
     </a>
-    <nav aria-label="Main" class="hidden md:block">
-      <ul class="flex gap-9">
-        {links.map((link) => (
-          <li>
-            <a href={link.href} aria-current={current === link.key ? "page" : undefined} class="group flex items-center gap-2 text-small font-medium leading-normal transition-colors hover:text-accent-text">
-              <span class="hidden size-1.5 bg-accent group-aria-[current=page]:block" aria-hidden="true"></span>
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
     <button type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" data-menu-open class="flex size-12 flex-col items-center justify-center gap-1.5 bg-text md:hidden">
       <span class="h-0.5 w-5 bg-bg"></span>
       <span class="h-0.5 w-5 bg-bg"></span>
     </button>
   </div>
 </header>
+<!-- Figma 5:24, phone: once the top bar scrolls away its button stays, fixed top-right; invisible = out of the tab order -->
+<button type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" data-menu-open data-menu-fixed class="invisible fixed right-6 top-5 z-40 flex size-12 flex-col items-center justify-center gap-1.5 bg-text opacity-0 transition-[opacity,visibility] duration-150 data-[shown]:visible data-[shown]:opacity-100 md:hidden">
+  <span class="h-0.5 w-5 bg-bg"></span>
+  <span class="h-0.5 w-5 bg-bg"></span>
+</button>
+<!-- Figma 5:24, tablet/desktop: the links live in a fixed layer laid out exactly like the header row, so at the top they read as part of it.
+     Once the header scrolls away they morph into the menu square (48px, 56px at 1440) (links slide out, a cream block shrinks from the row into the square, lines fade in); back at the top it reverses -->
+<div class="pointer-events-none fixed inset-x-0 top-0 z-40 hidden md:block">
+  <div class="mx-auto flex max-w-site justify-end px-10 pt-8">
+    <div class="morph pointer-events-auto relative h-10" data-morph>
+      <span class="morph-bg absolute right-0 bg-text" aria-hidden="true"></span>
+      <nav aria-label="Main" class="morph-nav relative flex h-full items-center">
+        <ul class="flex gap-9">
+          {links.map((link, i) => (
+            <li style={`--i:${i}`}>
+              <a href={link.href} aria-current={current === link.key ? "page" : undefined} class="group flex items-center gap-2 text-small font-medium leading-normal transition-colors hover:text-accent-text">
+                <span class="hidden size-1.5 bg-accent group-aria-[current=page]:block" aria-hidden="true"></span>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <button type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" data-menu-open class="morph-btn absolute right-0 top-[calc((40px-var(--mb))/2)] flex size-[var(--mb)] flex-col items-center justify-center gap-1.5">
+        <span class="h-[1.5px] w-6 bg-bg"></span>
+        <span class="h-[1.5px] w-6 bg-bg"></span>
+      </button>
+    </div>
+  </div>
+</div>
 <MobileMenu current={current} links={links} />
+
+<style>
+  /* square size: 48px, growing to 56px at the 1440 design (scales like the rest of the desktop layout); MobileMenu's close button matches it */
+  .morph { --mb: 48px; }
+  @media (min-width: 1024px) { .morph { --mb: clamp(48px, 3.889vw, 56px); } }
+  /* resting (top of page): links visible, cream block sits invisibly behind the row; collapsed: block is the square centered on the row's line */
+  .morph-bg { top: 0; height: 40px; width: calc(100% + 32px); margin-right: -16px; opacity: 0; transition: width 150ms ease-in-out, height 150ms ease-in-out, top 150ms ease-in-out, margin 150ms ease-in-out, opacity 100ms; }
+  .morph-nav li { transition: opacity 100ms ease-out calc(var(--i) * 25ms), transform 150ms ease-out calc(var(--i) * 25ms), visibility 0s; }
+  .morph-btn { visibility: hidden; opacity: 0; transition: opacity 100ms, visibility 0s linear 100ms; }
+
+  .morph[data-collapsed] .morph-bg { top: calc((40px - var(--mb)) / 2); height: var(--mb); width: var(--mb); margin-right: 0; opacity: 1; }
+  /* links slide toward the square, nearest last, then leave the tab order */
+  .morph[data-collapsed] .morph-nav li { opacity: 0; transform: translateX(calc((3 - var(--i)) * 16px)); visibility: hidden; transition: opacity 100ms ease-in calc((2 - var(--i)) * 25ms), transform 150ms ease-in calc((2 - var(--i)) * 25ms), visibility 0s linear 200ms; }
+  .morph[data-collapsed] .morph-btn { visibility: visible; opacity: 1; transition: opacity 100ms 120ms, visibility 0s; }
+</style>
+
+<script>
+  const fixed = document.querySelector<HTMLElement>("[data-menu-fixed]")!;
+  const morph = document.querySelector<HTMLElement>("[data-morph]")!;
+  new IntersectionObserver(([e]) => {
+    fixed.toggleAttribute("data-shown", !e.isIntersecting);
+    morph.toggleAttribute("data-collapsed", !e.isIntersecting);
+  }).observe(document.querySelector("[data-topbar]")!);
+</script>

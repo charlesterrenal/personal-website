@@ -1,0 +1,122 @@
+---
+interface Props {
+  label: string;
+  /** slide focused at load, so a neighbor peeks on both sides */
+  start?: number;
+  count: number;
+  prevLabel: string;
+  nextLabel: string;
+  class?: string;
+}
+
+const { label, start = 0, count, prevLabel, nextLabel, class: className } = Astro.props;
+const arrow = "M8 28h40M31 11l17 17-17 17";
+// center-focus carousel shared by Work and Communities. The consumer sets the size variables on `class`:
+// --fw/--fh focused media size, --sx/--sy neighbor scale, --gap focused-to-neighbor gap.
+// Slides are <li class="cs-slide"> with a scaled `.cs-media` inside (or on the li itself) and an optional [data-caption] read to screen readers on change.
+---
+
+<div class:list={["cs relative", className]} data-carousel data-start={start}>
+  <ul data-track tabindex="0" aria-label={label} class="cs-track relative flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <slot />
+  </ul>
+  <p class="sr-only" aria-live="polite" data-live></p>
+  {
+    count > 1 && (
+      <>
+        <button type="button" data-prev aria-label={prevLabel} class="cs-arrow invisible absolute hidden size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-text transition-colors hover:text-accent-text lg:flex">
+          <svg aria-hidden="true" viewBox="0 0 56 56" class="size-14 -scale-x-100" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square"><path d={arrow} /></svg>
+        </button>
+        <button type="button" data-next aria-label={nextLabel} class="cs-arrow absolute hidden size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-text transition-colors hover:text-accent-text lg:flex">
+          <svg aria-hidden="true" viewBox="0 0 56 56" class="size-14" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square"><path d={arrow} /></svg>
+        </button>
+      </>
+    )
+  }
+</div>
+
+<style is:global>
+  /* desktop unit for consumers' sizes: the 1440 design scaled by width (as everywhere), and also capped by window height
+     so the focused slide and Work's text under it (~180px) fit on short screens: 437u + ~300px of text and margins <= 100vh */
+  @media (min-width: 1024px) {
+    .cs { --u: max(0.5px, min(clamp(0.7111px, 0.06944vw, 1px), calc((100vh - 300px) / 437))); }
+  }
+  .cs-track { scroll-snap-type: x mandatory; padding-inline: calc(50% - var(--fw) / 2); }
+  .cs-slide {
+    width: var(--fw);
+    flex-shrink: 0;
+    scroll-snap-align: center;
+    /* uniform spacing, so the focused-to-neighbor gap matches the design */
+    margin-left: calc(var(--gap) - var(--fw) * (1 - var(--sx)) / 2);
+    cursor: pointer;
+  }
+  .cs-slide:first-child { margin-left: 0; }
+  .cs-slide[data-focus] { cursor: auto; }
+  .cs-media {
+    height: var(--fh);
+    transform: scale(var(--sx), var(--sy));
+    opacity: 0.35;
+    transition: transform 300ms, opacity 300ms;
+  }
+  .cs-slide[data-focus] .cs-media, .cs-slide[data-focus].cs-media { transform: none; opacity: 1; }
+  /* arrows sit on the media row's middle */
+  .cs-arrow { top: calc(var(--fh) / 2); }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-media { transition: none; }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
+    const track = root.querySelector<HTMLElement>("[data-track]")!;
+    const slides = [...track.children] as HTMLElement[];
+    const live = root.querySelector<HTMLElement>("[data-live]")!;
+    const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-next]");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let current = Number(root.dataset.start) || 0;
+    let announce = false; // stay quiet until the user moves it
+
+    const center = (s: HTMLElement) => s.offsetLeft + s.offsetWidth / 2;
+    const nearest = () => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0;
+      slides.forEach((s, i) => { if (Math.abs(center(s) - mid) < Math.abs(center(slides[best]) - mid)) best = i; });
+      return best;
+    };
+    // an arrow sits in the middle of the visible part of its neighbor
+    const place = (btn: HTMLElement | null, i: number) => {
+      if (!btn) return;
+      btn.classList.toggle("invisible", !slides[i]);
+      if (!slides[i]) return;
+      const r = slides[i].getBoundingClientRect(), t = track.getBoundingClientRect();
+      btn.style.left = `${(Math.max(r.left, t.left) + Math.min(r.right, t.right)) / 2 - t.left}px`;
+    };
+    const update = () => {
+      const i = nearest();
+      if (i !== current || !slides[i].hasAttribute("data-focus")) {
+        current = i;
+        slides.forEach((s, n) => s.toggleAttribute("data-focus", n === i));
+        const cap = slides[i].querySelector("[data-caption]");
+        if (announce && cap) live.textContent = cap.textContent!.replace(/\s+/g, " ").trim();
+      }
+      place(prev, i - 1);
+      place(next, i + 1);
+    };
+    const go = (i: number) => {
+      const s = slides[i];
+      if (!s) return;
+      announce = true;
+      track.scrollTo({ left: center(s) - track.clientWidth / 2, behavior: reduced.matches ? "auto" : "smooth" });
+    };
+    let raf = 0;
+    track.addEventListener("scroll", () => { announce = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    new ResizeObserver(update).observe(track);
+    slides.forEach((s, i) => s.addEventListener("click", () => i !== current && go(i)));
+    prev?.addEventListener("click", () => go(current - 1));
+    next?.addEventListener("click", () => go(current + 1));
+    // open on the start slide, quietly (announce is still false)
+    track.scrollTo({ left: center(slides[current]) - track.clientWidth / 2, behavior: "auto" });
+    update();
+  }
+</script>

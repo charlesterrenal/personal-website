@@ -11,6 +11,7 @@ const { title, tagline, as: Heading = "h2", id } = Astro.props;
 ---
 
 <div class="grid-site mb-head gap-4 lg:gap-0 lg:[align-items:last_baseline]">
-  <Heading id={id} class="t-section">{title}</Heading>
+  <Heading id={id} class="t-section">{title}<span class="sh-square" aria-hidden="true"></span></Heading>
   {tagline && <p class="t-h3 max-w-[600px]">{tagline}</p>}
 </div>
+

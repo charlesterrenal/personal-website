@@ -42,30 +42,35 @@ const name = "CHARLES VINCENT TERRENAL ·";
 </section>
 
 <style>
-  /* u = one px of the 1440 design; scales down to 71% at 1024 */
+  /* the hero fills the first screen, so the name along the bottom is in view (only its designed bottom trim is cut).
+     Phone: height shrinks from the 844 design to the screen (min 660); the photo gives up the difference so the intro keeps clear of the name */
   .hero {
-    --u: clamp(0.7111px, 0.06944vw, 1px);
-    height: 844px;
+    --h: clamp(660px, 100svh, 844px);
+    height: var(--h);
     margin-top: -68px; /* top bar sits over the hero */
   }
-  .photo { inset: 0 0 auto 0; height: 540px; }
+  .photo { inset: 0 0 auto 0; height: calc(540px - (844px - var(--h))); }
   .fade { background: linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.85) 82%, #111 100%); }
-  .intro { top: 490px; }
+  .intro { top: calc(490px - (844px - var(--h))); }
   .marquee { height: 0.82em; } /* ~18% of the line box cut at the bottom, as in Figma */
   .track { margin-left: -0.06em; animation: marquee 90s linear infinite; }
   .track span { padding-right: 0.3em; }
   @keyframes marquee { to { transform: translateX(-50%); } }
 
   @media (min-width: 768px) {
-    .hero { height: 1024px; margin-top: -72px; }
+    /* tablet: 1024 design, shrinks to the screen (min 820; the intro ends ~590, the name starts ~164px above the bottom) */
+    .hero { --h: clamp(820px, 100svh, 1024px); margin-top: -72px; }
     .photo { inset: 0 0 0 auto; width: 420px; height: auto; }
     .fade { background: linear-gradient(90deg, #111 0%, rgba(17,17,17,.85) 25%, rgba(17,17,17,0) 50%), linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.75) 80%, #111 100%); }
     .intro { top: 360px; }
   }
+  /* desktop: u = one px of the 1440 x 820 design, scaled by width (71% at 1024) and capped by screen height, so the whole
+     composition (photo, intro position, name size) shrinks together on short screens */
   @media (min-width: 1024px) {
-    .hero { height: calc(820 * var(--u)); }
+    .hero { --u: min(clamp(0.7111px, 0.06944vw, 1px), calc(100svh / 820)); height: calc(820 * var(--u)); }
     .photo { width: calc(620 * var(--u)); }
     .intro { top: calc(230 * var(--u)); }
+    .marquee { font-size: calc(300 * var(--u)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .track { animation: none; }

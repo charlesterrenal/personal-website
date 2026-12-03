@@ -10,15 +10,15 @@ const { current, links } = Astro.props;
 ---
 
 <dialog id="site-menu" aria-label="Menu" class="menu m-0 size-full max-h-none max-w-none bg-bg p-0 text-text">
-  <div class="flex min-h-full flex-col px-6 pb-10 pt-5">
-    <div class="flex h-12 items-center justify-between">
+  <div class="mx-auto flex min-h-full max-w-site flex-col px-6 pb-10 pt-5 md:px-10 md:pt-9 lg:pt-[calc(52px-clamp(48px,3.889vw,56px)/2)]">
+    <div class="flex h-12 items-center justify-between lg:h-[clamp(48px,3.889vw,56px)]">
       <a href="/" aria-label="Charles Terrenal, home" class="-m-1.5 block p-1.5">
         <span class="relative block size-8" aria-hidden="true">
           <span class="absolute left-1.5 top-[-4px] font-display text-[32px] font-black leading-normal">C</span>
           <span class="absolute left-6 top-6 size-[7px] bg-accent"></span>
         </span>
       </a>
-      <button type="button" aria-label="Close menu" data-menu-close autofocus class="flex size-12 items-center justify-center bg-text">
+      <button type="button" aria-label="Close menu" data-menu-close class="flex size-12 items-center justify-center bg-text lg:size-[clamp(48px,3.889vw,56px)]">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="M15 5L5 15M5 5L15 15" stroke="#111111" stroke-width="1.66667" stroke-linecap="square" />
         </svg>
@@ -58,10 +58,10 @@ const { current, links } = Astro.props;
 <style>
   @media (prefers-reduced-motion: no-preference) {
     .menu[open] {
-      animation: menu-fade 200ms ease-out;
+      animation: menu-fade 150ms ease-out;
     }
     .menu[open] nav li {
-      animation: menu-rise 200ms ease-out backwards;
+      animation: menu-rise 150ms ease-out backwards;
     }
     .menu[open] nav li:nth-child(2) { animation-delay: 40ms; }
     .menu[open] nav li:nth-child(3) { animation-delay: 80ms; }
@@ -76,13 +76,18 @@ const { current, links } = Astro.props;
 
 <script>
   const dialog = document.getElementById("site-menu") as HTMLDialogElement;
-  const opener = document.querySelector<HTMLButtonElement>("[data-menu-open]")!;
+  // two openers: the top-bar button (phone) and the fixed one shown after the top bar scrolls away (TopBar.astro)
+  let opener = document.querySelector<HTMLButtonElement>("[data-menu-open]")!;
 
-  opener.addEventListener("click", () => {
-    dialog.showModal();
-    opener.setAttribute("aria-expanded", "true");
-    document.documentElement.classList.add("overflow-hidden");
-  });
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-menu-open]")) {
+    btn.addEventListener("click", () => {
+      opener = btn;
+      dialog.showModal();
+      dialog.querySelector<HTMLElement>("[data-menu-close]")!.focus(); // first focus on ✕, not the home link
+      opener.setAttribute("aria-expanded", "true");
+      document.documentElement.classList.add("overflow-hidden");
+    });
+  }
   // fires for the close button, Esc and link clicks alike
   dialog.addEventListener("close", () => {
     opener.setAttribute("aria-expanded", "false");

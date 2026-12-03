@@ -20,7 +20,7 @@ test("brand favicon and share image", () => { const h = page("/");
 test("blog nav link is current on /blog/", () => assert.match(page("/blog/"), /href="\/blog\/"[^>]*aria-current="page"/));
 
 test("/blog/: one h1, text BLOG", () => { const h = page("/blog/");
-  assert.equal(count(h, /<h1/g), 1); assert.match(h, /<h1[^>]*>\s*Blog\s*<\/h1>/i); });
+  assert.equal(count(h, /<h1/g), 1); assert.match(h, /<h1[^>]*>\s*Blog\s*(<span[^>]*aria-hidden="true"[^>]*><\/span>)?\s*<\/h1>/i); });
 test("blog rows: exactly one link each", () => { const h = page("/blog/");
   const rows = h.split("data-row").slice(1); assert.ok(rows.length > 0);
   for (const r of rows) assert.equal(count(r.split("</li>")[0], /<a[\s>]/g), 1); });

@@ -1,6 +1,13 @@
 // Homepage content. Sections (src/components/home/) read from here.
 // Logo `slug` = file in src/icons/; `color` = brand hex shown on hover / when the row is lit.
 // `slug: null` = no usable official SVG, so the name shows as text (shortcut: replace when one is found).
+// logos are imported so <Image> can serve small optimized copies
+import stellarLogo from "../assets/logos/stellar-logo.webp";
+import sttgdcMark from "../assets/logos/sttgdc-mark.png";
+import nexusLogo from "../assets/logos/nexus-logo.webp";
+import cncpLogo from "../assets/logos/cncp-logo.webp";
+import icpepLogo from "../assets/logos/icpeppup-logo.webp";
+
 const cream = "#DFDCC9"; // near-black brand colors (OpenAI, Anthropic) stay cream
 
 export const expertise = [
@@ -69,7 +76,7 @@ export const work = Array.from({ length: 3 }, () => ({
 export const experience = [
   {
     company: "StellarPH",
-    logo: "/images/stellar-logo.webp",
+    logo: stellarLogo,
     url: "https://stellarph.io",
     dates: "Jun 2026 – present",
     role: "Tech Team",
@@ -77,7 +84,7 @@ export const experience = [
   },
   {
     company: "ST Telemedia GDC",
-    logo: "/images/sttgdc-mark.png", // Figma export of the 2026 mark; sttgdc.com blocked scripted fetch (403), swap for the site's SVG if wanted
+    logo: sttgdcMark, // Figma export of the 2026 mark; sttgdc.com blocked scripted fetch (403), swap for the site's SVG if wanted
     inset: true, // mark sits inside the white tile with padding
     url: "https://www.sttelemediagdc.com/ph-en/",
     dates: "Feb – May 2026",
@@ -86,7 +93,7 @@ export const experience = [
   },
   {
     company: "Nexus Technologies",
-    logo: "/images/nexus-logo.webp",
+    logo: nexusLogo,
     url: "https://nexustech.com.ph",
     dates: "Jul – Sep 2025",
     role: "Solutions & Services",
@@ -102,7 +109,7 @@ export const communities = [
     line: "[One line]",
     color: "#7B5CFF",
     url: "https://www.linkedin.com/company/cncp-mnl/",
-    logo: "/images/cncp-logo.webp",
+    logo: cncpLogo,
   },
   {
     name: "ICPEP.SE PUP Manila",
@@ -110,7 +117,7 @@ export const communities = [
     line: "Internal affairs, paperwork, and updates for the CpE student body.",
     color: "#E5482A",
     url: "https://www.facebook.com/ICPEP.SE.PUPManila",
-    logo: "/images/icpeppup-logo.webp",
+    logo: icpepLogo,
   },
   { name: "[Community]", role: "[Role]", line: "[One line]", color: "#D24973", url: null, logo: null },
 ];

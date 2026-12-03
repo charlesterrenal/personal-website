@@ -95,6 +95,9 @@
   }
 }
 
+/* keep the scrollbar's space reserved, so locking scroll (menu, photo viewer) doesn't widen the page and shift it sideways */
+html { scrollbar-gutter: stable; }
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -130,3 +133,11 @@
   opacity: 1;
   transform: none;
 }
+
+/* section titles: pink square at the baseline, echoing the C mark */
+.sh-square { display: inline-block; width: 0.11em; height: 0.11em; margin-left: 0.05em; background: #d24973; }
+/* entrance, once per [data-reveal] section: the title rises in, then its square snaps in (same gate as Reveal above) */
+.reveal-ready [data-reveal] .t-section { opacity: 0; transform: translateY(0.25em); transition: opacity 500ms ease-out 100ms, transform 500ms ease-out 100ms; }
+.reveal-ready [data-reveal] .sh-square { transform: scale(0); transition: transform 120ms cubic-bezier(0.3, 1.6, 0.6, 1) 550ms; }
+.reveal-ready [data-reveal].is-revealed .t-section,
+.reveal-ready [data-reveal].is-revealed .sh-square { opacity: 1; transform: none; }

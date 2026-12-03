@@ -1,16 +1,18 @@
 ---
+import { Image } from "astro:assets";
 import SectionHeader from "../SectionHeader.astro";
 import ScrollRow from "../ScrollRow.astro";
 import { experience } from "../../data/home.js";
 
 const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 const tagline = `${words[experience.length] ?? experience.length} internships so far.`;
-// 4+ jobs: ScrollRow with peek arrow (decided at build time); up to 3: plain track, swipe only below lg
+// below 1024 (phone and tablet) jobs stack on a vertical timeline; desktop lays them side by side.
+// 4+ jobs on desktop: ScrollRow with peek arrow (decided at build time); up to 3: plain row
 const many = experience.length > 3;
 const Track = many ? ScrollRow : "div";
 const trackProps = many
   ? { label: "Experience", peek: true }
-  : { class: "exp-track bleed-r flex flex-col pr-site md:snap-x md:snap-mandatory md:overflow-x-auto md:flex-row [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" };
+  : { class: "exp-track bleed-r flex flex-col pr-site lg:snap-x lg:snap-mandatory lg:overflow-x-auto lg:flex-row [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" };
 ---
 
 <section id="experience" data-reveal class:list={["exp container-site py-section", { "exp-many": many }]}>
@@ -20,16 +22,16 @@ const trackProps = many
       experience.map((job) => {
         const current = /present/i.test(job.dates);
         return (
-          <article class:list={["job relative shrink-0 snap-start max-md:border-l max-md:border-border max-md:pb-10 max-md:pl-7 max-md:last:pb-0 md:w-[340px] md:border-t md:border-border md:pr-10 md:pt-9 md:last:w-[300px] md:last:pr-0 lg:w-[calc(var(--w)+var(--g))] lg:pr-[var(--g)] lg:last:w-[var(--w)] lg:last:pr-0", { past: !current }]}>
-            <span aria-hidden="true" class:list={["absolute size-[11px] border max-md:-left-[5px] max-md:top-1.5 md:-top-1.5 md:left-0", current ? "border-accent bg-accent" : "border-muted bg-bg"]} />
+          <article class:list={["job relative shrink-0 snap-start max-lg:border-l max-lg:border-border max-lg:pb-10 max-lg:pl-7 max-lg:last:pb-0 lg:border-t lg:border-border lg:pt-9 lg:w-[calc(var(--w)+var(--g))] lg:pr-[var(--g)] lg:last:w-[var(--w)] lg:last:pr-0", { past: !current }]}>
+            <span aria-hidden="true" class:list={["marker absolute size-[11px] border max-lg:-left-[5px] max-lg:top-1.5 lg:-top-1.5 lg:left-0", current ? "border-accent bg-accent" : "border-muted bg-bg"]} />
             <div class="flex flex-col gap-2 md:gap-2.5">
-              <p class:list={["t-small", current ? "text-accent-text" : "text-muted"]}>{job.dates}</p>
+              <p class:list={["dates t-small", current ? "text-accent-text" : "text-muted"]}>{job.dates}</p>
               <div class="flex items-center gap-3 pt-2 md:gap-4 md:pb-1 md:pt-3">
                 <div class="logo size-10 shrink-0 bg-white md:size-12" data-inset={job.inset ? "" : undefined}>
-                  <img src={job.logo} alt="" width="48" height="48" loading="lazy" class="size-full object-contain" />
+                  <Image src={job.logo} alt="" width={48} densities={[1, 2]} class="size-full object-contain" />
                 </div>
-                <h3 class="text-[22px] font-medium leading-tight tracking-[-0.01em] lg:text-[clamp(22px,1.944vw,28px)]">
-                  <a href={job.url} target="_blank" rel="noopener noreferrer" class="flex min-h-11 items-center md:min-h-0">{job.company}<span class="sr-only"> (opens in a new tab)</span></a>
+                <h3 class="company text-[22px] font-medium leading-tight tracking-[-0.01em] lg:text-[clamp(22px,1.944vw,28px)]">
+                  <a href={job.url} target="_blank" rel="noopener noreferrer" class="flex min-h-11 items-center lg:min-h-0">{job.company}<span class="sr-only"> (opens in a new tab)</span></a>
                 </h3>
               </div>
               <p class="t-body">{job.role}</p>
@@ -54,19 +56,77 @@ const trackProps = many
       --w: calc((min(100cqw, 1440px) - 2 * var(--pad) - 2 * var(--g)) / 3);
     }
   }
-  /* the scroll track clips its children: room for the markers that stick out above the hairline */
-  @media (min-width: 768px) {
-    .exp :global([data-track]), .exp :global(.exp-track) { padding-top: 6px; }
-    .exp :global(.scroll-row), .exp :global(.exp-track) { margin-top: -6px; }
+  /* the scroll track clips its children: room for the markers that stick out above the hairline, and for their glow when lit */
+  @media (min-width: 1024px) {
+    .exp :global([data-track]), .exp :global(.exp-track) { padding-top: 22px; }
+    .exp :global(.scroll-row), .exp :global(.exp-track) { margin-top: -22px; }
+    .exp :global(.exp-track) { padding-left: 22px; margin-left: -22px; scroll-padding-left: 22px; }
   }
   .logo[data-inset] { padding: 6px; }
-  @media (max-width: 767px) {
+  @media (max-width: 1023px) {
     .exp-many :global([data-track]) { flex-direction: column; overflow: visible; padding-right: var(--pad); }
-    .exp-many :global([data-next]) { display: none; }
+    .exp-many :global([data-next]), .exp-many :global([data-prev]) { display: none; }
   }
-  /* past jobs: gray until hover on devices that hover; color on touch */
+  /* past jobs: gray until lit on devices that hover; color on touch */
   @media (hover: hover) {
     .past .logo img { filter: grayscale(1); transition: filter 150ms; }
-    .past:hover .logo img { filter: none; }
+    .past:is(:hover, :focus-within) .logo img { filter: none; }
+  }
+
+  /* lit job (hover, keyboard focus, or on touch: the middle of the screen below 1024, the job at the row's start on desktop touch): its hairline draws pink from the marker,
+     the marker fills pink with a square glow, dates and company go pink. Reduced motion: global rule makes it instant */
+  .job::before {
+    content: "";
+    position: absolute;
+    background: #d24973;
+    transition: transform 150ms ease-out;
+    pointer-events: none;
+  }
+  @media (max-width: 1023px) {
+    .job::before { left: -1px; top: 0; bottom: 0; width: 1px; transform: scaleY(0); transform-origin: top; }
+  }
+  @media (min-width: 1024px) {
+    .job::before { top: -1px; left: 0; right: 0; height: 1px; transform: scaleX(0); transform-origin: left; }
+  }
+  .marker { transition: background-color 150ms, border-color 150ms, box-shadow 150ms; }
+  .dates, .company { transition: color 150ms; }
+  .job:is(:focus-within, [data-lit])::before { transform: none; }
+  .job:is(:focus-within, [data-lit]) .marker { background: #d24973; border-color: #d24973; box-shadow: 0 0 14px 2px rgb(210 73 115 / 0.55); }
+  .job:is(:focus-within, [data-lit]) :is(.dates, .company) { color: #dc5c84; }
+  @media (hover: hover) {
+    .job:hover::before { transform: none; }
+    .job:hover .marker { background: #d24973; border-color: #d24973; box-shadow: 0 0 14px 2px rgb(210 73 115 / 0.55); }
+    .job:hover :is(.dates, .company) { color: #dc5c84; }
   }
 </style>
+
+<script>
+  // touch has no hover, so one job lights up on its own:
+  // phone and tablet (vertical timeline): the job crossing the middle of the screen (same as Expertise);
+  // desktop touch (jobs side by side): the job at the row's left edge; tapping a job lights it
+  if (matchMedia("(hover: none)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const jobs = [...document.querySelectorAll<HTMLElement>(".job")];
+    const track = jobs[0]?.parentElement;
+    const phone = matchMedia("(max-width: 1023px)"); // vertical timeline
+    const light = (job: HTMLElement) => jobs.forEach((j) => j.toggleAttribute("data-lit", j === job));
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!phone.matches) return;
+        for (const e of entries) if (e.isIntersecting) light(e.target as HTMLElement);
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    jobs.forEach((j) => io.observe(j));
+    const startOf = () => track!.getBoundingClientRect().left + parseFloat(getComputedStyle(track!).paddingLeft);
+    const nearestStart = () => {
+      if (phone.matches || !track) return;
+      const start = startOf();
+      light(jobs.reduce((a, b) => (Math.abs(b.getBoundingClientRect().left - start) < Math.abs(a.getBoundingClientRect().left - start) ? b : a)));
+    };
+    let raf = 0;
+    track?.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(nearestStart); }, { passive: true });
+    for (const j of jobs) j.addEventListener("click", () => { if (!phone.matches) light(j); });
+    phone.addEventListener("change", () => { if (phone.matches) jobs.forEach((j) => j.removeAttribute("data-lit")); nearestStart(); });
+    nearestStart();
+  }
+</script>

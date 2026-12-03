@@ -14,42 +14,89 @@ const { label, peek = false, class: className } = Astro.props;
     <slot />
   </div>
   {peek && (
-    <button type="button" data-next hidden aria-label={`Next in ${label}`} class="absolute inset-y-0 right-0 flex w-16 items-center justify-end pr-3 text-text transition-colors hover:text-accent-text md:w-24">
+    <button type="button" data-prev aria-label={`Previous in ${label}`} class="invisible absolute left-0 top-0 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-text transition-colors hover:text-accent-text">
+      <svg aria-hidden="true" viewBox="0 0 56 56" class="size-14" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square"><path d="M48 28H8M25 11L8 28l17 17" /></svg>
+    </button>
+  )}
+  {peek && (
+    <button type="button" data-next aria-label={`Next in ${label}`} class="invisible absolute left-0 top-0 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-text transition-colors hover:text-accent-text">
       <svg aria-hidden="true" viewBox="0 0 56 56" class="size-14" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square"><path d="M8 28h40M31 11l17 17-17 17" /></svg>
     </button>
   )}
 </div>
 
 <script>
-  // peek rows: dim the item clipped on the right and make it, and the arrow, step the row forward by one item
+  // peek rows (Figma note 91:38): the item clipped on the right is dimmed and steps the row forward, with a thin →;
+  // after scrolling, the item scrolled past peeks into the left margin, dimmed, and steps it back, with a thin ←
   // expects its items as direct children of the track (no wrapper elements)
   for (const row of document.querySelectorAll<HTMLElement>(".scroll-row[data-peek]")) {
     const track = row.querySelector<HTMLElement>("[data-track]")!;
+    const prev = row.querySelector<HTMLButtonElement>("[data-prev]")!;
     const next = row.querySelector<HTMLButtonElement>("[data-next]")!;
     const items = [...track.children] as HTMLElement[];
-    const clipped = (i: HTMLElement) => i.getBoundingClientRect().right > track.getBoundingClientRect().right + 1;
-    const update = () => {
-      const edge = track.getBoundingClientRect().right;
-      // dim only the item peeking in from the right, not ones still fully off-screen
-      for (const i of items) i.toggleAttribute("data-dim", clipped(i) && i.getBoundingClientRect().left < edge);
-      next.hidden = !items.some(clipped);
+    // the content column starts after the track's left inset (the row bleeds into the left margin)
+    const edges = () => {
+      const r = track.getBoundingClientRect();
+      return { outerL: r.left, start: r.left + parseFloat(getComputedStyle(track).paddingLeft), end: r.right };
     };
-    const step = () => {
-      const item = items.find(clipped);
+    // like Communities: an arrow sits in the middle of the visible part of the dimmed item, level with its
+    // [data-peek-anchor] (e.g. the card image) or its middle; none at the ends. Kept 28px (half the arrow) inside the row
+    const place = (btn: HTMLElement, item: HTMLElement | undefined, lo: number, hi: number) => {
+      btn.classList.toggle("invisible", !item);
       if (!item) return;
-      const left = item.getBoundingClientRect().left - track.getBoundingClientRect().left;
-      track.scrollBy({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      const b = item.getBoundingClientRect(), box = row.getBoundingClientRect();
+      const a = (item.querySelector("[data-peek-anchor]") ?? item).getBoundingClientRect();
+      const x = (Math.max(b.left, lo) + Math.min(b.right, hi)) / 2 - box.left;
+      btn.style.left = `${Math.min(Math.max(x, 28), box.width - 28)}px`;
+      btn.style.top = `${a.top + a.height / 2 - box.top}px`;
+    };
+    const update = () => {
+      const { outerL, start, end } = edges();
+      let before: HTMLElement | undefined, after: HTMLElement | undefined;
+      for (const i of items) {
+        const b = i.getBoundingClientRect();
+        const l = b.left < start - 1, r = b.right > end + 1;
+        if (l) before = i; // last one clipped on the left = nearest
+        if (r && !after) after = i; // first one clipped on the right = nearest
+        // dim only items partly visible in a margin, not ones fully off-screen
+        i.toggleAttribute("data-dim", (l && b.right > outerL) || (r && b.left < end));
+      }
+      place(prev, before, outerL, start);
+      place(next, after, start, end);
+    };
+    const go = (dir: 1 | -1) => {
+      const { start, end } = edges();
+      const item = dir > 0
+        ? items.find((i) => i.getBoundingClientRect().right > end + 1)
+        : items.findLast((i) => i.getBoundingClientRect().left < start - 1);
+      if (!item) return;
+      track.scrollBy({ left: item.getBoundingClientRect().left - start, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     };
     track.addEventListener("scroll", update, { passive: true });
     new ResizeObserver(update).observe(track);
     update();
-    next.addEventListener("click", step);
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
     track.addEventListener("click", (e) => {
-      if (items.some((i) => i.hasAttribute("data-dim") && i.contains(e.target as Node))) { e.preventDefault(); e.stopPropagation(); step(); }
+      const hit = items.find((i) => i.hasAttribute("data-dim") && i.contains(e.target as Node));
+      if (!hit) return;
+      e.preventDefault();
+      e.stopPropagation();
+      go(hit.getBoundingClientRect().left < edges().start ? -1 : 1);
     }, true);
   }
 </script>
 
 <style is:global>
-  .scroll-row [data-dim] { opacity: 0.4; transition: opacity 150ms; cursor: pointer; }
+  .scroll-row [data-dim] { opacity: 0.35; transition: opacity 150ms; cursor: pointer; } /* same dim as Carousel neighbors */
+  /* peek rows also run into the left margin so the item scrolled past can peek there; snap still lands on the content column */
+  .scroll-row[data-peek] { margin-left: calc(-1 * var(--pad) - max(0px, (100cqw - 1440px) / 2)); }
+  .scroll-row[data-peek] > [data-track] {
+    padding-left: calc(var(--pad) + max(0px, (100cqw - 1440px) / 2));
+    scroll-padding-left: calc(var(--pad) + max(0px, (100cqw - 1440px) / 2));
+  }
+  /* arrows from 1024px up only, same rule as Carousel; below that swipe or tap the dimmed item */
+  @media (max-width: 1023px) {
+    .scroll-row [data-prev], .scroll-row [data-next] { display: none; }
+  }
 </style>
