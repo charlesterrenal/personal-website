@@ -1,38 +1,18 @@
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { fadeInUp } from "./motion";
-import { Github, Linkedin, Mail, Moon, Sun, Instagram, Facebook, X } from "lucide-react";
+import { useDarkMode } from "./useDarkMode";
+import { Github, Linkedin, Mail, Instagram, Facebook } from "lucide-react";
 
-const BackgroundParticles = lazy(() => import("./components/BackgroundParticles"));
 const Experiences = lazy(() => import("./components/Experiences"));
 const Projects = lazy(() => import("./components/Projects"));
 const ContactForm = lazy(() => import("./components/ContactForm"));
 const ImageViewer = lazy(() => import("./components/ImageViewer"));
 
 function App() {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [darkMode, setDarkMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved) return saved === 'dark';
-    } catch {}
-    return !window.matchMedia('(prefers-color-scheme: light)').matches;
-  });
+  const darkMode = useDarkMode();
   const [expandedImage, setExpandedImage] = useState(null);
   const imageTrigger = useRef(null);
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
-
-  const toggleTheme = () => {
-    setDarkMode(!darkMode);
-    try { localStorage.setItem('theme', darkMode ? 'light' : 'dark'); } catch {}
-  };
 
   const openImage = (src, alt, isLogo = false) => {
     imageTrigger.current = document.activeElement;
@@ -42,10 +22,14 @@ function App() {
   useEffect(() => {
     if (!expandedImage) return;
     const trigger = imageTrigger.current;
+    // nav, theme toggle and footer live in the Astro layout, outside this component
+    const chrome = document.querySelectorAll('[data-chrome]');
+    chrome.forEach((el) => { el.inert = true; });
     const onKeyDown = (e) => { if (e.key === 'Escape') setExpandedImage(null); };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      chrome.forEach((el) => { el.inert = false; });
       // runs after the page is no longer inert, so focus can return to what opened the viewer
       trigger?.focus();
     };
@@ -53,40 +37,9 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative min-h-screen bg-[#f0f0ea] dark:bg-[#111111] text-[#222222] dark:text-[#e0e0e0] font-sans selection:bg-black/10 dark:selection:bg-white/20 transition-colors duration-500">
       {/* inert while the image viewer is open, so Tab stays inside the dialog */}
       <div inert={expandedImage ? "" : undefined}>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-black focus:text-white focus:rounded-lg focus:text-sm focus:font-medium">
-        Skip to main content
-      </a>
-      
-      {/* Floating Navbar */}
-      <nav aria-label="Primary navigation" className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-auto sm:top-6 left-1/2 -translate-x-1/2 z-50 bg-white/40 dark:bg-black/40 backdrop-blur-md border border-black/10 dark:border-white/10 rounded-full px-4 sm:px-6 py-2 sm:py-2.5 flex items-center gap-3 sm:gap-6 shadow-sm transition-colors duration-500 w-[90%] sm:w-auto max-w-fit justify-center">
-        <a href="#about" className="py-1.5 -my-1.5 text-[11px] sm:text-xs font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors lowercase cursor-pointer">about</a>
-        <a href="#experiences" className="py-1.5 -my-1.5 text-[11px] sm:text-xs font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors lowercase cursor-pointer">experiences</a>
-        <a href="#projects" className="py-1.5 -my-1.5 text-[11px] sm:text-xs font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors lowercase cursor-pointer">projects</a>
-        <a href="#contact" className="py-1.5 -my-1.5 text-[11px] sm:text-xs font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors lowercase cursor-pointer">contact</a>
-      </nav>
 
-      {/* Theme Toggle */}
-      <button 
-        onClick={toggleTheme}
-        className="fixed top-4 right-4 sm:top-auto sm:bottom-6 sm:right-6 z-50 p-3 rounded-full bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 backdrop-blur-md border border-black/10 dark:border-white/10 hover:text-black dark:hover:text-white hover:bg-black/10 dark:hover:bg-white/20 transition-all duration-300"
-        aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-      >
-        {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-      </button>
-
-      {/* Interactive Background - Lazy Loaded */}
-      {!prefersReducedMotion && (
-        <Suspense fallback={null}>
-          <BackgroundParticles darkMode={darkMode} />
-        </Suspense>
-      )}
-
-      {/* Main Content Container */}
-      <main id="main-content" className="relative z-10 max-w-2xl mx-auto px-6 pt-20 sm:pt-24 pb-24">
-        
         {/* Header Section */}
         <motion.header 
           initial="hidden" animate="visible" variants={fadeInUp}
@@ -98,12 +51,12 @@ function App() {
               <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-emerald-500/20 blur-md opacity-40 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
               
               <button 
-                onClick={() => openImage("images/email-avatar.jpeg", "Charles Terrenal")}
+                onClick={() => openImage("/images/email-avatar.jpeg", "Charles Terrenal")}
                 aria-label="View profile photo"
                 className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-black/15 dark:border-white/15 shrink-0 bg-[#e2e2dc] dark:bg-[#1a1a1a] transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:border-black/30 dark:hover:border-white/30 cursor-pointer block p-0 ring-1 ring-black/5 dark:ring-white/10"
               >
                 <img
-                  src="images/email-avatar.jpeg"
+                  src="/images/email-avatar.jpeg"
                   alt="Charles Terrenal"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   width="128"
@@ -153,28 +106,28 @@ function App() {
           {/* Affiliations / Tools Pills */}
           <div className="flex flex-row flex-wrap justify-center sm:justify-start gap-2 sm:gap-2.5 mb-10">
             <a href="https://www.pup.edu.ph/cea/" target="_blank" rel="noreferrer" className="pill !no-underline text-left">
-              <img src="images/pup-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
+              <img src="/images/pup-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-black dark:text-white leading-tight transition-colors duration-500">pup</span>
                 <span className="text-[11px] text-black/60 dark:text-white/60 leading-tight transition-colors duration-500 whitespace-nowrap">college of engineering</span>
               </div>
             </a>
             <a href="https://stellarph.io" target="_blank" rel="noreferrer" className="pill !no-underline text-left">
-              <img src="images/stellar-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
+              <img src="/images/stellar-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-black dark:text-white leading-tight transition-colors duration-500">stellarph</span>
                 <span className="text-[11px] text-black/60 dark:text-white/60 leading-tight transition-colors duration-500">tech intern</span>
               </div>
             </a>
             <a href="https://www.linkedin.com/company/cncp-mnl/" target="_blank" rel="noreferrer" className="pill !no-underline text-left">
-              <img src="images/cncp-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
+              <img src="/images/cncp-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-black dark:text-white leading-tight transition-colors duration-500">cncp</span>
                 <span className="text-[11px] text-black/60 dark:text-white/60 leading-tight transition-colors duration-500 whitespace-nowrap">ent. networking</span>
               </div>
             </a>
             <a href="https://www.facebook.com/ICPEP.SE.PUPManila" target="_blank" rel="noreferrer" className="pill !no-underline text-left">
-              <img src="images/icpeppup-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
+              <img src="/images/icpeppup-logo.webp" alt="" className="w-5 h-5 rounded-md object-cover shrink-0" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-black dark:text-white leading-tight transition-colors duration-500 whitespace-nowrap">icpep.se - pup manila</span>
                 <span className="text-[11px] text-black/60 dark:text-white/60 leading-tight transition-colors duration-500 whitespace-nowrap">avp internal</span>
@@ -203,9 +156,9 @@ function App() {
           <h2 className="section-title">certifications</h2>
           <div className="mt-8">
             {[
-              { name: "data center foundation certificate (dcfc)", issuer: "epi · oct 2026", logo: "images/epi-logo.webp", image: "images/dcfc-certification.webp" },
-              { name: "mechatronics servicing nc ii", issuer: "tesda", logo: "images/tesda-logo.webp", image: "images/nc2-ms.webp" },
-              { name: "computer systems servicing nc ii", issuer: "tesda", logo: "images/tesda-logo.webp", image: "images/nc2-css.webp" },
+              { name: "data center foundation certificate (dcfc)", issuer: "epi · oct 2026", logo: "/images/epi-logo.webp", image: "/images/dcfc-certification.webp" },
+              { name: "mechatronics servicing nc ii", issuer: "tesda", logo: "/images/tesda-logo.webp", image: "/images/nc2-ms.webp" },
+              { name: "computer systems servicing nc ii", issuer: "tesda", logo: "/images/tesda-logo.webp", image: "/images/nc2-css.webp" },
             ].map((cert, i, certs) => (
               <div key={cert.name} className={`timeline-container${i === certs.length - 1 ? " !pb-0 !border-transparent" : ""}`}>
                 <button onClick={() => openImage(cert.logo, `${cert.issuer.split(" · ")[0]} logo`, true)} aria-label={`View ${cert.issuer.split(" · ")[0]} logo`} className="timeline-icon cursor-pointer">
@@ -247,16 +200,6 @@ function App() {
           </Suspense>
         </motion.section>
 
-      </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 pt-8 pb-24 sm:pb-8 px-6 text-center border-t border-black/5 dark:border-white/5">
-        <p className="text-xs text-black/60 dark:text-white/60 lowercase transition-colors duration-500 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-          <span>designed & built by charles terrenal.</span>
-          <span className="hidden sm:inline">•</span>
-          <span>© {new Date().getFullYear()} all rights reserved.</span>
-        </p>
-      </footer>
       </div>
 
       {/* Fullscreen Image Viewer */}
@@ -267,7 +210,6 @@ function App() {
           </Suspense>
         )}
       </AnimatePresence>
-    </div>
     </MotionConfig>
   );
 }

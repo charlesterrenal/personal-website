@@ -1,0 +1,18 @@
+---
+import { render } from "astro:content";
+import PostLayout from "../../layouts/PostLayout.astro";
+import { getPublished, hasRecap } from "../../content.js";
+
+export async function getStaticPaths() {
+  const entries = await getPublished("talks");
+  return entries.filter(hasRecap).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+
+<PostLayout title={data.title} date={data.date} meta={[data.role, data.event, data.location].filter(Boolean)} photos={data.photos} back={{ href: "/talks/", label: "talks" }}>
+  <Content />
+</PostLayout>

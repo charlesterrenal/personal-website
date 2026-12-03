@@ -1,0 +1,50 @@
+---
+import { Image } from "astro:assets";
+import { formatDate, hasRecap } from "../content.js";
+
+interface Props {
+  entries: any[];
+  base: string;
+  empty: string;
+}
+
+const { entries, base, empty } = Astro.props;
+const linkClass = "text-black/70 dark:text-white/70 hover:text-black dark:hover:text-white underline-offset-4 hover:underline";
+---
+
+{entries.length === 0 ? (
+  <p class="mt-8 text-[13px] text-black/60 dark:text-white/60 lowercase">{empty}</p>
+) : (
+  <ul class="mt-8">
+    {entries.map((entry, i) => {
+      const { id, data } = entry;
+      return (
+        <li class={`timeline-container${i === entries.length - 1 ? " !pb-0 !border-transparent" : ""}`}>
+          <span class="timeline-icon-small" aria-hidden="true"><span class="w-1.5 h-1.5 rounded-full bg-black/40 dark:bg-white/40"></span></span>
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between mb-1 gap-1 sm:gap-2">
+            <h2 class="text-[13px] font-medium text-black dark:text-white lowercase transition-colors duration-500">
+              {data.title}
+              {data.draft && <span class="ml-2 text-[11px] font-mono text-amber-600">draft</span>}
+            </h2>
+            <time datetime={data.date.toISOString()} class="text-xs text-black/60 dark:text-white/60 lowercase shrink-0 font-mono transition-colors duration-500">{formatDate(data.date)}</time>
+          </div>
+          <p class="text-xs text-black/60 dark:text-white/60 lowercase transition-colors duration-500">
+            {[data.role, data.event, data.location].filter(Boolean).join(" · ")}
+          </p>
+          {data.photos.length > 0 && (
+            <div class="flex gap-2 mt-3">
+              {data.photos.map((photo, n) => (
+                <Image src={photo} alt={`${data.title}, photo ${n + 1}`} width={288} class="w-28 sm:w-36 aspect-[4/3] object-cover rounded-lg border border-black/10 dark:border-white/10" />
+              ))}
+            </div>
+          )}
+          <div class="flex flex-wrap gap-4 mt-3 text-xs lowercase">
+            {hasRecap(entry) && <a href={`${base}${id}/`} class={linkClass}>read recap →</a>}
+            {data.slides && <a href={data.slides} target="_blank" rel="noreferrer" class={linkClass}>slides ↗</a>}
+            {data.link && <a href={data.link} target="_blank" rel="noreferrer" class={linkClass}>event page ↗</a>}
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+)}

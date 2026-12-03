@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HappeningList from "../../components/HappeningList.astro";
+import { getPublished } from "../../content.js";
+
+const entries = await getPublished("events");
+---
+
+<BaseLayout title="Events - Charles Terrenal" description="Tech events I've attended, volunteered at, or helped organize.">
+  <section>
+    <h1 class="section-title">events</h1>
+    <p class="text-[13px] text-black/60 dark:text-white/60 leading-relaxed lowercase transition-colors duration-500">
+      tech events i've attended, volunteered at, or helped organize.
+    </p>
+    <HappeningList entries={entries} base="/events/" empty="no events yet." />
+  </section>
+</BaseLayout>

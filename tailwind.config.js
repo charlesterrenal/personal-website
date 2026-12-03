@@ -1,8 +1,9 @@
+import typography from "@tailwindcss/typography";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{astro,md,js,ts,jsx,tsx}",
   ],
   darkMode: 'class',
   theme: {
@@ -12,5 +13,5 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [typography],
 }

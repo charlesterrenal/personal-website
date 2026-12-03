@@ -16,7 +16,9 @@ docker build -t portfolio .
 docker run --rm -p 3000:3000 portfolio
 ```
 
-Visit `http://localhost:3000`. A missing path such as `/nope` should show the 404 page.
+Visit `http://localhost:3000`. A missing path such as `/nope` should show the 404 page, and `/blog/` should list the published posts.
+
+The sitemap is generated on build at `/sitemap-index.xml`, and the blog feed is at `/rss.xml`.
 
 ---
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://charlesterrenal.com/sitemap.xml
+Sitemap: https://charlesterrenal.com/sitemap-index.xml

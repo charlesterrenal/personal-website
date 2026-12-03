@@ -94,3 +94,10 @@
     transition-duration: 0.01ms !important; 
   }
 }
+
+/* Shiki dual themes: light colors are inline, dark ones come from CSS variables */
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}

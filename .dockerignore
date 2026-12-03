@@ -11,6 +11,6 @@ README.md
 *.log
 
 # full-resolution certificate scans; the site uses the .webp copies
-images/dcfc-certification.png
-images/nc2-css.png
-images/nc2-ms.png
+public/images/dcfc-certification.png
+public/images/nc2-css.png
+public/images/nc2-ms.png

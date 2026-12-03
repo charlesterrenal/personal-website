@@ -1,0 +1,17 @@
+---
+import { render } from "astro:content";
+import PostLayout from "../../layouts/PostLayout.astro";
+import { getPublished } from "../../content.js";
+
+export async function getStaticPaths() {
+  const posts = await getPublished("blog");
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<PostLayout title={post.data.title} date={post.data.date} description={post.data.description} meta={post.data.tags} back={{ href: "/blog/", label: "blog" }}>
+  <Content />
+</PostLayout>

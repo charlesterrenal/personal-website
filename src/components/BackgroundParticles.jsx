@@ -7,7 +7,7 @@ const MemoizedParticles = memo(Particles);
 // phones: half the frame rate and particles, so the canvas doesn't compete with scrolling
 const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
-const BackgroundParticles = ({ darkMode }) => {
+const BackgroundParticles = () => {
   const [init, setInit] = useState(false);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ const BackgroundParticles = ({ darkMode }) => {
   // Particles reloads on any prop change, so theme is applied via CSS invert on a wrapper instead.
   // Wrapper is fixed because a filter makes it the containing block for the fixed canvas.
   return (
-    <div className={`fixed inset-0 z-0 ${darkMode ? "" : "invert"}`}>
+    <div className="fixed inset-0 z-0 invert dark:invert-0">
       <MemoizedParticles
         id="tsparticles"
         options={particlesOptions}

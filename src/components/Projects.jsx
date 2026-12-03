@@ -7,12 +7,12 @@ const projects = [
   {
     name: "smarth2wo",
     tagline: "iot water dispenser system",
-    logo: "images/smarth2wo-logo.webp",
+    logo: "/images/smarth2wo-logo.webp",
     repo: "https://github.com/charlesterrenal/smarth2wo",
     live: "https://smarth2wo.tech/",
     slides: [
-      { src: "images/smarth2wo-landing.webp", light: "images/smarth2wo-landing-light.webp", alt: "SmartH2wo Landing Page" },
-      { src: "images/smarth2wo-dashboard.webp", light: "images/smarth2wo-dashboard-light.webp", alt: "SmartH2wo Dashboard" },
+      { src: "/images/smarth2wo-landing.webp", light: "/images/smarth2wo-landing-light.webp", alt: "SmartH2wo Landing Page" },
+      { src: "/images/smarth2wo-dashboard.webp", light: "/images/smarth2wo-dashboard-light.webp", alt: "SmartH2wo Dashboard" },
     ],
     tags: ["iot", "esp32", "fastapi", "react", "supabase", "machine learning"],
     bullets: [
@@ -30,8 +30,8 @@ const projects = [
     letter: "a",
     repo: "https://github.com/charlesterrenal/ahhs",
     slides: [
-      { src: "images/ahhs-terminal.webp", alt: "AHHS Terminal" },
-      { src: "images/ahhs-proxmox.webp", alt: "AHHS Proxmox Dashboard" },
+      { src: "/images/ahhs-terminal.webp", alt: "AHHS Terminal" },
+      { src: "/images/ahhs-proxmox.webp", alt: "AHHS Proxmox Dashboard" },
     ],
     tags: ["proxmox ve", "cloudflare tunnel", "tailscale", "bash", "n8n", "samba"],
     bullets: [
@@ -45,12 +45,12 @@ const projects = [
   {
     name: "orbit dashboard",
     tagline: "homelab telemetry & command center",
-    logo: "images/orbit-logo.webp",
+    logo: "/images/orbit-logo.webp",
     repo: "https://github.com/charlesterrenal/orbit-dashboard",
     slides: [
-      { src: "images/orbit-dashboard-dark.webp", light: "images/orbit-dashboard-light.webp", alt: "Orbit Dashboard Overview" },
-      { src: "images/orbit-dashboard-services.webp", alt: "Orbit Services Directory" },
-      { src: "images/orbit-dashboard-containers.webp", alt: "Orbit Docker Containers Overview" },
+      { src: "/images/orbit-dashboard-dark.webp", light: "/images/orbit-dashboard-light.webp", alt: "Orbit Dashboard Overview" },
+      { src: "/images/orbit-dashboard-services.webp", alt: "Orbit Services Directory" },
+      { src: "/images/orbit-dashboard-containers.webp", alt: "Orbit Docker Containers Overview" },
     ],
     tags: ["react 19", "vite", "nginx", "proxmox api", "docker / portainer", "tailscale api", "uptime kuma"],
     bullets: [

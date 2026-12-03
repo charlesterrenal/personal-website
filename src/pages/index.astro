@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import App from "../App.jsx";
+---
+
+<BaseLayout>
+  <link slot="head" rel="preload" as="image" href="/images/email-avatar.jpeg" />
+  <App client:only="react" />
+</BaseLayout>
