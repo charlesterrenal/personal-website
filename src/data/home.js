@@ -7,8 +7,13 @@ import sttgdcMark from "../assets/logos/sttgdc-mark.png";
 import nexusLogo from "../assets/logos/nexus-logo.webp";
 import cncpLogo from "../assets/logos/cncp-logo.webp";
 import icpepLogo from "../assets/logos/icpeppup-logo.webp";
+import hackathonsPhImg from "../assets/work/hackathons-ph.png";
+import smarth2woImg from "../assets/work/smarth2wo.png";
+import memoryHubImg from "../assets/work/memory-hub.png";
+import orbitImg from "../assets/work/orbit.png";
+import ahhsImg from "../assets/work/ahhs.png";
 
-const cream = "#DFDCC9"; // near-black brand colors (OpenAI, Notion) stay cream
+const cream ="#DFDCC9"; // near-black brand colors (OpenAI, Notion) stay cream
 
 export const expertise = [
   {
@@ -86,14 +91,82 @@ export const expertise = [
   },
 ];
 
-// Placeholders from the Figma Work frame until projects are picked.
-export const work = Array.from({ length: 3 }, () => ({
-  image: "[PROJECT IMAGE]",
-  year: "[Year]",
-  name: "[Project name]",
-  line: "[One line: what it does and who it's for.]",
-  stack: ["[logo]", "[logo]", "[logo]", "[logo]"],
-}));
+export const work = [
+  {
+    name: "HackathonsPH",
+    year: "2026",
+    line: "An index of every hackathon in the Philippines, so builders can find their next one. I led the build at StellarPH.",
+    url: "https://www.hackathons.ph",
+    image: hackathonsPhImg,
+    imageAlt: "HackathonsPH homepage: \"Every hackathon in the Philippines\" beside a featured hackathon card",
+    stack: [
+      { name: "Next.js", slug: "nextdotjs", color: "#ECEAE3" },
+      { name: "Supabase", slug: "supabase", color: "#3FCF8E" },
+      { name: "Vercel", slug: "vercel", color: "#ECEAE3" },
+      { name: "Cloudflare", slug: "cloudflare", color: "#F38020" },
+      { name: "n8n", slug: "n8n", color: "#FF91AC" },
+    ],
+  },
+  {
+    name: "SmartH2wo",
+    year: "2026",
+    line: "A smart water dispenser for our PUP thesis: pay by QR or coins, with live monitoring and predictive maintenance.",
+    url: "https://github.com/charlesterrenal/smarth2wo",
+    image: smarth2woImg,
+    imageAlt: "SmartH2wo landing page: \"Smart water management for the modern age\" on a dark blue background",
+    stack: [
+      { name: "Espressif", slug: "espressif", color: "#E7352C" },
+      { name: "MQTT", slug: "mqtt", color: "#ECEAE3" },
+      { name: "FastAPI", slug: "fastapi", color: "#009688" },
+      { name: "React", slug: "react", color: "#61DAFB" },
+      { name: "Supabase", slug: "supabase", color: "#3FCF8E" },
+    ],
+  },
+  {
+    name: "Memory Hub",
+    year: "2026",
+    line: "One plain-Markdown memory that all my AI tools share, so nothing I learn gets lost between chats.",
+    url: "https://github.com/charlesterrenal/memory-hub",
+    image: memoryHubImg,
+    imageAlt: "The Memory Hub vault open in Obsidian: a dashboard of tasks beside a graph of linked notes",
+    stack: [
+      { name: "Obsidian", slug: "obsidian", color: "#7C3AED" },
+      { name: "Python", slug: "python", color: "#3776AB" },
+      { name: "Markdown", slug: "markdown", color: cream },
+      { name: "Claude", slug: "claude", color: "#D97757" },
+    ],
+  },
+  {
+    name: "Orbit",
+    year: "2026",
+    line: "A dashboard for my homelab: every service's status and the server's health on one page.",
+    url: "https://github.com/charlesterrenal/orbit-dashboard",
+    image: orbitImg,
+    imageAlt: "Orbit dashboard listing homelab services with their uptime, plus server CPU, memory and storage",
+    stack: [
+      { name: "React", slug: "react", color: "#61DAFB" },
+      { name: "Vite", slug: "vite", color: "#646CFF" },
+      { name: "Docker", slug: "docker", color: "#6172FF" },
+      { name: "nginx", slug: "nginx", color: "#009639" },
+      { name: "Proxmox", slug: "proxmox", color: "#E57000" },
+    ],
+  },
+  {
+    name: "AHHS",
+    year: "2026",
+    line: "A Humble Home Server: my Proxmox homelab on an old Dell laptop, split into containers for automation, media, monitoring and local AI.",
+    url: "https://github.com/charlesterrenal/ahhs",
+    image: ahhsImg,
+    imageAlt: "Proxmox web console showing the homelab's containers and a server load graph",
+    stack: [
+      { name: "Proxmox", slug: "proxmox", color: "#E57000" },
+      { name: "Docker", slug: "docker", color: "#6172FF" },
+      { name: "Cloudflare", slug: "cloudflare", color: "#F38020" },
+      { name: "Tailscale", slug: "tailscale", color: "#ECEAE3" },
+      { name: "n8n", slug: "n8n", color: "#FF91AC" },
+    ],
+  },
+];
 
 export const experience = [
   {

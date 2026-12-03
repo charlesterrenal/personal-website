@@ -136,3 +136,10 @@ test("/: Expertise is a two-column grid of six cells", () => {
   assert.match(x, /<ul class="[^"]*md:grid-cols-2/);
   assert.equal((x.match(/class="[^"]*xp-row/g) || []).length, 6);
 });
+
+test("/: Work shows the five projects in order", () => {
+  const h = page("/"); const w = h.slice(h.indexOf('id="work"'), h.indexOf('id="experience"'));
+  const names = [...w.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/\(opens in a new tab\)/, "").trim());
+  assert.deepEqual(names, ["HackathonsPH", "SmartH2wo", "Memory Hub", "Orbit", "AHHS"]);
+  assert.equal(w.includes("[Project name]"), false);
+});
