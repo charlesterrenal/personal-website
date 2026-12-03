@@ -102,6 +102,7 @@ test("intro layer only on /, hidden from screen readers; hero text unchanged", (
   const h = page("/");
   assert.equal(count(h, /<div class="intro-layer" aria-hidden="true" data-intro/g), 1);
   for (const p of ["/blog/", "/events/", "/privacy/"]) assert.equal(page(p).includes("data-intro"), false);
+  assert.equal(count(h, /\sdata-word[\s>]/g), 10);
   assert.equal(count(h, /\sdata-line[\s>]/g), 3); // attributes only: Astro inlines the intro script, whose selectors name them too
   const text = h.match(/<h1[\s\S]*?<\/h1>/)[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   assert.equal(text, "I build things, and build up the people around them.");

@@ -12,6 +12,8 @@ const [d, t, p] = await Promise.all([
 ]);
 const alt = "Charles speaking into a microphone on stage at a tech event.";
 const name = "CHARLES VINCENT TERRENAL ·";
+// one mask per line, one span per word: the intro raises the words one by one (no visual change at rest)
+const lines = ["I build things,", "and build up the people", "around them."];
 ---
 
 <section class="hero relative overflow-hidden">
@@ -26,9 +28,9 @@ const name = "CHARLES VINCENT TERRENAL ·";
 
   <div class="intro container-site absolute inset-x-0 z-10 flex flex-col items-start gap-5 md:gap-6">
     <h1 class="t-h2 font-medium">
-      <span class="block overflow-clip" data-line><span class="inline-block">I build things,</span></span>
-      <span class="block overflow-clip" data-line><span class="inline-block">and build up the people</span></span>
-      <span class="block overflow-clip" data-line><span class="inline-block">around them.</span></span>
+      {lines.map((line) => (
+        <span class="block overflow-clip" data-line>{line.split(" ").map((w, i) => <>{i > 0 && " "}<span class="inline-block" data-word>{w}</span></>)}</span>
+      ))}
     </h1>
     <p class="t-body text-muted">Currently at <span class="font-medium text-text">StellarPH</span></p>
     <a href="#work" class="flex min-h-11 items-center text-[16px] font-medium text-accent-text underline md:min-h-0 md:text-[17px]">See my work<span aria-hidden="true">&nbsp;→</span></a>

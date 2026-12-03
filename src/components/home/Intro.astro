@@ -1,22 +1,26 @@
 ---
-// Opening intro, first load of the session on / only (prepaint.js adds html.intro-run before first paint): the C mark appears big
-// on a dark layer, its pink square snaps in, it flies into the top bar, the layer fades and the hero assembles itself (~2s).
+// Opening intro, first load of the session on / only (prepaint.js adds html.intro-run before first paint): on a dark layer the big C
+// rises from a mask, its pink square snaps in and pulses, then pulls "HARLES" out of the C (the square rides at the end, like the
+// section titles), holds, folds back into the C, and the mark flies into the top bar while the hero assembles itself (~3.8s).
 // Any input ends it at once. No JS / reduced motion / no intro-run: the layer is display:none and the page is untouched.
 ---
 
-<div class="intro-layer" aria-hidden="true" data-intro><div class="intro-bg"></div><span class="intro-mark"><span class="intro-c font-display font-black text-text">C</span><span class="intro-sq"></span></span></div>
+<div class="intro-layer" aria-hidden="true" data-intro><div class="intro-bg"></div><span class="intro-mark"><span class="intro-name"><span class="intro-c font-display font-black text-text">C</span><span class="intro-rest font-display font-black text-text">HARLES</span><span class="intro-sq"></span></span></span></div>
 
 <style is:global>
   /* hidden by default in its own rule, so no selector a browser can't parse can ever show it */
   .intro-layer { display: none; }
-  /* catches pointer events while it plays; hides itself at 3s if the script never runs */
-  html.intro-run .intro-layer { display: grid; place-items: center; position: fixed; inset: 0; z-index: 60; animation: cover-failsafe 0s linear 3s forwards; }
+  /* catches pointer events while it plays; hides itself at 5s if the script never runs */
+  html.intro-run .intro-layer { display: grid; place-items: center; position: fixed; inset: 0; z-index: 60; animation: cover-failsafe 0s linear 5s forwards; }
   .intro-bg { position: absolute; inset: 0; background: #111; }
   /* the top bar's 32px C mark (C at 6/-4, 7px square at 24/24), every length scaled by --s */
   .intro-mark { --s: 6; position: relative; width: calc(var(--s) * 32px); height: calc(var(--s) * 32px); transform-origin: 0 0; }
   @media (min-width: 768px) { .intro-mark { --s: 8; } }
+  .intro-name { position: absolute; inset: 0; transform-origin: 50% 50%; }
   /* start hidden, so the script's first frame doesn't blink them */
-  .intro-c { position: absolute; left: calc(var(--s) * 6px); top: calc(var(--s) * -4px); font-size: calc(var(--s) * 32px); line-height: normal; opacity: 0; }
+  .intro-c, .intro-rest { position: absolute; top: calc(var(--s) * -4px); font-size: calc(var(--s) * 32px); line-height: normal; white-space: nowrap; }
+  .intro-c { left: calc(var(--s) * 6px); clip-path: inset(0 0 100% 0); }
+  .intro-rest { left: 0; clip-path: inset(0 100% 0 0); } /* placed right after the C by the script */
   .intro-sq { position: absolute; left: calc(var(--s) * 24px); top: calc(var(--s) * 24px); width: calc(var(--s) * 7px); height: calc(var(--s) * 7px); background: #d24973; transform: scale(0); }
 </style>
 
@@ -55,26 +59,53 @@
       html.classList.add("overflow-hidden"); // same scroll lock as the menu
       // any input ends it; the key isn't prevented, so a Tab still lands on the skip link
       for (const t of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(t, end, { capture: true, passive: true, signal: ac.signal });
-      // the big C is the first thing seen: give its webfont a moment to arrive (150ms at most, inside the C's own fade)
+      // the big C is the first thing seen: give its webfont a moment to arrive (150ms at most, before anything moves)
       await Promise.race([document.fonts.load('900 1em "Big Shoulders Display"'), new Promise((r) => setTimeout(r, 150))]);
       if (done || getComputedStyle(layer).visibility === "hidden") return; // skipped, or the CSS failsafe already uncovered the page
 
       const mark = layer.querySelector<HTMLElement>(".intro-mark")!;
+      const name = mark.querySelector<HTMLElement>(".intro-name")!;
+      const c = mark.querySelector<HTMLElement>(".intro-c")!;
+      const rest = mark.querySelector<HTMLElement>(".intro-rest")!;
+      const sq = mark.querySelector<HTMLElement>(".intro-sq")!;
+      // "HARLES" starts where the C ends; the square keeps its gap to the last letter, so it lands like a section title's square
+      rest.style.left = `${c.offsetLeft + c.offsetWidth}px`;
+      const pull = rest.offsetWidth; // how far the square travels (it already sits one gap after the C)
+      // center the spelled-out name on screen (and shrink it if it would overflow a phone), scaling about the mark's center
+      const left = c.offsetLeft, right = sq.offsetLeft + sq.offsetWidth + pull;
+      const k = Math.min(1, (innerWidth * 0.88) / (right - left));
+      const shift = mark.offsetWidth / 2 - (left + right) / 2;
+      const spelled = `scale(${k}) translateX(${shift}px)`;
+
       const m = mark.getBoundingClientRect();
       const t = document.querySelector("[data-c-mark]")!.getBoundingClientRect();
-      const out = "ease-out", rise = "cubic-bezier(.16,1,.3,1)";
-      play(mark.querySelectorAll(".intro-c"), [{ opacity: 0 }, { opacity: 1 }], 0, 150);
-      play(mark.querySelectorAll(".intro-sq"), [{ transform: "scale(0)" }, { transform: "scale(1)" }], 250, 120, "cubic-bezier(0.3, 1.6, 0.6, 1)");
-      play([mark], [{ transform: "none" }, { transform: `translate(${t.left - m.left}px, ${t.top - m.top}px) scale(${t.width / m.width})` }], 600, 500, "cubic-bezier(.65,0,.35,1)");
-      // the real mark swaps in the moment the flying one lands
-      play($("[data-c-mark]"), [{ opacity: 0 }, { opacity: 0, offset: 0.999 }, { opacity: 1 }], 0, 1100);
-      play([mark], [{ opacity: 1 }, { opacity: 1, offset: 0.999 }, { opacity: 0 }], 0, 1100);
-      play(layer.querySelectorAll(".intro-bg"), [{ opacity: 1 }, { opacity: 0 }], 1000, 300);
-      play($(matchMedia("(min-width: 768px)").matches ? ".morph-nav li" : "[data-topbar] .menu-sq"), [{ opacity: 0, transform: "translateX(16px)" }, { opacity: 1, transform: "none" }], 1050, 300, out, 40);
-      play($(".hero .photo"), [{ opacity: 0, transform: "translateX(40px)" }, { opacity: 1, transform: "none" }], 1100, 500, out);
-      play($(".hero [data-line] > span"), [{ transform: "translateY(110%)" }, { transform: "none" }], 1200, 500, rise, 80);
-      play($(".hero .intro > p, .hero .intro > a"), [{ opacity: 0 }, { opacity: 1 }], 1500, 300);
-      play($(".hero [data-marquee]"), [{ transform: "translateY(100%)" }, { transform: "none" }], 1500, 500, rise);
+      const out = "ease-out", rise = "cubic-bezier(.16,1,.3,1)", glide = "cubic-bezier(.65,0,.35,1)", snap = "cubic-bezier(0.3, 1.6, 0.6, 1)";
+
+      // 1. the C rises from behind a mask (the clip's bottom edge stays put while the letter moves up)
+      play([c], [{ transform: "translateY(100%)", clipPath: "inset(0 0 100% 0)" }, { transform: "none", clipPath: "inset(0 0 0 0)" }], 0, 600, rise);
+      // 2. the square snaps in, then pulses once
+      play([sq], [{ transform: "scale(0)" }, { transform: "scale(1)" }], 400, 120, snap);
+      // later animations on the square fill forwards only: a backwards fill would override the snap before they start
+      anims.push(sq.animate([{ transform: "scale(1)" }, { transform: "scale(1.4)" }, { transform: "scale(1)" }], { delay: 650, duration: 240, easing: out, fill: "forwards" }));
+      // 3. the square pulls "HARLES" out of the C, holds, then pushes it back in (the name recenters while it is spelled out)
+      const outward = [{ transform: "none" }, { transform: `translateX(${pull}px)`, offset: 0.4 }, { transform: `translateX(${pull}px)`, offset: 0.6 }, { transform: "none" }];
+      const reveal = [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)", offset: 0.4 }, { clipPath: "inset(0 0 0 0)", offset: 0.6 }, { clipPath: "inset(0 100% 0 0)" }];
+      const recenter = [{ transform: "none" }, { transform: spelled, offset: 0.4 }, { transform: spelled, offset: 0.6 }, { transform: "none" }];
+      // 1500ms: 600 out, 300 hold, 600 back in (offsets 0.4 / 0.6); one animation per element so the hold can't drift
+      for (const [el, kf] of [[sq, outward], [rest, reveal], [name, recenter]] as const)
+        // easing per keyframe, not in the options: an option easing would warp the whole 1500ms and shorten the hold
+        anims.push(el.animate((kf as Keyframe[]).map((f) => ({ ...f, easing: glide })), { delay: 950, duration: 1500, fill: el === sq ? "forwards" : "both" }));
+      // 4. the mark flies into the top bar; the real mark swaps in the moment it lands
+      play([mark], [{ transform: "none" }, { transform: `translate(${t.left - m.left}px, ${t.top - m.top}px) scale(${t.width / m.width})` }], 2450, 600, glide);
+      play($("[data-c-mark]"), [{ opacity: 0 }, { opacity: 0, offset: 0.999 }, { opacity: 1 }], 0, 3050);
+      play([mark], [{ opacity: 1 }, { opacity: 1, offset: 0.999 }, { opacity: 0 }], 0, 3050);
+      // 5. the dark lifts while the mark is still flying, and the page assembles: nav, photo wipe, words, marquee
+      play(layer.querySelectorAll(".intro-bg"), [{ opacity: 1 }, { opacity: 0 }], 2700, 400);
+      play($(matchMedia("(min-width: 768px)").matches ? ".morph-nav li" : "[data-topbar] .menu-sq"), [{ opacity: 0, transform: "translateX(16px)" }, { opacity: 1, transform: "none" }], 2850, 350, out, 50);
+      play($(".hero .photo"), [{ clipPath: "inset(0 0 0 100%)", transform: "translateX(30px)" }, { clipPath: "inset(0 0 0 0)", transform: "none" }], 2800, 700, rise);
+      play($(".hero [data-word]"), [{ transform: "translateY(110%)" }, { transform: "none" }], 2900, 450, rise, 45);
+      play($(".hero .intro > p, .hero .intro > a"), [{ opacity: 0 }, { opacity: 1 }], 3400, 300);
+      play($(".hero [data-marquee]"), [{ transform: "translateY(100%)" }, { transform: "none" }], 3200, 600, rise);
       await Promise.all(anims.map((a) => a.finished));
     } catch {
       // a cancelled animation rejects its finished promise; any other error just ends the intro
