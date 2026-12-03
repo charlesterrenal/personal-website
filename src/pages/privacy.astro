@@ -4,15 +4,49 @@ import { email } from "../lib/socials.js";
 
 // Constant on purpose: update when the policy changes, not on every build.
 const updated = "Dec 3, 2026";
+const mail = { href: `mailto:${email}`, label: email };
+// Each paragraph is a list of parts: plain text, or a link { href, label }.
 const sections = [
-  { title: "What the contact form collects", text: "Your name, your email address, what your message is about, and the message itself. Nothing else." },
-  { title: "Where it goes", text: "The form sends your message to an n8n workflow. [Where messages are kept, and for how long.]" },
-  { title: "Spam check", text: "Cloudflare Turnstile checks that a person sent the form. Cloudflare may process your IP address to do this." },
-  { title: "Cookies and analytics", text: "[None, or name the tool and what it records.]" },
+  {
+    title: "Who runs this site",
+    text: ["I'm Charles Vincent Terrenal, based in Manila, Philippines. I run this site and I'm responsible for the personal data it handles. For anything about your data, email ", mail, "."],
+  },
+  {
+    title: "What I collect",
+    text: ["Only what you type into the contact form: your name, your email address, what your message is about, and the message itself. The site has no accounts, and nothing else on it asks for personal data."],
+  },
+  {
+    title: "Why I collect it",
+    text: ["To read your message and reply to it. Sending the form is your consent to that. I don't sell your data, use it for marketing, or add you to a mailing list."],
+  },
+  {
+    title: "Where it goes and how long I keep it",
+    text: ["The form sends your message to my n8n workflow, which forwards it to my email inbox and keeps no copy. I keep messages for up to 12 months, then delete them."],
+  },
+  {
+    title: "Services that process data",
+    text: ["Cloudflare hosts this site and runs Turnstile, the spam check on the contact form. To deliver pages and tell people from bots, Cloudflare may process your IP address and basic browser details. See ", { href: "https://www.cloudflare.com/privacypolicy/", label: "Cloudflare's privacy policy" }, ". The site's fonts load from Google Fonts, so Google receives your IP address when a page loads. See ", { href: "https://policies.google.com/privacy", label: "Google's privacy policy" }, "."],
+  },
+  {
+    title: "Cookies and analytics",
+    text: ["This site sets no cookies and runs no analytics. If that changes, I'll update this page first."],
+  },
+  {
+    title: "How it's protected",
+    text: ["The site only loads over HTTPS, so the form travels encrypted. Only I can read the messages."],
+  },
+  {
+    title: "Your rights",
+    text: ["Under the Philippine Data Privacy Act of 2012, you can ask to see the data I hold about you, get a copy, correct it, delete it, or object to its use. Email ", mail, " and I'll reply within 30 days. If you think I've mishandled your data, you can complain to the ", { href: "https://privacy.gov.ph/", label: "National Privacy Commission" }, "."],
+  },
+  {
+    title: "Changes to this policy",
+    text: ["If this policy changes, I'll update this page and the date at the top."],
+  },
 ];
 ---
 
-<BaseLayout title="Privacy - Charles Terrenal" description="What the contact form on this site collects, where it goes, and how to have it deleted.">
+<BaseLayout title="Privacy - Charles Terrenal" description="What this site collects, why, where it goes, and how to see or delete your data.">
   <section class="container-site py-section">
     <div class="grid-site mb-head gap-4 lg:gap-0 lg:[align-items:last_baseline]">
       <h1 class="t-section">Privacy<span class="sh-square" aria-hidden="true"></span></h1>
@@ -22,15 +56,9 @@ const sections = [
       {sections.map((s) => (
         <div class="grid-site gap-3 py-8 lg:gap-x-[7%] lg:py-10">
           <h2 class="t-h3 lg:max-w-[84.375%]">{s.title}</h2>
-          <p>{s.text}</p>
+          <p>{s.text.map((part) => (typeof part === "string" ? part : <a href={part.href} class="text-accent-text underline">{part.label}</a>))}</p>
         </div>
       ))}
-      <div class="grid-site gap-3 py-8 lg:gap-x-[7%] lg:py-10">
-        <h2 class="t-h3 lg:max-w-[84.375%]">Deleting your data</h2>
-        <p>
-          Email <a href={`mailto:${email}`} class="text-accent-text underline">{email}</a> and I'll delete your messages. [Response time.] This follows the Philippine Data Privacy Act of 2012.
-        </p>
-      </div>
     </div>
   </section>
 </BaseLayout>
