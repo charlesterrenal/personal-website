@@ -3,6 +3,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/home/Hero.astro";
 import About from "../components/home/About.astro";
 import Expertise from "../components/home/Expertise.astro";
+import Work from "../components/home/Work.astro";
+import Experience from "../components/home/Experience.astro";
+import Communities from "../components/home/Communities.astro";
 import App from "../App.jsx";
 ---
 
@@ -11,6 +14,9 @@ import App from "../App.jsx";
   <Hero />
   <About />
   <Expertise />
-  <!-- interim: 9b/9c replace the rest of the old app -->
+  <Work />
+  <Experience />
+  <Communities />
+  <!-- interim: 9c replaces the rest of the old app -->
   <App client:only="react" />
 </BaseLayout>

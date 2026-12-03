@@ -59,3 +59,9 @@ test("/: hero images have alt, Currently at line, See my work links to #work", (
   const imgs = hero.match(/<img[^>]*>/g) || []; assert.ok(imgs.length > 0);
   for (const i of imgs) assert.match(i, /alt="[^"]+"/);
   assert.match(hero, /Currently at/); assert.match(hero, /<a[^>]*href="#work"[^>]*>[\s\S]*?See my work/); });
+
+test("/: work, experience, communities sections, no boxed carousel buttons", () => { const h = page("/");
+  for (const id of ["work", "experience", "communities"]) assert.match(h, new RegExp(`<section[^>]*id="${id}"`));
+  const s = h.slice(h.indexOf('id="work"'), h.indexOf("</main>"));
+  const buttons = s.match(/<button[^>]*>/g) || [];
+  for (const b of buttons) assert.doesNotMatch(b, /\bborder\b|\brounded|bg-/); });

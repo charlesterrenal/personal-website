@@ -1,0 +1,72 @@
+---
+import SectionHeader from "../SectionHeader.astro";
+import ScrollRow from "../ScrollRow.astro";
+import { experience } from "../../data/home.js";
+
+const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+const tagline = `${words[experience.length] ?? experience.length} internships so far.`;
+// 4+ jobs: ScrollRow with peek arrow (decided at build time); up to 3: plain track, swipe only below lg
+const many = experience.length > 3;
+const Track = many ? ScrollRow : "div";
+const trackProps = many
+  ? { label: "Experience", peek: true }
+  : { class: "exp-track bleed-r flex flex-col pr-site md:snap-x md:snap-mandatory md:overflow-x-auto md:flex-row [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", tabindex: 0, "aria-label": "Experience" };
+---
+
+<section id="experience" data-reveal class:list={["exp container-site py-section", { "exp-many": many }]}>
+  <SectionHeader title="Experience" tagline={tagline} />
+  <Track {...trackProps}>
+    {
+      experience.map((job) => {
+        const current = /present/i.test(job.dates);
+        return (
+          <article class:list={["job relative shrink-0 snap-start max-md:border-l max-md:border-border max-md:pb-10 max-md:pl-7 max-md:last:pb-0 md:w-[340px] md:border-t md:border-border md:pr-10 md:pt-9 md:last:w-[300px] md:last:pr-0 lg:w-[calc(var(--w)+var(--g))] lg:pr-[var(--g)] lg:last:w-[var(--w)] lg:last:pr-0", { past: !current }]}>
+            <span aria-hidden="true" class:list={["absolute size-[11px] border max-md:-left-[5px] max-md:top-1.5 md:-top-1.5 md:left-0", current ? "border-accent bg-accent" : "border-muted bg-bg"]} />
+            <div class="flex flex-col gap-2 md:gap-2.5">
+              <p class:list={["t-small", current ? "text-accent-text" : "text-muted"]}>{job.dates}</p>
+              <div class="flex items-center gap-3 pt-2 md:gap-4 md:pb-1 md:pt-3">
+                <div class="logo size-10 shrink-0 bg-white md:size-12" data-inset={job.inset ? "" : undefined}>
+                  <img src={job.logo} alt="" width="48" height="48" loading="lazy" class="size-full object-contain" />
+                </div>
+                <h3 class="text-[22px] font-medium leading-tight tracking-[-0.01em] lg:text-[clamp(22px,1.944vw,28px)]">
+                  <a href={job.url} target="_blank" rel="noopener noreferrer" class="flex min-h-11 items-center md:min-h-0">{job.company}<span class="sr-only"> (opens in a new tab)</span></a>
+                </h3>
+              </div>
+              <p class="t-body">{job.role}</p>
+              <p class="t-small text-muted">{job.line}</p>
+            </div>
+          </article>
+        );
+      })
+    }
+  </Track>
+</section>
+
+<style>
+  .exp {
+    --g: 40px;
+    --w: 300px;
+  }
+  @media (min-width: 1024px) {
+    /* three columns fill the content width; the 1440 design has 48px gaps */
+    .exp {
+      --g: clamp(34.1px, 3.333vw, 48px);
+      --w: calc((min(100cqw, 1440px) - 2 * var(--pad) - 2 * var(--g)) / 3);
+    }
+  }
+  /* the scroll track clips its children: room for the markers that stick out above the hairline */
+  @media (min-width: 768px) {
+    .exp :global([data-track]), .exp :global(.exp-track) { padding-top: 6px; }
+    .exp :global(.scroll-row), .exp :global(.exp-track) { margin-top: -6px; }
+  }
+  .logo[data-inset] { padding: 6px; }
+  @media (max-width: 767px) {
+    .exp-many :global([data-track]) { flex-direction: column; overflow: visible; padding-right: var(--pad); }
+    .exp-many :global([data-next]) { display: none; }
+  }
+  /* past jobs: gray until hover on devices that hover; color on touch */
+  @media (hover: hover) {
+    .past .logo img { filter: grayscale(1); transition: filter 150ms; }
+    .past:hover .logo img { filter: none; }
+  }
+</style>

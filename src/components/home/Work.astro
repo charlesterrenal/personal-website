@@ -1,0 +1,29 @@
+---
+import SectionHeader from "../SectionHeader.astro";
+import ScrollRow from "../ScrollRow.astro";
+import { work } from "../../data/home.js";
+---
+
+<section id="work" data-reveal class="container-site py-section">
+  <SectionHeader title="Work" tagline="Things I built and saw through." />
+  <ScrollRow label="Projects" peek>
+    {
+      work.map((p) => (
+        <article class="ml-4 w-[300px] shrink-0 snap-start first:ml-0 md:ml-6 md:w-[320px] lg:ml-[clamp(28.4px,2.778vw,40px)] lg:w-[clamp(398px,38.89vw,560px)]">
+          {/* placeholder slot until real project images exist */}
+          <div class="flex aspect-[560/340] items-center justify-center bg-border">
+            <span class="t-label text-muted">{p.image}</span>
+          </div>
+          <div class="flex flex-col gap-2.5 pt-6">
+            <p class="t-small text-muted">{p.year}</p>
+            <h3 class="t-h3">{p.name}</h3>
+            <p class="t-body text-muted">{p.line}</p>
+            <ul class="flex gap-3.5 pt-2" aria-hidden="true">
+              {p.stack.map(() => <li class="size-6 border border-dashed border-muted" />)}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </ScrollRow>
+</section>

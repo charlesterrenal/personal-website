@@ -77,7 +77,8 @@ export const experience = [
   },
   {
     company: "ST Telemedia GDC",
-    logo: "/images/stt-logo.webp", // 9b swaps in the STTGDC SVG
+    logo: "/images/sttgdc-mark.png", // Figma export of the 2026 mark; sttgdc.com blocked scripted fetch (403), swap for the site's SVG if wanted
+    inset: true, // mark sits inside the white tile with padding
     url: "https://www.sttelemediagdc.com/ph-en/",
     dates: "Feb – May 2026",
     role: "Network & Security",
