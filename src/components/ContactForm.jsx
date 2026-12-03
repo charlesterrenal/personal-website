@@ -68,10 +68,11 @@ const ContactForm = () => {
     if (first) return document.getElementById(first)?.focus();
     setStatus("sending");
 
-    // id and submission time are set server-side in n8n
-    const submissionData = { ...values, cfToken };
-
     try {
+      // the invisible widget may not have finished (or was just reset after a failure): wait for it; a timeout lands in the failed box
+      const token = cfToken ?? (await turnstileRef.current?.getResponsePromise(10000));
+      // id and submission time are set server-side in n8n
+      const submissionData = { ...values, cfToken: token };
       const res = await fetch("https://n8n.charlesterrenal.com/webhook/61f81cd1-66f0-4c2a-903c-a7d3842a14d7", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -153,6 +154,8 @@ const ContactForm = () => {
             ref={turnstileRef}
             siteKey="0x4AAAAAAD7QAbgaqffQNNkX"
             onSuccess={(token) => setCfToken(token)}
+            onError={() => setCfToken(null)}
+            onExpire={() => setCfToken(null)}
             options={{ size: "invisible", theme: "dark" }}
           />
 
