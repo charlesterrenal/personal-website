@@ -141,3 +141,6 @@ html { scrollbar-gutter: stable; }
 .reveal-ready [data-reveal] .sh-square { transform: scale(0); transition: transform 120ms cubic-bezier(0.3, 1.6, 0.6, 1) 550ms; }
 .reveal-ready [data-reveal].is-revealed .t-section,
 .reveal-ready [data-reveal].is-revealed .sh-square { opacity: 1; transform: none; }
+
+/* covers (intro, page transition) hide themselves at 3s if their script never runs: animation: cover-failsafe 0s linear 3s forwards */
+@keyframes cover-failsafe { to { visibility: hidden; pointer-events: none; } }

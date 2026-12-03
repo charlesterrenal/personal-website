@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { page, count } from "./helpers.js";
 
 test("talks route is gone", () => assert.equal(existsSync("dist/talks/index.html"), false));
@@ -80,3 +81,11 @@ test("404.html: noindex, one h1, no footer", () => { const h = readFileSync("dis
   assert.match(h, /<meta name="robots" content="noindex"/); assert.equal(count(h, "<h1"), 1); assert.equal(h.includes("<footer"), false); });
 test("/privacy/: one h1, footer links to it", () => {
   assert.equal(count(page("/privacy/"), "<h1"), 1); assert.match(page("/blog/"), /<footer[\s\S]*href="\/privacy\/"/); });
+
+test("pre-paint script ships inline on every page and its hash is in the CSP", () => {
+  for (const p of ["/", "/blog/", "/events/", "/privacy/", "/blog/example-post/"]) { const h = page(p);
+    const m = h.match(/<script>([\s\S]*?)<\/script>/); // first plain inline script in head
+    assert.ok(m && m[1].includes("sessionStorage"));
+    const hash = createHash("sha256").update(m[1]).digest("base64");
+    assert.ok(h.includes(`'sha256-${hash}'`), `CSP lacks the pre-paint hash on ${p}`);
+    assert.equal(/class="[^"]*(intro-run|pt-in)/.test(h.split("<body")[0]), false); } }); // never server-rendered

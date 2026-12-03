@@ -1,6 +1,11 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const prepaint = readFileSync(new URL("./src/scripts/prepaint.js", import.meta.url), "utf8");
+const prepaintHash = `sha256-${createHash("sha256").update(prepaint).digest("base64")}`;
 
 export default defineConfig({
   site: "https://charlesterrenal.com",
@@ -22,7 +27,11 @@ export default defineConfig({
         "base-uri 'self'",
         "form-action 'self'",
       ],
-      scriptDirective: { resources: ["'self'", "https://challenges.cloudflare.com"] },
+      scriptDirective: {
+        resources: ["'self'", "https://challenges.cloudflare.com"],
+        // Inline pre-paint script (BaseLayout); Astro does not hash is:inline scripts.
+        hashes: [prepaintHash],
+      },
       // 'unsafe-inline' (styles only): Shiki uses style attributes.
       // It only takes effect while the page has no hashed inline <style>, hence build.inlineStylesheets: "never".
       styleDirective: { resources: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"] },
