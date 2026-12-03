@@ -18,7 +18,7 @@ const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
               <p class="t-body">{area.claim}</p>
               <ul class="flex flex-wrap items-center gap-x-3.5 gap-y-3 md:gap-x-3 lg:gap-x-4">
                 {area.logos.map((l, i) => (
-                  <li class="xp-logo flex h-6 items-center md:h-7 [&>svg]:size-6 md:[&>svg]:size-7" style={`--brand:${l.color};--i:${i}`} title={l.name}>
+                  <li class="xp-logo flex h-6 items-center md:h-7 [&>svg]:h-6 [&>svg]:w-auto [&>svg]:max-w-20 md:[&>svg]:h-7" style={`--brand:${l.color};--i:${i}`} title={l.name}>
                     <span class="sr-only">{l.name}</span>
                     {l.slug ? <Fragment set:html={icon(l.slug)} /> : <span class="t-label uppercase" aria-hidden="true">{l.name}</span>}
                   </li>
