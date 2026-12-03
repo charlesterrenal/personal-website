@@ -26,11 +26,17 @@ test("blog rows: exactly one link each", () => { const h = page("/blog/");
   for (const r of rows) assert.equal(count(r.split("</li>")[0], /<a[\s>]/g), 1); });
 test("blog post: one h1, back link, cover alt", () => { const h = page("/blog/example-post/");
   assert.equal(count(h, /<h1/g), 1);
-  assert.match(h, /<a[^>]*href="\/blog\/"[^>]*>[\s\S]*?← All posts/);
+  assert.match(h, /<a[^>]*href="\/blog\/"[^>]*>[\s\S]*?All posts/);
   for (const img of h.match(/<img[^>]*>/g) || []) if (img.includes("cover")) assert.match(img, /alt="[^"]+"/); });
 
-test("/events/: one h1, no Upcoming block when all events are past", () => { const h = page("/events/");
-  assert.equal(count(h, /<h1/g), 1); assert.equal(h.includes(">Upcoming<"), false); });
+test("/events/: one h1, Upcoming block with calendar links and an h2 title", () => { const h = page("/events/");
+  assert.equal(count(h, /<h1/g), 1); assert.ok(h.includes(">Upcoming<"));
+  const u = h.slice(h.indexOf(">Upcoming<"), h.indexOf(">Past<"));
+  assert.match(u, /<h2[^>]*>example upcoming event<\/h2>/); assert.equal(count(u, /<h3/g), 0);
+  assert.match(u, /href="https:\/\/calendar\.google\.com\/calendar\/render\?[^"]*ctz=Asia%2FManila/);
+  assert.match(u, /href="\/events\/example-upcoming\.ics"/); });
+test("blank optional frontmatter (\"\") builds as not set: no Event page link on the upcoming block", () => { const h = page("/events/");
+  assert.equal(count(h.slice(h.indexOf(">Upcoming<"), h.indexOf(">Past<")), /Event page/g), 0); });
 test("/events/: photo buttons are labelled and grouped", () => { const h = page("/events/");
   const btns = h.match(/<button[^>]*data-photo-index[^>]*>/g) || []; assert.ok(btns.length > 0);
   for (const b of btns) assert.match(b, /aria-label="Open photo \d+ of \d+: [^"]+"/);
@@ -41,7 +47,7 @@ test("/events/ and recap: external links announce new tab", () => {
   for (const p of ["/events/", "/events/example-event/"]) for (const a of page(p).match(/<a[^>]*target="_blank"[\s\S]*?<\/a>/g) || [])
     assert.match(a, /\(opens in a new tab\)/); });
 test("recap: one h1, back link, photos are viewer buttons", () => { const h = page("/events/example-event/");
-  assert.equal(count(h, /<h1/g), 1); assert.match(h, /<a[^>]*href="\/events\/"[^>]*>[\s\S]*?← All events/);
+  assert.equal(count(h, /<h1/g), 1); assert.match(h, /<a[^>]*href="\/events\/"[^>]*>[\s\S]*?All events/);
   assert.ok(count(h, /<button[^>]*data-photo-index/g) >= 2); });
 
 test("photo viewer: exactly one labelled dialog on /events/ and the recap", () => {

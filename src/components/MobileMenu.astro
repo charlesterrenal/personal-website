@@ -87,7 +87,7 @@ const { current, links } = Astro.props;
   dialog.addEventListener("close", () => {
     opener.setAttribute("aria-expanded", "false");
     document.documentElement.classList.remove("overflow-hidden");
-    opener.focus();
+    opener.focus({ preventScroll: true }); // a plain focus() scrolls back to the top after a #contact jump
   });
   dialog.querySelector("[data-menu-close]")!.addEventListener("click", () => dialog.close());
   // same-page links (/#contact) would otherwise leave the menu open over the target

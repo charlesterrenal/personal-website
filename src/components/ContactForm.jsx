@@ -39,10 +39,12 @@ const ContactForm = () => {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [sentTo, setSentTo] = useState(null);
   const [cfToken, setCfToken] = useState(null);
+  const [ready, setReady] = useState(false); // a submit before hydration would GET the form into the URL
   const turnstileRef = useRef(null);
   const sentRef = useRef(null);
 
   // the form unmounts on success, so move focus to the confirmation
+  useEffect(() => setReady(true), []);
   useEffect(() => {
     if (status === "sent") sentRef.current?.focus();
   }, [status]);
@@ -109,8 +111,7 @@ const ContactForm = () => {
     <div>
       <p aria-live="polite" className="sr-only">
         {sending && "Sending…"}
-        {status === "sent" && "Message sent."}
-        {status === "error" && "That didn't send."}
+                {status === "error" && "That didn't send."}
       </p>
 
       {status === "sent" ? (
@@ -162,7 +163,7 @@ const ContactForm = () => {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={sending}
+              disabled={sending || !ready}
               className="flex min-h-[60px] w-full items-center justify-between gap-3 bg-accent-text py-[18px] pl-7 pr-6 text-lg text-bg transition-colors hover:bg-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text disabled:cursor-default disabled:hover:bg-accent-text md:w-auto md:justify-start"
             >
               {sending ? "Sending…" : "Send message"}

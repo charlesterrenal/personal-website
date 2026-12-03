@@ -23,7 +23,7 @@ const column = "mx-auto w-full md:max-w-[600px] lg:max-w-[680px]";
 <BaseLayout title={`${title} - Charles Terrenal`} description={description} type="article" current={back.href === "/blog/" ? "blog" : "events"}>
   <article class="container-site py-section">
     <header class:list={[column, "mb-10 md:mb-12 lg:mb-16"]}>
-      <a href={back.href} class="flex min-h-11 items-center self-start t-small text-muted transition-colors hover:text-text md:min-h-0">← {back.label}</a>
+      <a href={back.href} class="flex min-h-11 items-center self-start t-small text-muted transition-colors hover:text-text md:min-h-0"><span aria-hidden="true">← </span>{back.label}</a>
       <h1 class="t-h1 mt-4 md:mt-10">{title}</h1>
       <div class="mt-6 flex flex-col gap-2 md:mt-10">
         {facts.map((fact) => <p class="t-small text-muted">{fact}</p>)}

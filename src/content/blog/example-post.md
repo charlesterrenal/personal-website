@@ -7,7 +7,7 @@ draft: true
 # cover: ./example-post/cover.webp   # optional, path relative to this file
 ---
 
-Write normally in Markdown. Body text keeps normal casing; titles are shown lowercase.
+Write normally in Markdown.
 
 ## A heading
 

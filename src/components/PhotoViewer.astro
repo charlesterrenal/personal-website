@@ -2,7 +2,7 @@
 const arrow = "M6 28H50M20 12 6 28l14 16";
 ---
 
-<dialog id="photo-viewer" aria-label="Photo viewer" class="fixed inset-0 m-0 touch-pan-y h-full max-h-none w-full max-w-none bg-bg p-0 text-text opacity-0 transition-opacity duration-150 backdrop:bg-transparent data-[show]:opacity-100 motion-reduce:transition-none">
+<dialog id="photo-viewer" aria-label="Photo viewer" class="fixed inset-0 m-0 [touch-action:pan-y_pinch-zoom] h-full max-h-none w-full max-w-none bg-bg p-0 text-text opacity-0 transition-opacity duration-150 backdrop:bg-transparent data-[show]:opacity-100 motion-reduce:transition-none">
   <p data-counter aria-live="polite" class="t-small absolute left-6 top-[34px] text-muted md:left-10 md:top-[46px]"></p>
   <button type="button" data-close aria-label="Close" class="absolute right-6 top-5 size-12 bg-text text-bg md:right-10 md:top-8">
     <svg viewBox="0 0 24 24" class="m-auto size-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
@@ -41,7 +41,12 @@ const arrow = "M6 28H50M20 12 6 28l14 16";
       alt.textContent = a;
       const many = items.length > 1;
       counter.hidden = !many;
-      counter.textContent = `${n + 1} / ${items.length}`;
+      counter.textContent = `${n + 1} / ${items.length}${a ? `, ${a}` : ""}`;
+      // hiding a focused button drops focus to body: unhide both, hand focus to the other one, then hide
+      const focused = document.activeElement;
+      prev.hidden = next.hidden = false;
+      if (n === 0 && focused === prev) next.focus();
+      if (n === items.length - 1 && focused === next) prev.focus();
       prev.hidden = !many || n === 0;
       next.hidden = !many || n === items.length - 1;
       if (items[n + 1]) new Image().src = items[n + 1].dataset.full!;
@@ -64,7 +69,9 @@ const arrow = "M6 28H50M20 12 6 28l14 16";
     });
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
     dlg.addEventListener("close", () => { document.body.style.overflow = ""; opener?.focus(); });
-    dlg.addEventListener("keydown", (e) => {
+    // on document, not dlg: focus can sit on body inside a modal dialog and the arrows must still work
+    document.addEventListener("keydown", (e) => {
+      if (!dlg.open) return;
       if (e.key === "ArrowLeft") step(-1);
       if (e.key === "ArrowRight") step(1);
     });

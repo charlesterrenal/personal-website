@@ -55,6 +55,7 @@
   /* desktop two columns: 640 title box + 600 content, i.e. the x 740 column at 1440; fr keeps the ratio as it scales */
   .grid-site {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* min-width:auto would let long content widen the track past a narrow phone */
   }
   @media (min-width: 1024px) {
     .grid-site {
@@ -70,7 +71,7 @@
     text-transform: uppercase;
   }
   .t-display { font-size: 112px; line-height: 1; }
-  .t-section { font-size: 64px; line-height: 0.9; }
+  .t-section { font-size: min(64px, 16vw); line-height: 0.9; }
   .t-h1 { font-size: 48px; line-height: 1; }
   .t-h2 { font-size: 30px; line-height: 1.18; font-weight: 500; letter-spacing: -0.01em; }
   .t-h3 { font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
@@ -113,7 +114,7 @@
 
 @layer components {
   /* runs a block to the body's right edge: past the side padding and, above 1440, past the centered container; cqw (main's width) not vw, so a classic scrollbar doesn't cause sideways scroll */
-  main { container-type: inline-size; overflow-x: clip; } /* About cracks bleed past the phone padding; clip at the screen edge instead of widening the page */
+  main { container-type: inline-size; overflow-x: clip; } /* About cracks bleed past the phone padding; clip at the screen edge instead of widening the page. Safety net only: real overflow is fixed at its cause */
   .bleed-r {
     margin-right: calc(-1 * var(--pad) - max(0px, (100cqw - 1440px) / 2));
   }

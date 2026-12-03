@@ -7,7 +7,7 @@ interface Props {
 
 const { heading, text, action } = Astro.props;
 // a trailing arrow is decoration: keep it out of the accessible name
-const [label, arrow] = action.label.endsWith(" ↗") ? [action.label.slice(0, -2), "↗"] : [action.label, ""];
+const [, label, arrow = ""] = action.label.match(/^(.*?)(?: ([→↗←]))?$/)!;
 ---
 
 <div class="grid-site gap-3 border-t border-border pt-8 md:pt-10 lg:gap-0">
