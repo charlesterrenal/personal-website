@@ -1,13 +1,13 @@
 ---
-import "../index.css";
-import Nav from "../components/Nav.astro";
-import ThemeToggle from "../components/ThemeToggle.jsx";
-import Background from "../components/Background.jsx";
+import "../styles/global.css";
+import TopBar from "../components/TopBar.astro";
+import Footer from "../components/Footer.astro";
 
 interface Props {
   title?: string;
   description?: string;
   type?: "website" | "article";
+  current?: "blog" | "events";
 }
 
 const defaultDescription =
@@ -16,6 +16,7 @@ const {
   title = "Charles Terrenal - CpE",
   description = defaultDescription,
   type = "website",
+  current,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/images/og-image.png", Astro.site);
@@ -26,6 +27,7 @@ const ogImage = new URL("/images/og-image.png", Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -34,36 +36,23 @@ const ogImage = new URL("/images/og-image.png", Astro.site);
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Charles Vincent Terrenal, BS Computer Engineering student at PUP, specializing in networking." />
+    <meta property="og:image:alt" content="Charles Vincent Terrenal speaking into a microphone at a tech event, beside his name and the line: I build things, and build up the people around them." />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline src="/theme.js"></script>
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="Charles Terrenal - blog" href="/rss.xml" />
-    <link rel="icon" type="image/jpeg" href="/images/email-avatar.jpeg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
     <slot name="head" />
   </head>
-  <body class="relative min-h-screen">
-    <a data-chrome href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-black focus:text-white focus:rounded-lg focus:text-sm focus:font-medium">
-      Skip to main content
-    </a>
-    <Nav />
-    <div data-chrome><ThemeToggle client:only="react" /></div>
-    <Background client:only="react" />
-
-    <main id="main-content" class="relative z-10 max-w-2xl mx-auto px-6 pt-20 sm:pt-24 pb-24">
+  <body class="bg-bg font-sans text-text antialiased t-body">
+    <a href="#main-content" class="sr-only z-50 bg-text px-4 py-3 text-small font-medium leading-normal text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+    <TopBar current={current} />
+    <main id="main-content">
       <slot />
     </main>
-
-    <footer data-chrome class="relative z-10 pt-8 pb-24 sm:pb-8 px-6 text-center border-t border-black/5 dark:border-white/5">
-      <p class="text-xs text-black/60 dark:text-white/60 lowercase transition-colors duration-500 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-        <span>designed & built by charles terrenal.</span>
-        <span class="hidden sm:inline">•</span>
-        <span>© {new Date().getFullYear()} all rights reserved.</span>
-      </p>
-    </footer>
+    <Footer />
   </body>
 </html>

@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
 import { formatDate } from "../lib/dates.js";
+import "../styles/prose.css";
 
 interface Props {
   title: string;
@@ -15,25 +16,27 @@ interface Props {
 const { title, date, description, meta = [], photos = [], back } = Astro.props;
 ---
 
-<BaseLayout title={`${title} - Charles Terrenal`} description={description} type="article">
-  <article>
-    <a href={back.href} class="text-xs text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white lowercase transition-colors">← {back.label}</a>
-    <header class="mt-6 mb-10">
-      <h1 class="text-xl sm:text-2xl font-bold text-black dark:text-white mb-3 lowercase tracking-tight transition-colors duration-500">{title}</h1>
-      <p class="text-xs text-black/60 dark:text-white/60 lowercase font-mono transition-colors duration-500">
-        <time datetime={date.toISOString()}>{formatDate(date)}</time>
-        {meta.map((item) => <span> · {item}</span>)}
-      </p>
-    </header>
-    {photos.length > 0 && (
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
-        {photos.map((photo, i) => (
-          <Image src={photo} alt={`${title}, photo ${i + 1}`} widths={[640, 1280]} sizes="(min-width: 640px) 320px, 100vw" class="w-full rounded-xl border border-black/10 dark:border-white/10" />
-        ))}
+<BaseLayout title={`${title} - Charles Terrenal`} description={description} type="article" current={back.href === "/blog/" ? "blog" : "events"}>
+  <article class="container-site py-section">
+    <div class="mx-auto max-w-[680px]">
+      <a href={back.href} class="t-small text-muted transition-colors hover:text-text">← {back.label}</a>
+      <header class="mb-10 mt-10">
+        <h1 class="t-h1">{title}</h1>
+        <p class="mt-10 t-small text-muted">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          {meta.map((item) => <span class="block">{item}</span>)}
+        </p>
+      </header>
+      {photos.length > 0 && (
+        <div class="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {photos.map((photo, i) => (
+            <Image src={photo} alt={`${title}, photo ${i + 1}`} widths={[640, 1280]} sizes="(min-width: 640px) 320px, 100vw" class="w-full" />
+          ))}
+        </div>
+      )}
+      <div class="prose">
+        <slot />
       </div>
-    )}
-    <div class="prose prose-sm prose-neutral dark:prose-invert max-w-none prose-headings:lowercase prose-headings:tracking-tight prose-a:underline-offset-4 prose-img:rounded-xl prose-pre:border prose-pre:border-black/10 dark:prose-pre:border-white/10">
-      <slot />
     </div>
   </article>
 </BaseLayout>

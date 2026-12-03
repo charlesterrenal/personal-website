@@ -1,0 +1,97 @@
+---
+import { email, socials } from "../lib/socials.js";
+
+interface Props {
+  current?: string;
+  links: { href: string; label: string; key: string }[];
+}
+
+const { current, links } = Astro.props;
+---
+
+<dialog id="site-menu" aria-label="Menu" class="menu m-0 size-full max-h-none max-w-none bg-bg p-0 text-text">
+  <div class="flex min-h-full flex-col px-6 pb-10 pt-5">
+    <div class="flex h-12 items-center justify-between">
+      <a href="/" aria-label="Charles Terrenal, home" class="-m-1.5 block p-1.5">
+        <span class="relative block size-8" aria-hidden="true">
+          <span class="absolute left-1.5 top-[-4px] font-display text-[32px] font-black leading-normal">C</span>
+          <span class="absolute left-6 top-6 size-[7px] bg-accent"></span>
+        </span>
+      </a>
+      <button type="button" aria-label="Close menu" data-menu-close autofocus class="flex size-12 items-center justify-center bg-text">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M15 5L5 15M5 5L15 15" stroke="#111111" stroke-width="1.66667" stroke-linecap="square" />
+        </svg>
+      </button>
+    </div>
+    <nav aria-label="Main" class="mt-[52px]">
+      <ul>
+        {links.map((link, i) => (
+          <li class:list={[i > 0 && "border-t border-border"]}>
+            <a href={link.href} aria-current={current === link.key ? "page" : undefined} class="group flex items-center gap-4 py-4 font-display text-h1 font-black uppercase transition-colors hover:text-accent-text">
+              <span class="hidden size-[11px] bg-accent group-aria-[current=page]:block" aria-hidden="true"></span>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="mt-auto flex flex-col gap-4 pt-10">
+      <a href={`mailto:${email}`} class="font-display text-[28px] font-black leading-7 tracking-[-0.01em] text-accent-text underline transition-colors hover:text-text">{email}</a>
+      <ul class="flex flex-wrap gap-x-6">
+        {socials.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noreferrer" class="group flex min-h-11 items-center gap-1.5 text-[16px] leading-[1.55] transition-colors hover:text-accent-text">
+              {s.label}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5">
+                <path d="M4.66667 11.3333L11.3333 4.66667M4.66667 4.66667H11.3333V11.3333" stroke="currentColor" stroke-linecap="square" />
+              </svg>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] {
+      animation: menu-fade 200ms ease-out;
+    }
+    .menu[open] nav li {
+      animation: menu-rise 200ms ease-out backwards;
+    }
+    .menu[open] nav li:nth-child(2) { animation-delay: 40ms; }
+    .menu[open] nav li:nth-child(3) { animation-delay: 80ms; }
+  }
+  @keyframes menu-fade {
+    from { opacity: 0; }
+  }
+  @keyframes menu-rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById("site-menu") as HTMLDialogElement;
+  const opener = document.querySelector<HTMLButtonElement>("[data-menu-open]")!;
+
+  opener.addEventListener("click", () => {
+    dialog.showModal();
+    opener.setAttribute("aria-expanded", "true");
+    document.documentElement.classList.add("overflow-hidden");
+  });
+  // fires for the close button, Esc and link clicks alike
+  dialog.addEventListener("close", () => {
+    opener.setAttribute("aria-expanded", "false");
+    document.documentElement.classList.remove("overflow-hidden");
+    opener.focus();
+  });
+  dialog.querySelector("[data-menu-close]")!.addEventListener("click", () => dialog.close());
+  // same-page links (/#contact) would otherwise leave the menu open over the target
+  dialog.addEventListener("click", (e) => {
+    if ((e.target as Element).closest("a")) dialog.close();
+  });
+</script>

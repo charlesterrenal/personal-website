@@ -1,0 +1,60 @@
+---
+import { email, socials } from "../lib/socials.js";
+
+const year = new Date().getFullYear();
+const pages = [
+  { href: "/", label: "Home" },
+  { href: "/blog/", label: "Blog" },
+  { href: "/events/", label: "Events" },
+  { href: "/#contact", label: "Contact" },
+];
+const elsewhere = [...socials.map((s) => ({ ...s, external: true })), { label: "RSS", href: "/rss.xml", external: false }];
+// phone: 44px rows instead of the design's 14px gaps (tap targets); tablet/desktop: design spacing
+const linkClass = "group flex min-h-11 items-center gap-1.5 t-body transition-colors hover:text-accent-text md:min-h-0";
+---
+
+<footer class="container-site pb-8 md:pb-10">
+  <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-border pt-16 md:grid-cols-[330fr_160fr_198fr] md:gap-0 lg:grid-cols-[640fr_300fr_300fr] lg:pt-20">
+    <div class="col-span-2 flex flex-col gap-1.5 md:col-span-1 md:justify-between md:gap-10">
+      <div class="flex flex-col gap-1.5 md:gap-5">
+        <a href="/" aria-label="Charles Terrenal, home" class="-m-1.5 block self-start p-1.5">
+          <span class="relative block size-8" aria-hidden="true">
+            <span class="absolute left-1.5 top-[-4px] font-display text-[32px] font-black leading-normal">C</span>
+            <span class="absolute left-6 top-6 size-[7px] bg-accent"></span>
+          </span>
+        </a>
+        <a href={`mailto:${email}`} class="flex min-h-11 items-center self-start t-body transition-colors hover:text-accent-text md:min-h-0">{email}</a>
+      </div>
+      <p class="t-h3">I make things happen.</p>
+    </div>
+    <nav aria-label="Footer">
+      <h2 class="t-label tracking-normal text-accent-text">Pages</h2>
+      <ul class="mt-1 flex flex-col md:mt-3 md:gap-3">
+        {pages.map((p) => <li><a href={p.href} class={linkClass}>{p.label}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <h2 class="t-label tracking-normal text-accent-text">Elsewhere</h2>
+      <ul class="mt-1 flex flex-col md:mt-3 md:gap-3">
+        {elsewhere.map((s) => (
+          <li>
+            <a href={s.href} target={s.external ? "_blank" : undefined} rel={s.external ? "noreferrer" : undefined} class={linkClass}>
+              {s.label}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5">
+                <path d="M4.66667 11.3333L11.3333 4.66667M4.66667 4.66667H11.3333V11.3333" stroke="currentColor" stroke-linecap="square" />
+              </svg>
+              {s.external && <span class="sr-only">(opens in a new tab)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="mt-12 flex flex-col gap-1 border-t border-border pt-6 t-small text-muted md:mt-16 md:flex-row md:items-center md:justify-between md:gap-0">
+    <p>© {year} Charles Vincent Terrenal</p>
+    <div class="flex gap-8">
+      <a href="/privacy/" class="flex min-h-11 items-center transition-colors hover:text-text md:min-h-0">Privacy</a>
+      <a href="#top" class="flex min-h-11 items-center transition-colors hover:text-text md:min-h-0">Back to top <span aria-hidden="true">&nbsp;↑</span></a>
+    </div>
+  </div>
+</footer>

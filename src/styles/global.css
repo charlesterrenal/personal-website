@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Breakpoints: phone < 768, tablet 768-1023 (md), desktop >= 1024 (lg).
+  Desktop is the 1440 design scaled by 100vw/1440 between 1024 and 1440:
+  clamp(X * 1024/1440, X/14.4 vw, X). Above 1440 nothing grows; .container-site centers.
+*/
+:root {
+  --pad: 24px;
+  --section: 80px;
+  --head: 40px;
+}
+@media (min-width: 768px) {
+  :root {
+    --pad: 40px;
+    --section: 96px;
+    --head: 48px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --pad: clamp(71.11px, 6.944vw, 100px);
+    --section: clamp(85.33px, 8.333vw, 120px);
+    --head: clamp(45.51px, 4.444vw, 64px);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: theme("colors.bg");
+  }
+  :focus-visible {
+    outline: 2px solid theme("colors.text");
+    outline-offset: 3px;
+  }
+  ::selection {
+    background-color: theme("colors.accent");
+    color: theme("colors.bg");
+  }
+}
+
+@layer components {
+  /* 1440 max, centered; the side padding scales with the viewport. Backgrounds and bleeds go outside it. */
+  .container-site {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--pad);
+  }
+  /* desktop two columns: 640 title box + 600 content, i.e. the x 740 column at 1440; fr keeps the ratio as it scales */
+  .grid-site {
+    display: grid;
+  }
+  @media (min-width: 1024px) {
+    .grid-site {
+      grid-template-columns: minmax(0, 640fr) minmax(0, 600fr);
+    }
+  }
+
+  .t-display,
+  .t-section,
+  .t-h1 {
+    font-family: theme("fontFamily.display");
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .t-display { font-size: 112px; line-height: 1; }
+  .t-section { font-size: 64px; line-height: 0.9; }
+  .t-h1 { font-size: 48px; line-height: 1; }
+  .t-h2 { font-size: 30px; line-height: 1.18; font-weight: 500; letter-spacing: -0.01em; }
+  .t-h3 { font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
+  .t-body { font-size: 16px; line-height: 1.55; }
+  .t-small { font-size: 15px; line-height: 1.5; }
+  .t-label { font-size: 13px; line-height: 1.3; font-weight: 500; letter-spacing: 0.08em; }
+
+  @media (min-width: 768px) {
+    .t-display { font-size: 200px; }
+    .t-section { font-size: 88px; }
+    .t-h1 { font-size: 64px; }
+    .t-h2 { font-size: 38px; }
+    .t-h3 { font-size: 28px; }
+    .t-body { font-size: 18px; }
+  }
+  @media (min-width: 1024px) {
+    .t-display { font-size: clamp(213.33px, 20.833vw, 300px); }
+    .t-section { font-size: clamp(79.64px, 7.778vw, 112px); }
+    .t-h1 { font-size: clamp(45.51px, 4.444vw, 64px); }
+    .t-h2 { font-size: clamp(31.29px, 3.056vw, 44px); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* reduced motion: no movement; state changes are instant */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

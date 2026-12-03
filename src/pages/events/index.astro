@@ -1,17 +1,15 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import SectionHeader from "../../components/SectionHeader.astro";
 import HappeningList from "../../components/HappeningList.astro";
 import { getPublished } from "../../lib/collections.js";
 
 const entries = await getPublished("events");
 ---
 
-<BaseLayout title="Events - Charles Terrenal" description="Tech events I've attended, volunteered at, or helped organize.">
-  <section>
-    <h1 class="section-title">events</h1>
-    <p class="text-[13px] text-black/60 dark:text-white/60 leading-relaxed lowercase transition-colors duration-500">
-      tech events i've attended, volunteered at, or helped organize.
-    </p>
+<BaseLayout title="Events - Charles Terrenal" description="Tech events I've attended, volunteered at, or helped organize." current="events">
+  <section class="container-site py-section">
+    <SectionHeader as="h1" title="Events" tagline="Where I've been, and where I'll be next." />
     <HappeningList entries={entries} base="/events/" empty="no events yet." />
   </section>
 </BaseLayout>
