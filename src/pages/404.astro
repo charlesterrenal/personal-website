@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Page not found - Charles Terrenal" footer={false}>
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="container-site relative overflow-hidden pt-24 lg:pt-[clamp(118px,9.7vw,140px)]" style="height: calc(100svh - 72px); min-height: 520px">
+    <div class="flex max-w-[600px] flex-col gap-6">
+      <h1 class="t-h2">This page doesn't exist.</h1>
+      <p class="t-small text-muted">The link may be old, or the address has a typo.</p>
+      <a href="/" class="t-small flex min-h-11 items-center self-start text-accent-text underline md:min-h-0">Back home →</a>
+    </div>
+    <p aria-hidden="true" class="t-display pointer-events-none absolute -bottom-[0.2em] left-[calc(var(--pad)-12px)] select-none whitespace-nowrap">404</p>
+  </div>
+</BaseLayout>

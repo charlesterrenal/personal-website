@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { page, count } from "./helpers.js";
 
 test("talks route is gone", () => assert.equal(existsSync("dist/talks/index.html"), false));
@@ -69,3 +69,8 @@ test("/: work, experience, communities sections, no boxed carousel buttons", () 
 test("/: lately and contact sections, no company field anywhere", () => { const h = page("/");
   assert.match(h, /<section[^>]*id="lately"/); assert.match(h, /<section[^>]*id="contact"/);
   assert.equal(/name=["']company["']|&quot;company&quot;|\bcompany:/.test(h.slice(h.indexOf('id="contact"'))), false); });
+
+test("404.html: noindex, one h1, no footer", () => { const h = readFileSync("dist/404.html", "utf8");
+  assert.match(h, /<meta name="robots" content="noindex"/); assert.equal(count(h, "<h1"), 1); assert.equal(h.includes("<footer"), false); });
+test("/privacy/: one h1, footer links to it", () => {
+  assert.equal(count(page("/privacy/"), "<h1"), 1); assert.match(page("/blog/"), /<footer[\s\S]*href="\/privacy\/"/); });

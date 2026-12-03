@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { email } from "../lib/socials.js";
+
+// Constant on purpose: update when the policy changes, not on every build.
+const updated = "Dec 3, 2026";
+const sections = [
+  { title: "What the contact form collects", text: "Your name, your email address, what your message is about, and the message itself. Nothing else." },
+  { title: "Where it goes", text: "The form sends your message to an n8n workflow. [Where messages are kept, and for how long.]" },
+  { title: "Spam check", text: "Cloudflare Turnstile checks that a person sent the form. Cloudflare may process your IP address to do this." },
+  { title: "Cookies and analytics", text: "[None, or name the tool and what it records.]" },
+];
+---
+
+<BaseLayout title="Privacy - Charles Terrenal" description="What the contact form on this site collects, where it goes, and how to have it deleted.">
+  <section class="container-site py-section">
+    <div class="grid-site mb-head gap-4 lg:gap-0 lg:[align-items:last_baseline]">
+      <h1 class="t-section">Privacy</h1>
+      <p class="t-small text-muted">Last updated {updated}</p>
+    </div>
+    <div class="divide-y divide-border">
+      {sections.map((s) => (
+        <div class="grid-site gap-3 py-8 lg:gap-x-[7%] lg:py-10">
+          <h2 class="t-h3 lg:max-w-[84.375%]">{s.title}</h2>
+          <p>{s.text}</p>
+        </div>
+      ))}
+      <div class="grid-site gap-3 py-8 lg:gap-x-[7%] lg:py-10">
+        <h2 class="t-h3 lg:max-w-[84.375%]">Deleting your data</h2>
+        <p>
+          Email <a href={`mailto:${email}`} class="text-accent-text underline">{email}</a> and I'll delete your messages. [Response time.] This follows the Philippine Data Privacy Act of 2012.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
