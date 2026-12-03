@@ -129,3 +129,9 @@ test("/: Expertise has the six areas in order with their logos", () => {
   for (const n of ["EVE-NG", "Portainer", "bash", "OpenRouter"]) assert.equal(x.includes(`>${n}<`), false);
   assert.equal(count(x, /<span class="sr-only"/g), 32);
 });
+
+test("/: Expertise is a two-column grid of six cells", () => {
+  const h = page("/"); const x = h.slice(h.indexOf('id="expertise"'), h.indexOf('id="work"'));
+  assert.match(x, /<ul class="[^"]*md:grid-cols-2/);
+  assert.equal((x.match(/class="[^"]*xp-row/g) || []).length, 6);
+});

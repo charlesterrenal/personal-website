@@ -8,24 +8,20 @@ const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
 
 <section id="expertise" data-reveal class="container-site py-section">
   <SectionHeader title="Expertise" tagline="What I can do." />
-  <ul>
+  <ul class="grid md:grid-cols-2">
     {
       expertise.map((area) => (
-        <li class="xp-row border-t border-border py-7 first:border-t-0 md:py-8 lg:py-[clamp(28.4px,2.778vw,40px)]">
-          <div class="grid gap-y-2.5 md:grid-cols-[320px_minmax(0,1fr)] md:items-center md:gap-x-10 lg:grid-cols-[minmax(0,640fr)_minmax(0,600fr)] lg:gap-x-0">
-            <h3 class="xp-name font-display text-[48px] font-black uppercase leading-none lg:text-[clamp(48px,4.444vw,64px)]">{area.name}</h3>
-            <div class="flex flex-col gap-3.5">
-              <p class="t-body">{area.claim}</p>
-              <ul class="flex flex-wrap items-center gap-x-3.5 gap-y-3 md:gap-x-3 lg:gap-x-4">
-                {area.logos.map((l, i) => (
-                  <li class="xp-logo flex h-6 items-center md:h-7 [&>svg]:h-6 [&>svg]:w-auto [&>svg]:max-w-20 md:[&>svg]:h-7" style={`--brand:${l.color};--i:${i}`} title={l.name}>
-                    <span class="sr-only">{l.name}</span>
-                    {l.slug ? <Fragment set:html={icon(l.slug)} /> : <span class="t-label uppercase" aria-hidden="true">{l.name}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+        <li class="xp-row flex flex-col gap-3.5 border-t border-border py-7 first:border-t-0 md:py-8 md:[&:nth-child(-n+2)]:border-t-0 md:odd:pr-8 md:even:border-l md:even:pl-8 lg:py-9 lg:odd:pr-10 lg:even:pl-10">
+          <h3 class="xp-name font-display text-[48px] font-black uppercase leading-none md:text-[40px] lg:text-[clamp(40px,3.889vw,56px)]">{area.name}</h3>
+          <p class="text-base leading-[1.55] lg:text-[18px]">{area.claim}</p>
+          <ul class="flex flex-wrap items-center gap-x-3.5 gap-y-3 md:gap-x-3 lg:gap-x-4">
+            {area.logos.map((l, i) => (
+              <li class="xp-logo flex h-6 items-center md:h-7 [&>svg]:h-6 [&>svg]:w-auto [&>svg]:max-w-20 md:[&>svg]:h-7" style={`--brand:${l.color};--i:${i}`} title={l.name}>
+                <span class="sr-only">{l.name}</span>
+                {l.slug ? <Fragment set:html={icon(l.slug)} /> : <span class="t-label uppercase" aria-hidden="true">{l.name}</span>}
+              </li>
+            ))}
+          </ul>
         </li>
       ))
     }
@@ -35,12 +31,16 @@ const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
 <style>
   .xp-name { color: #8c8a80; transition: color 150ms; }
   .xp-logo { color: #dfdcc9; transition: color 150ms; }
+  /* lit square, like .sh-square on section titles */
+  .xp-name::after { content: ""; display: none; width: 0.11em; height: 0.11em; margin-left: 0.05em; background: #d24973; }
   /* lighting up: logos take their brand color one by one, left to right, on the slow side (user's call); going back is instant-ish, all at once */
   @media (hover: hover) {
     .xp-row:hover .xp-name { color: #dfdcc9; }
+    .xp-row:hover .xp-name::after { display: inline-block; }
     .xp-row:hover .xp-logo { color: var(--brand); transition: color 300ms ease-out calc(var(--i) * 120ms); }
   }
   .xp-row[data-lit] .xp-name { color: #dfdcc9; }
+  .xp-row[data-lit] .xp-name::after { display: inline-block; }
   .xp-row[data-lit] .xp-logo { color: var(--brand); transition: color 300ms ease-out calc(var(--i) * 120ms); }
   /* touch + reduced motion: no scroll effect, every row in brand colors */
   @media (hover: none) and (prefers-reduced-motion: reduce) {
@@ -50,15 +50,13 @@ const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
 </style>
 
 <script>
-  // touch has no hover: the row crossing the middle of the screen lights up
+  // touch has no hover: every cell crossing the middle of the screen lights up
   if (matchMedia("(hover: none)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const rows = document.querySelectorAll<HTMLElement>(".xp-row");
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          rows.forEach((r) => r.removeAttribute("data-lit"));
-          (e.target as HTMLElement).setAttribute("data-lit", "");
+          (e.target as HTMLElement).toggleAttribute("data-lit", e.isIntersecting);
         }
       },
       { rootMargin: "-45% 0px -45% 0px" },
