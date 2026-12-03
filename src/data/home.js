@@ -74,8 +74,8 @@ export const expertise = [
     name: "Productivity",
     claim: "I set up the docs, notes and chat that keep a team moving.",
     logos: [
-      // Microsoft 365: not in Simple Icons (checked, 404); no brand-terms permission verified (shortcut: use the official icon if its terms are confirmed)
-      { name: "Microsoft 365", slug: null, color: "#D83B01" },
+      // Microsoft 365 has no single-colour mark (its logo is a multicolour loop), so the Microsoft logo stands in (Simple Icons, CC0; user's pick); lit in its blue square's colour
+      { name: "Microsoft 365", slug: "microsoft", color: "#00A4EF" },
       { name: "Notion", slug: "notion", color: cream },
       { name: "Obsidian", slug: "obsidian", color: "#7C3AED" },
       { name: "Slack", slug: "slack", color: "#E01E5A" },
