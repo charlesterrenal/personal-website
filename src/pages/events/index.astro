@@ -2,12 +2,14 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SectionHeader from "../../components/SectionHeader.astro";
 import EmptyState from "../../components/EmptyState.astro";
+import PhotoViewer from "../../components/PhotoViewer.astro";
 import EventRow from "../../components/EventRow.astro";
 import UpcomingEvent from "../../components/UpcomingEvent.astro";
 import { getPublished } from "../../lib/collections.js";
 import { splitEvents } from "../../lib/events.js";
 
 const { upcoming, past } = splitEvents(await getPublished("events"), new Date());
+const hasPhotos = [...upcoming, ...past].some((e) => e.data.photos?.length);
 ---
 
 <BaseLayout title="Events - Charles Terrenal" description="Tech events I've attended, volunteered at, or helped organize." current="events">
@@ -36,4 +38,5 @@ const { upcoming, past } = splitEvents(await getPublished("events"), new Date())
       </>
     )}
   </section>
+  {hasPhotos && <PhotoViewer />}
 </BaseLayout>

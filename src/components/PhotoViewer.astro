@@ -1,0 +1,91 @@
+---
+const arrow = "M6 28H50M20 12 6 28l14 16";
+---
+
+<dialog id="photo-viewer" aria-label="Photo viewer" class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-bg p-0 text-text opacity-0 transition-opacity duration-150 backdrop:bg-transparent data-[show]:opacity-100 motion-reduce:transition-none">
+  <p data-counter aria-live="polite" class="t-small absolute left-6 top-[34px] text-muted md:left-10 md:top-[46px]"></p>
+  <button type="button" data-close aria-label="Close" class="absolute right-6 top-5 size-12 bg-text text-bg md:right-10 md:top-8">
+    <svg viewBox="0 0 24 24" class="m-auto size-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+  </button>
+  <img data-photo alt="" class="pointer-events-none absolute inset-x-0 top-[104px] bottom-[220px] h-[calc(100%-324px)] w-full touch-pan-y select-none object-contain lg:inset-x-40 lg:bottom-[132px] lg:h-[calc(100%-236px)] lg:w-[calc(100%-320px)]" />
+  <div class="t-small absolute bottom-[135px] left-6 right-24 md:left-10 lg:bottom-[35px]">
+    <p data-event class="text-text"></p>
+    <p data-alt class="text-muted"></p>
+  </div>
+  <button type="button" data-prev aria-label="Previous photo" class="absolute bottom-11 right-[80px] size-12 text-text md:right-[88px] lg:bottom-auto lg:left-12 lg:right-auto lg:top-1/2 lg:size-14 lg:-translate-y-1/2">
+    <svg viewBox="0 0 56 56" class="size-full" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d={arrow} vector-effect="non-scaling-stroke"></path></svg>
+  </button>
+  <button type="button" data-next aria-label="Next photo" class="absolute bottom-11 right-6 size-12 text-text md:right-10 lg:bottom-auto lg:right-12 lg:top-1/2 lg:size-14 lg:-translate-y-1/2">
+    <svg viewBox="0 0 56 56" class="size-full -scale-x-100" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d={arrow} vector-effect="non-scaling-stroke"></path></svg>
+  </button>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>("#photo-viewer");
+  if (dlg) {
+    const $ = <T extends HTMLElement>(s: string) => dlg.querySelector<T>(s)!;
+    const img = $<HTMLImageElement>("[data-photo]");
+    const [counter, evt, alt, prev, next] = ["[data-counter]", "[data-event]", "[data-alt]", "[data-prev]", "[data-next]"].map((s) => $(s));
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let items: HTMLElement[] = [];
+    let i = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (n: number) => {
+      i = n;
+      const b = items[n];
+      const a = b.querySelector("img")?.alt ?? "";
+      img.src = b.dataset.full!;
+      img.alt = a;
+      evt.textContent = b.closest<HTMLElement>("[data-photo-group]")?.dataset.eventTitle ?? "";
+      alt.textContent = a;
+      const many = items.length > 1;
+      counter.hidden = !many;
+      counter.textContent = `${n + 1} / ${items.length}`;
+      prev.hidden = !many || n === 0;
+      next.hidden = !many || n === items.length - 1;
+      if (items[n + 1]) new Image().src = items[n + 1].dataset.full!;
+    };
+    const step = (d: number) => items[i + d] && show(i + d);
+    const close = () => {
+      dlg.removeAttribute("data-show");
+      setTimeout(() => dlg.close(), reduce.matches ? 0 : 150);
+    };
+
+    document.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLElement>("[data-photo-index]");
+      if (!b || e.defaultPrevented) return;
+      opener = b;
+      items = [...b.closest("[data-photo-group]")!.querySelectorAll<HTMLElement>("[data-photo-index]")];
+      show(Number(b.dataset.photoIndex));
+      document.body.style.overflow = "hidden";
+      dlg.showModal();
+      requestAnimationFrame(() => dlg.setAttribute("data-show", ""));
+    });
+    dlg.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener("close", () => { document.body.style.overflow = ""; opener?.focus(); });
+    dlg.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    $("[data-close]").addEventListener("click", close);
+    // the img ignores pointer events, so clicks land on the dialog: close unless inside the drawn (object-fit: contain) photo
+    dlg.addEventListener("click", (e) => {
+      if (e.target !== dlg) return;
+      const r = img.getBoundingClientRect();
+      const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight) || 1;
+      const w = img.naturalWidth * k, h = img.naturalHeight * k;
+      const inside = Math.abs(e.clientX - (r.left + r.width / 2)) <= w / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) <= h / 2;
+      if (!inside) close();
+    });
+    let x0 = 0, y0 = 0;
+    dlg.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; });
+    dlg.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "touch") return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - y0)) step(dx < 0 ? 1 : -1);
+    });
+  }
+</script>

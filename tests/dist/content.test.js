@@ -43,3 +43,8 @@ test("/events/ and recap: external links announce new tab", () => {
 test("recap: one h1, back link, photos are viewer buttons", () => { const h = page("/events/example-event/");
   assert.equal(count(h, /<h1/g), 1); assert.match(h, /<a[^>]*href="\/events\/"[^>]*>[\s\S]*?← All events/);
   assert.ok(count(h, /<button[^>]*data-photo-index/g) >= 2); });
+
+test("photo viewer: exactly one labelled dialog on /events/ and the recap", () => {
+  for (const p of ["/events/", "/events/example-event/"]) { const h = page(p);
+    assert.equal(count(h, /<dialog id="photo-viewer"/g), 1);
+    assert.match(h, /<dialog id="photo-viewer"[^>]*aria-label="Photo viewer"/); } });
