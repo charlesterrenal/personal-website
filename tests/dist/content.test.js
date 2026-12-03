@@ -119,4 +119,13 @@ test("/: About reads as an opening quote + two quotes with pink key words", () =
   ]);
   assert.equal(count(a, /class="[^"]*text-accent-text[^"]*"/g) >= 5, true);
   assert.equal(a.includes("network engineer"), false);
+
+test("/: Expertise has the six areas in order with their logos", () => {
+  const h = page("/"); const x = h.slice(h.indexOf('id="expertise"'), h.indexOf('id="work"'));
+  const names = [...x.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1].replace("&amp;", "&").trim());
+  assert.deepEqual(names, ["Networking", "Cloud", "Homelab", "Web & IoT", "AI & Automation", "Productivity"]);
+  for (const n of ["AWS", "Azure", "Google Cloud", "Cloudflare", "Microsoft 365", "Notion", "Obsidian", "Slack", "GNS3"])
+    assert.match(x, new RegExp(`<span class="sr-only"[^>]*>${n}</span>`));
+  for (const n of ["EVE-NG", "Portainer", "bash", "OpenRouter"]) assert.equal(x.includes(`>${n}<`), false);
+  assert.equal(count(x, /<span class="sr-only"/g), 32);
 });

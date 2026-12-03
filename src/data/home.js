@@ -20,9 +20,18 @@ export const expertise = [
       { name: "Palo Alto Networks", slug: "paloaltonetworks", color: "#F04E23" },
       { name: "Juniper", slug: "junipernetworks", color: "#84B135" },
       { name: "Wireshark", slug: "wireshark", color: "#1679A7" },
-      // GNS3: white mark from GNS3's gns3-web-ui repo, recolored; EVE-NG: traced from eve-ng.net's PNG (no official SVG exists)
+      // GNS3: white mark from GNS3's gns3-web-ui repo, recolored
       { name: "GNS3", slug: "gns3", color: "#1295CB" },
-      { name: "EVE-NG", slug: "eveng", color: "#5A8AB2" },
+    ],
+  },
+  {
+    name: "Cloud",
+    claim: "I deploy projects on the big three clouds, and I'm active in their local communities.",
+    logos: [
+      { name: "AWS", slug: "amazonwebservices", color: "#FF9900" },
+      { name: "Azure", slug: "microsoftazure", color: "#0078D4" },
+      { name: "Google Cloud", slug: "googlecloud", color: "#4285F4" },
+      { name: "Cloudflare", slug: "cloudflare", color: "#F38020" },
     ],
   },
   {
@@ -32,12 +41,9 @@ export const expertise = [
       { name: "Docker", slug: "docker", color: "#6172FF" },
       { name: "Proxmox", slug: "proxmox", color: "#E57000" },
       { name: "Linux", slug: "linux", color: "#FCC624" },
-      { name: "Cloudflare", slug: "cloudflare", color: "#F38020" },
       { name: "Tailscale", slug: "tailscale", color: "#ECEAE3" },
-      { name: "Portainer", slug: "portainer", color: "#13BEF9" },
       { name: "nginx", slug: "nginx", color: "#009639" },
       { name: "Uptime Kuma", slug: "uptimekuma", color: "#5CDD8B" },
-      { name: "bash", slug: "gnubash", color: "#4EAA25" },
     ],
   },
   {
@@ -60,9 +66,19 @@ export const expertise = [
       { name: "Anthropic", slug: "anthropic", color: cream },
       { name: "OpenAI", slug: "openai", color: cream },
       { name: "Gemini", slug: "gemini", color: "#8E75B2" },
-      { name: "OpenRouter", slug: "openrouter", color: "#94A3B8" },
       { name: "n8n", slug: "n8n", color: "#FF91AC" },
       { name: "Python", slug: "python", color: "#3776AB" },
+    ],
+  },
+  {
+    name: "Productivity",
+    claim: "I set up the docs, notes and chat that keep a team moving.",
+    logos: [
+      // Microsoft 365: not in Simple Icons (checked, 404); no brand-terms permission verified (shortcut: use the official icon if its terms are confirmed)
+      { name: "Microsoft 365", slug: null, color: "#D83B01" },
+      { name: "Notion", slug: "notion", color: cream },
+      { name: "Obsidian", slug: "obsidian", color: "#7C3AED" },
+      { name: "Slack", slug: "slack", color: "#E01E5A" },
     ],
   },
 ];
