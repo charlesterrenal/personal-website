@@ -32,19 +32,20 @@ const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
   .xp-name { color: #8c8a80; transition: color 150ms; }
   .xp-logo { color: #dfdcc9; transition: color 150ms; }
   /* lit square, like .sh-square on section titles */
-  .xp-name::after { content: ""; display: none; width: 0.11em; height: 0.11em; margin-left: 0.05em; background: #d24973; }
+  .xp-name::after { content: ""; display: inline-block; visibility: hidden; width: 0.11em; height: 0.11em; margin-left: 0.05em; background: #d24973; }
   /* lighting up: logos take their brand color one by one, left to right, on the slow side (user's call); going back is instant-ish, all at once */
   @media (hover: hover) {
     .xp-row:hover .xp-name { color: #dfdcc9; }
-    .xp-row:hover .xp-name::after { display: inline-block; }
+    .xp-row:hover .xp-name::after { visibility: visible; }
     .xp-row:hover .xp-logo { color: var(--brand); transition: color 300ms ease-out calc(var(--i) * 120ms); }
   }
   .xp-row[data-lit] .xp-name { color: #dfdcc9; }
-  .xp-row[data-lit] .xp-name::after { display: inline-block; }
+  .xp-row[data-lit] .xp-name::after { visibility: visible; }
   .xp-row[data-lit] .xp-logo { color: var(--brand); transition: color 300ms ease-out calc(var(--i) * 120ms); }
   /* touch + reduced motion: no scroll effect, every row in brand colors */
   @media (hover: none) and (prefers-reduced-motion: reduce) {
     .xp-name { color: #dfdcc9; }
+    .xp-name::after { visibility: visible; }
     .xp-logo { color: var(--brand); }
   }
 </style>
