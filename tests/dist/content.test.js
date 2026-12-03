@@ -119,6 +119,7 @@ test("/: About reads as an opening quote + two quotes with pink key words", () =
   ]);
   assert.equal(count(a, /class="[^"]*text-accent-text[^"]*"/g) >= 5, true);
   assert.equal(a.includes("network engineer"), false);
+});
 
 test("/: Expertise has the six areas in order with their logos", () => {
   const h = page("/"); const x = h.slice(h.indexOf('id="expertise"'), h.indexOf('id="work"'));
