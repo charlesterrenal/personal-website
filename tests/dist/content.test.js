@@ -53,3 +53,9 @@ test("/: one h1, decorative marquee hidden, about and expertise sections", () =>
   assert.equal(count(h, /<h1/g), 1);
   assert.match(h, /data-marquee[^>]*aria-hidden="true"|aria-hidden="true"[^>]*data-marquee/);
   assert.match(h, /id="about"/); assert.match(h, /id="expertise"/); });
+
+test("/: hero images have alt, Currently at line, See my work links to #work", () => { const h = page("/");
+  const hero = h.slice(h.indexOf("<main"), h.indexOf('id="about"'));
+  const imgs = hero.match(/<img[^>]*>/g) || []; assert.ok(imgs.length > 0);
+  for (const i of imgs) assert.match(i, /alt="[^"]+"/);
+  assert.match(hero, /Currently at/); assert.match(hero, /<a[^>]*href="#work"[^>]*>[\s\S]*?See my work/); });
