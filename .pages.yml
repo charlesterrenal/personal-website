@@ -1,0 +1,68 @@
+# Pages CMS config: https://pagescms.org/docs/configuration/
+# Media is stored next to the entries; Astro's image() resolves "./file.webp" relative to the entry.
+media:
+  - name: blog
+    label: Blog images
+    input: src/content/blog
+    output: .
+    extensions: [webp, png, jpg, jpeg]
+  - name: events
+    label: Event photos
+    input: src/content/events
+    output: .
+    extensions: [webp, png, jpg, jpeg]
+
+content:
+  - name: blog
+    label: Blog
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    exclude: [README.md]
+    view:
+      fields: [title, date, draft]
+      sort: [date]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: description, label: Description, type: text, required: true }
+      - { name: tags, label: Tags, type: string, list: true }
+      - { name: draft, label: Draft, type: boolean, default: true }
+      - { name: cover, label: Cover image, type: image, options: { media: blog } }
+      - { name: coverAlt, label: Cover alt text (required when a cover is set), type: string }
+      - { name: body, label: Body, type: rich-text }
+
+  - name: events
+    label: Events
+    type: collection
+    path: src/content/events
+    format: yaml-frontmatter
+    subfolders: false
+    view:
+      fields: [title, date, role, draft]
+      sort: [date]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: time
+        label: Start time (24-hour HH:MM, Manila)
+        type: string
+        pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: Use 24-hour HH:MM }
+      - name: end
+        label: End time (HH:MM, later than start, needs a start time)
+        type: string
+        pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: Use 24-hour HH:MM }
+      - { name: role, label: Role, type: string, required: true }
+      - { name: location, label: Location, type: string, required: true }
+      - { name: event, label: Event name (talks), type: string }
+      - { name: slides, label: Slides URL, type: string, pattern: { regex: '^https?://\S+$', message: Use a full URL } }
+      - { name: link, label: Event page URL, type: string, pattern: { regex: '^https?://\S+$', message: Use a full URL } }
+      - name: photos
+        label: Photos (max 3)
+        type: object
+        list: { max: 3 }
+        fields:
+          - { name: src, label: Photo, type: image, required: true, options: { media: events } }
+          - { name: alt, label: Alt text, type: string, required: true }
+      - { name: draft, label: Draft, type: boolean, default: true }
+      - { name: body, label: Recap (optional; adds a recap page), type: rich-text }

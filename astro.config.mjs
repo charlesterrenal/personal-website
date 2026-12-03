@@ -8,7 +8,7 @@ export default defineConfig({
   build: { inlineStylesheets: "never" },
   integrations: [react(), sitemap()],
   // Emitted as a <meta> CSP with hashes for Astro's inline island scripts.
-  // nginx.conf keeps only the directives a <meta> CSP can't express (frame-ancestors).
+  // public/_headers keeps only the directives a <meta> CSP can't express (frame-ancestors).
   // Turnstile: challenges.cloudflare.com; fonts: Google Fonts; contact form: n8n webhook.
   security: {
     csp: {

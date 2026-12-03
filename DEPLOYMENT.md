@@ -1,102 +1,35 @@
 # Deployment Guide
 
-The site ships as a Docker image. Every push to `main` builds it with GitHub Actions and publishes it to GitHub Container Registry as:
+The site is static (`npm run build` writes `dist/`). It is hosted on **Cloudflare Workers static assets** (config: `wrangler.jsonc`, headers: `public/_headers`). Cloudflare steers new projects to Workers over Pages: <https://developers.cloudflare.com/workers/static-assets/> and the Astro guide <https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/>.
 
-* `ghcr.io/charlesterrenal/personal-website:latest`
-* `ghcr.io/charlesterrenal/personal-website:<commit-sha>`
+* **Deploy on push:** Workers Builds (Cloudflare's Git integration) builds and deploys on every push to `main`, including Pages CMS commits.
+* **Daily build:** `.github/workflows/daily-build.yml` runs at 16:00 UTC (00:00 Manila), builds and deploys with `wrangler`, so Upcoming events move to Past without a push. Run it by hand from the Actions tab (`workflow_dispatch`) when needed.
+* **Node:** `.node-version` pins 22.23.4 (Astro 7 needs >= 22.23.4); `package.json` has the same `engines`.
+* **Cache:** Workers static assets sends `Cache-Control: public, max-age=0, must-revalidate` by default, so every deploy shows up right away. `/_astro/*` (hashed files) is cached for a year via `_headers`.
 
-Inside the container, Nginx serves the built site on port **3000**. `docker-compose.yml` publishes it on host port **3001** and restarts it automatically (`restart: unless-stopped`).
+## One-time setup (manual: needs your accounts)
 
----
+Do these in order. The old self-hosted container keeps serving until step 7.
 
-## Test the production image locally
-
-```bash
-docker build -t portfolio .
-docker run --rm -p 3000:3000 portfolio
-```
-
-Visit `http://localhost:3000`. A missing path such as `/nope` should show the 404 page, and `/blog/` should list the published posts.
-
-The sitemap is generated on build at `/sitemap-index.xml`, and the blog feed is at `/rss.xml`.
-
----
-
-## Deploy on the server
-
-Prerequisites: Docker with the Compose plugin, and a copy of `docker-compose.yml` on the server.
-
-```bash
-cd /path/to/project
-
-# Pull the latest image built by GitHub Actions
-docker compose pull portfolio
-
-# Recreate only the portfolio container
-docker compose up -d --force-recreate portfolio
-
-# (Optional) remove old images to free disk space
-docker image prune -f
-```
-
-Naming the `portfolio` service keeps other services in the same compose file untouched.
-
-### After deploying
-
-Cloudflare may still serve cached copies of old responses. Purge them in the Cloudflare dashboard under **Caching → Configuration**: use **Custom Purge** for specific URLs, or **Purge Everything** for the whole zone.
-
----
-
-## Exposing the site
-
-The container only listens on host port 3001. Put something in front of it that handles the domain and HTTPS, for example:
-
-* **Cloudflare Tunnel:** point a public hostname at `http://localhost:3001`. No open ports or certificates needed on the server.
-* **Reverse proxy (Nginx, Caddy, Traefik):** proxy the domain to `http://localhost:3001` and handle TLS there.
-
-Keep server-specific addresses, hostnames and credentials out of this repo.
-
----
-
-## Build on the server instead
-
-If you prefer not to use the published image:
-
-```bash
-cd /path/to/project
-git pull
-# docker-compose.yml has no build section, so build under the image name it uses
-docker build -t ghcr.io/charlesterrenal/personal-website:latest .
-docker compose up -d --force-recreate portfolio
-```
-
----
+1. **Create the Worker from the repo.** Cloudflare dashboard, Workers & Pages, Create, Import a repository, pick this repo. The Worker name must be `personal-website` (the `name` in `wrangler.jsonc`) or the build fails.
+2. **Build settings:** build command `npm run build`, deploy command `npx wrangler deploy`, root directory `/`. Docs: <https://developers.cloudflare.com/workers/ci-cd/builds/configuration/>.
+3. **Node version:** Workers Builds reads `.node-version` from the repo. If the build log shows an older Node, set the build variable `NODE_VERSION=22.23.4` under Settings, Build, Variables.
+4. **Check the new deploy** at the `*.workers.dev` URL: pages, `/404`, fonts, the contact form, and the response headers (`X-Frame-Options`, the `/_astro/*` cache header).
+5. **GitHub secrets for the daily build** (repo Settings, Secrets and variables, Actions): `CLOUDFLARE_API_TOKEN` (from the "Edit Cloudflare Workers" token template, <https://developers.cloudflare.com/fundamentals/api/get-started/create-token/>) and `CLOUDFLARE_ACCOUNT_ID` (shown in the dashboard under Workers & Pages). Then run the workflow once from the Actions tab to confirm it deploys.
+6. **Turnstile:** in the Cloudflare dashboard, open the widget with site key `0x4AAAAAAD7QAbgaqffQNNkX` and set Widget Mode to **Invisible**.
+7. **Custom domain and DNS:** Worker, Settings, Domains & Routes, add `charlesterrenal.com` (and `www` if used). This moves the domain to the new deploy, so do it only after step 4. Then stop the old container on the server.
+8. **Pages CMS:** install the Pages CMS GitHub app on this repo (<https://github.com/apps/pages-cms>), sign in at <https://app.pagescms.org>, and check that `blog` and `events` list the example entries and that an edit saves as a commit. Upload a test image and check that it lands next to the entry and that the build resolves it; if not, adjust the media `output` in `.pages.yml`.
 
 ## Rolling back
 
-Set the image in `docker-compose.yml` to a previous commit's tag:
+Cloudflare dashboard, the Worker, Deployments tab: pick a previous version and roll back to it (<https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/>). Or revert the commit on `main` and let it redeploy.
 
-```yaml
-image: ghcr.io/charlesterrenal/personal-website:<commit-sha>
-```
+## Scheduled workflow note
 
-Then run:
-
-```bash
-docker compose pull portfolio && docker compose up -d portfolio
-```
-
-Switch back to `:latest` once the fix is on `main`.
-
----
+GitHub turns off scheduled workflows after 60 days with no repository activity. If Upcoming events stop moving to Past, open the Actions tab, select "Daily build" and click Enable workflow. A Pages CMS commit counts as activity.
 
 ## Troubleshooting
 
-```bash
-docker compose ps                  # is the container running?
-docker compose logs -f portfolio   # follow its logs
-docker stats                       # resource usage
-```
-
-* **Port 3001 already in use:** change the host side of `ports` in `docker-compose.yml` (for example `"3002:3000"`), then update whatever points at it.
-* **Site shows old content after a deploy:** confirm the new image was pulled (`docker compose images`), then purge the Cloudflare cache.
+* **Build fails on Node:** see step 3.
+* **Build fails on the Worker name:** the dashboard name must equal `name` in `wrangler.jsonc`.
+* **Stale Upcoming:** run "Daily build" by hand, then check the 60-day note above.

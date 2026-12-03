@@ -1,0 +1,11 @@
+# Directives a <meta> CSP can't carry (the rest of the CSP is in astro.config.mjs).
+# Workers static assets already sends Cache-Control: public, max-age=0, must-revalidate, so HTML needs no rule.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
