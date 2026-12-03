@@ -2,12 +2,12 @@
 const arrow = "M6 28H50M20 12 6 28l14 16";
 ---
 
-<dialog id="photo-viewer" aria-label="Photo viewer" class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-bg p-0 text-text opacity-0 transition-opacity duration-150 backdrop:bg-transparent data-[show]:opacity-100 motion-reduce:transition-none">
+<dialog id="photo-viewer" aria-label="Photo viewer" class="fixed inset-0 m-0 touch-pan-y h-full max-h-none w-full max-w-none bg-bg p-0 text-text opacity-0 transition-opacity duration-150 backdrop:bg-transparent data-[show]:opacity-100 motion-reduce:transition-none">
   <p data-counter aria-live="polite" class="t-small absolute left-6 top-[34px] text-muted md:left-10 md:top-[46px]"></p>
   <button type="button" data-close aria-label="Close" class="absolute right-6 top-5 size-12 bg-text text-bg md:right-10 md:top-8">
     <svg viewBox="0 0 24 24" class="m-auto size-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
   </button>
-  <img data-photo alt="" class="pointer-events-none absolute inset-x-0 top-[104px] bottom-[220px] h-[calc(100%-324px)] w-full touch-pan-y select-none object-contain lg:inset-x-40 lg:bottom-[132px] lg:h-[calc(100%-236px)] lg:w-[calc(100%-320px)]" />
+  <img data-photo alt="" class="pointer-events-none absolute inset-x-0 top-[104px] bottom-[220px] h-[calc(100%-324px)] w-full select-none object-contain lg:inset-x-40 lg:bottom-[132px] lg:h-[calc(100%-236px)] lg:w-[calc(100%-320px)]" />
   <div class="t-small absolute bottom-[135px] left-6 right-24 md:left-10 lg:bottom-[35px]">
     <p data-event class="text-text"></p>
     <p data-alt class="text-muted"></p>
@@ -73,19 +73,20 @@ const arrow = "M6 28H50M20 12 6 28l14 16";
     $("[data-close]").addEventListener("click", close);
     // the img ignores pointer events, so clicks land on the dialog: close unless inside the drawn (object-fit: contain) photo
     dlg.addEventListener("click", (e) => {
-      if (e.target !== dlg) return;
+      if (e.target !== dlg || moved) return;
       const r = img.getBoundingClientRect();
       const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight) || 1;
       const w = img.naturalWidth * k, h = img.naturalHeight * k;
       const inside = Math.abs(e.clientX - (r.left + r.width / 2)) <= w / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) <= h / 2;
       if (!inside) close();
     });
-    let x0 = 0, y0 = 0;
-    dlg.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; });
+    let x0 = 0, y0 = 0, moved = false; // moved: a drag or swipe must not also count as a backdrop click
+    dlg.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; moved = false; });
+    dlg.addEventListener("pointercancel", () => { moved = false; });
     dlg.addEventListener("pointerup", (e) => {
-      if (e.pointerType !== "touch") return;
       const dx = e.clientX - x0;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - y0)) step(dx < 0 ? 1 : -1);
+      moved = Math.hypot(dx, e.clientY - y0) > 10;
+      if (e.pointerType === "touch" && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - y0)) step(dx < 0 ? 1 : -1);
     });
   }
 </script>
