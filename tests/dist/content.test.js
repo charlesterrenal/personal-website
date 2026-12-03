@@ -28,3 +28,18 @@ test("blog post: one h1, back link, cover alt", () => { const h = page("/blog/ex
   assert.equal(count(h, /<h1/g), 1);
   assert.match(h, /<a[^>]*href="\/blog\/"[^>]*>[\s\S]*?← All posts/);
   for (const img of h.match(/<img[^>]*>/g) || []) if (img.includes("cover")) assert.match(img, /alt="[^"]+"/); });
+
+test("/events/: one h1, no Upcoming block when all events are past", () => { const h = page("/events/");
+  assert.equal(count(h, /<h1/g), 1); assert.equal(h.includes(">Upcoming<"), false); });
+test("/events/: photo buttons are labelled and grouped", () => { const h = page("/events/");
+  const btns = h.match(/<button[^>]*data-photo-index[^>]*>/g) || []; assert.ok(btns.length > 0);
+  for (const b of btns) assert.match(b, /aria-label="Open photo \d+ of \d+: [^"]+"/);
+  assert.match(h, /data-photo-group[^>]*data-event-title="[^"]+"|data-event-title="[^"]+"[^>]*data-photo-group/); });
+test("/events/: rows have recap, event line and slides links", () => { const h = page("/events/");
+  assert.match(h, /href="\/events\/example-event\/"[^>]*>[\s\S]*?Read recap/); assert.match(h, /Slides/); assert.match(h, /example meetup/); });
+test("/events/ and recap: external links announce new tab", () => {
+  for (const p of ["/events/", "/events/example-event/"]) for (const a of page(p).match(/<a[^>]*target="_blank"[\s\S]*?<\/a>/g) || [])
+    assert.match(a, /\(opens in a new tab\)/); });
+test("recap: one h1, back link, photos are viewer buttons", () => { const h = page("/events/example-event/");
+  assert.equal(count(h, /<h1/g), 1); assert.match(h, /<a[^>]*href="\/events\/"[^>]*>[\s\S]*?← All events/);
+  assert.ok(count(h, /<button[^>]*data-photo-index/g) >= 2); });

@@ -12,8 +12,12 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
+const links = [
+  data.link && { href: data.link, label: "Event page", external: true },
+  data.slides && { href: data.slides, label: "Slides", external: true },
+].filter(Boolean);
 ---
 
-<ArticleLayout title={data.title} back={{ href: "/events/", label: "All events" }} facts={[formatDate(data.date), data.role, data.location].filter(Boolean)} photos={data.photos}>
+<ArticleLayout title={data.title} back={{ href: "/events/", label: "All events" }} facts={[formatDate(data.date), data.role, data.event, data.location].filter(Boolean)} photos={data.photos} links={links}>
   <Content />
 </ArticleLayout>

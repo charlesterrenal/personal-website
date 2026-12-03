@@ -109,3 +109,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@layer components {
+  /* runs a block to the screen's right edge: past the side padding and, above 1440, past the centered container */
+  .bleed-r {
+    margin-right: calc(-1 * var(--pad) - max(0px, (100vw - 1440px) / 2));
+  }
+}

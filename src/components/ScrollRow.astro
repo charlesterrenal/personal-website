@@ -1,0 +1,54 @@
+---
+interface Props {
+  label: string;
+  peek?: boolean;
+  class?: string;
+}
+
+const { label, peek = false, class: className } = Astro.props;
+// the track scrolls sideways with snap and runs to the screen's right edge; the first item sits where the row is placed
+---
+
+<div class:list={["scroll-row bleed-r relative", className]} data-peek={peek ? "" : undefined}>
+  <div data-track tabindex="0" aria-label={label} class="flex snap-x snap-mandatory overflow-x-auto pr-site [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <slot />
+  </div>
+  {peek && (
+    <button type="button" data-next hidden aria-label={`Next in ${label}`} class="absolute inset-y-0 right-0 flex w-16 items-center justify-end pr-3 text-text transition-colors hover:text-accent-text md:w-24">
+      <svg aria-hidden="true" viewBox="0 0 40 80" class="h-20 w-10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square"><path d="M8 4l28 36L8 76" /></svg>
+    </button>
+  )}
+</div>
+
+<script>
+  // peek rows: dim the partly visible next item and make it, and the arrow, step the row by one item
+  for (const row of document.querySelectorAll<HTMLElement>(".scroll-row[data-peek]")) {
+    const track = row.querySelector<HTMLElement>("[data-track]")!;
+    const next = row.querySelector<HTMLButtonElement>("[data-next]")!;
+    const items = [...track.children] as HTMLElement[];
+    const step = (item: HTMLElement) => {
+      const left = item.getBoundingClientRect().left - track.getBoundingClientRect().left;
+      track.scrollBy({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.toggleAttribute("data-dim", e.intersectionRatio < 0.98);
+        next.hidden = !items.some((i) => i.hasAttribute("data-dim"));
+      },
+      { root: track, threshold: [0.98] },
+    );
+    items.forEach((i) => io.observe(i));
+    next.addEventListener("click", () => {
+      const dim = items.find((i) => i.hasAttribute("data-dim"));
+      if (dim) step(dim);
+    });
+    track.addEventListener("click", (e) => {
+      const item = items.find((i) => i.hasAttribute("data-dim") && i.contains(e.target as Node));
+      if (item) { e.preventDefault(); e.stopPropagation(); step(item); }
+    }, true);
+  }
+</script>
+
+<style is:global>
+  .scroll-row [data-dim] { opacity: 0.4; transition: opacity 150ms; cursor: pointer; }
+</style>

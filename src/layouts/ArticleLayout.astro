@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
+import PhotoRow from "../components/PhotoRow.astro";
 import "../styles/prose.css";
 
 interface Props {
@@ -32,31 +33,29 @@ const column = "mx-auto w-full md:max-w-[600px] lg:max-w-[680px]";
           </ul>
         )}
       </div>
+      {links.length > 0 && (
+        <ul class="flex flex-wrap gap-x-6 md:pt-3">
+          {links.map((l) => (
+            <li>
+              <a href={l.href} class="flex min-h-11 items-center self-start t-small transition-colors hover:text-accent-text md:min-h-0" {...(l.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+                {l.label}{l.external && <><span aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (opens in a new tab)</span></>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </header>
     {cover && (
       <Image src={cover.src} alt={cover.alt} widths={[640, 1280, 2480]} sizes="(min-width: 1440px) 1240px, 100vw" loading="eager" class="mb-10 aspect-[2/1] w-full object-cover md:mb-12 lg:mb-16" />
     )}
     {photos.length > 0 && (
-      <div class:list={[column, "mb-10 grid grid-cols-1 gap-3 md:mb-12 lg:mb-16"]}>
-        {photos.map((photo) => (
-          <Image src={photo.src} alt={photo.alt} widths={[640, 1280]} sizes="(min-width: 768px) 680px, 100vw" class="w-full" />
-        ))}
+      <div class="mb-10 md:mb-12 lg:mb-16">
+        <PhotoRow photos={photos} eventTitle={title} size="recap" />
       </div>
     )}
     <div class:list={[column, "prose"]}>
       <slot />
     </div>
-    {links.length > 0 && (
-      <ul class:list={[column, "mt-10 flex flex-col"]}>
-        {links.map((l) => (
-          <li>
-            <a href={l.href} class="flex min-h-11 items-center self-start t-small text-accent-text underline transition-colors hover:text-text md:min-h-0" {...(l.external ? { target: "_blank", rel: "noreferrer" } : {})}>
-              {l.label}{l.external && <><span aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (opens in a new tab)</span></>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    )}
     <slot name="after" />
   </article>
 </BaseLayout>

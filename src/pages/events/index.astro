@@ -1,15 +1,39 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SectionHeader from "../../components/SectionHeader.astro";
-import HappeningList from "../../components/HappeningList.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import EventRow from "../../components/EventRow.astro";
+import UpcomingEvent from "../../components/UpcomingEvent.astro";
 import { getPublished } from "../../lib/collections.js";
+import { splitEvents } from "../../lib/events.js";
 
-const entries = await getPublished("events");
+const { upcoming, past } = splitEvents(await getPublished("events"), new Date());
 ---
 
 <BaseLayout title="Events - Charles Terrenal" description="Tech events I've attended, volunteered at, or helped organize." current="events">
   <section class="container-site py-section">
     <SectionHeader as="h1" title="Events" tagline="Where I've been, and where I'll be next." />
-    <HappeningList entries={entries} base="/events/" empty="no events yet." />
+    {upcoming.length + past.length === 0 ? (
+      <EmptyState heading="No events yet." text="Upcoming and past events will show up here. Organizing something?" action={{ href: "/#contact", label: "Get in touch →" }} />
+    ) : (
+      <>
+        {upcoming.length > 0 && (
+          <section aria-labelledby="upcoming-label" class="mb-head">
+            <p id="upcoming-label" class="t-small mb-4 text-accent-text md:mb-6">Upcoming</p>
+            <div class="flex flex-col gap-8 divide-y divide-border md:gap-10 [&>*:not(:first-child)]:pt-8 md:[&>*:not(:first-child)]:pt-10">
+              {upcoming.map((entry) => <UpcomingEvent entry={entry} />)}
+            </div>
+          </section>
+        )}
+        {past.length > 0 && (
+          <section aria-labelledby="past-label" class:list={[upcoming.length > 0 && "border-t border-border pt-6 md:pt-8"]}>
+            <p id="past-label" class="t-small text-accent-text">Past</p>
+            <ul>
+              {past.map((entry) => <EventRow entry={entry} />)}
+            </ul>
+          </section>
+        )}
+      </>
+    )}
   </section>
 </BaseLayout>
