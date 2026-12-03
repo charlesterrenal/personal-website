@@ -94,15 +94,8 @@ export const experience = [
   },
 ];
 
+// order = carousel order; Figma shows ICpEP.SE focused with CNCP on its left and a placeholder on its right
 export const communities = [
-  {
-    name: "ICPEP.SE PUP Manila",
-    role: "AVP Internal",
-    line: "Internal affairs, paperwork, and updates for the CpE student body.",
-    color: "#E5482A",
-    url: "https://www.facebook.com/ICPEP.SE.PUPManila",
-    logo: "/images/icpeppup-logo.webp",
-  },
   {
     name: "CNCP",
     role: "[Role]",
@@ -110,6 +103,14 @@ export const communities = [
     color: "#7B5CFF",
     url: "https://www.linkedin.com/company/cncp-mnl/",
     logo: "/images/cncp-logo.webp",
+  },
+  {
+    name: "ICPEP.SE PUP Manila",
+    role: "AVP Internal",
+    line: "Internal affairs, paperwork, and updates for the CpE student body.",
+    color: "#E5482A",
+    url: "https://www.facebook.com/ICPEP.SE.PUPManila",
+    logo: "/images/icpeppup-logo.webp",
   },
   { name: "[Community]", role: "[Role]", line: "[One line]", color: "#D24973", url: null, logo: null },
 ];

@@ -10,7 +10,7 @@ const many = experience.length > 3;
 const Track = many ? ScrollRow : "div";
 const trackProps = many
   ? { label: "Experience", peek: true }
-  : { class: "exp-track bleed-r flex flex-col pr-site md:snap-x md:snap-mandatory md:overflow-x-auto md:flex-row [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", tabindex: 0, "aria-label": "Experience" };
+  : { class: "exp-track bleed-r flex flex-col pr-site md:snap-x md:snap-mandatory md:overflow-x-auto md:flex-row [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" };
 ---
 
 <section id="experience" data-reveal class:list={["exp container-site py-section", { "exp-many": many }]}>

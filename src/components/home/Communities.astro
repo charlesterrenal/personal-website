@@ -4,16 +4,18 @@ import SectionHeader from "../SectionHeader.astro";
 import { communities } from "../../data/home.js";
 import standIn from "../../assets/home/community-stand-in.png"; // stand-in: Figma uses the PH100 talk photo on every slide
 
+// the slide shown focused at load, so a neighbor peeks on both sides
+const start = Math.min(1, communities.length - 1);
 const arrow = "M8 28h40M31 11l17 17-17 17";
 ---
 
 <section id="communities" data-reveal class="py-section">
   <div class="container-site"><SectionHeader title="Communities" tagline="The people I build with." /></div>
-  <div class="cm relative" data-carousel>
+  <div class="cm relative" data-carousel data-start={start}>
     <ul data-track tabindex="0" aria-label="Communities" class="cm-track relative flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {
         communities.map((c, i) => (
-          <li class="cm-slide relative shrink-0" data-focus={i === 0 ? "" : undefined} style={`--c:${c.color}`}>
+          <li class="cm-slide relative shrink-0" data-focus={i === start ? "" : undefined} style={`--c:${c.color}`}>
             <Image src={standIn} alt="Speaking at a PH100 event, pointing at a screen of photos" widths={[480, 720, 768]} sizes="(min-width: 1024px) 720px, 560px" format="webp" class="cm-img absolute inset-0 size-full object-cover" />
             <span aria-hidden="true" class="cm-tint absolute inset-0" />
             <span aria-hidden="true" class="cm-fade absolute inset-x-0 bottom-0 h-[60%]" />
@@ -90,7 +92,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
     const next = root.querySelector<HTMLButtonElement>("[data-next]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let current = 0;
+    let current = Number(root.dataset.start) || 0;
     let announce = false; // stay quiet until the user moves it
 
     const center = (s: HTMLElement) => s.offsetLeft + s.offsetWidth / 2;
@@ -130,6 +132,8 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     slides.forEach((s, i) => s.addEventListener("click", () => i !== current && go(i)));
     prev?.addEventListener("click", () => go(current - 1));
     next?.addEventListener("click", () => go(current + 1));
+    // open on the start slide, quietly (announce is still false)
+    track.scrollTo({ left: center(slides[current]) - track.clientWidth / 2, behavior: "auto" });
     update();
   }
 </script>

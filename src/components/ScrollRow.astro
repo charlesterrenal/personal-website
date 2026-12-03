@@ -10,7 +10,7 @@ const { label, peek = false, class: className } = Astro.props;
 ---
 
 <div class:list={["scroll-row bleed-r relative", className]} data-peek={peek ? "" : undefined}>
-  <div data-track tabindex="0" aria-label={label} class="flex snap-x snap-mandatory overflow-x-auto pr-site [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  <div data-track tabindex="0" role="group" aria-label={label} class="flex snap-x snap-mandatory overflow-x-auto pr-site [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     <slot />
   </div>
   {peek && (
