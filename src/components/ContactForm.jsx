@@ -1,68 +1,56 @@
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Turnstile } from '@marsidev/react-turnstile';
+import { Turnstile } from "@marsidev/react-turnstile";
 
-const fieldClass = "w-full bg-[#e2e2dc]/50 dark:bg-[#1a1a1a]/50 border border-black/10 dark:border-white/10 rounded-xl px-4 py-2.5 text-sm text-black dark:text-white placeholder:text-black/60 dark:placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-black/30 dark:focus:border-white/30 transition-colors";
+const inquiryOptions = ["General Inquiry", "Project Request", "Consulting"];
+const empty = { name: "", email: "", inquiryType: "", message: "" };
 
-const ContactForm = ({ darkMode }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    inquiryType: '',
-    message: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null);
+const inputClass = (invalid) =>
+  `block w-full rounded-none border bg-bg px-4 py-3 text-base text-text transition-colors placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text md:text-lg ${invalid ? "border-accent-text" : "border-border hover:border-muted"}`;
+
+const validate = (v) => {
+  const e = {};
+  if (!v.name.trim()) e.name = "Enter your name.";
+  if (!v.email.trim()) e.email = "Enter your email address.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = "Enter a full email address.";
+  if (!v.inquiryType) e.inquiryType = "Choose what this is about.";
+  if (!v.message.trim()) e.message = "Write a message.";
+  return e;
+};
+
+function Field({ id, label, error, children }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="t-small text-muted">{label}</label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="t-small flex items-center gap-2 text-accent-text">
+          <span aria-hidden="true" className="size-2 shrink-0 bg-accent-text" />
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const ContactForm = () => {
+  const [values, setValues] = useState(empty);
+  const [errors, setErrors] = useState({});
+  const [submitted, setSubmitted] = useState(false); // after the first submit, validate live
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [sentTo, setSentTo] = useState(null);
   const [cfToken, setCfToken] = useState(null);
   const turnstileRef = useRef(null);
-  const successRef = useRef(null);
+  const sentRef = useRef(null);
 
-  // the submit button unmounts on success, so move focus to the confirmation
+  // the form unmounts on success, so move focus to the confirmation
   useEffect(() => {
-    if (submitStatus === 'success') successRef.current?.focus();
-  }, [submitStatus]);
+    if (status === "sent") sentRef.current?.focus();
+  }, [status]);
 
-  const inquiryOptions = [
-    { value: "General Inquiry", label: "general inquiry" },
-    { value: "Project Request", label: "project request" },
-    { value: "Consulting", label: "consulting" }
-  ];
-
-  const handleFormChange = (e) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus(null);
-
-    // id and submission time are set server-side in n8n
-    const submissionData = { ...formData, cfToken };
-
-    try {
-      const res = await fetch('https://n8n.charlesterrenal.com/webhook/61f81cd1-66f0-4c2a-903c-a7d3842a14d7', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(submissionData),
-        // without a limit, a stalled n8n leaves the button spinning until Cloudflare gives up (~100s)
-        signal: AbortSignal.timeout(15000)
-      });
-      if (res.ok) {
-        setSubmitStatus('success');
-        setFormData({ name: '', email: '', company: '', inquiryType: '', message: '' });
-        setCfToken(null); // Clear the single-use token
-      } else {
-        setSubmitStatus('error');
-        resetTurnstile();
-      }
-    } catch (error) {
-      setSubmitStatus('error');
-      resetTurnstile();
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleChange = (e) => {
+    const next = { ...values, [e.target.name]: e.target.value };
+    setValues(next);
+    if (submitted) setErrors(validate(next));
   };
 
   // Turnstile tokens are single-use; get a fresh one so a retry can pass verification
@@ -71,115 +59,119 @@ const ContactForm = ({ darkMode }) => {
     turnstileRef.current?.reset();
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    const found = validate(values);
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) return document.getElementById(first)?.focus();
+    setStatus("sending");
+
+    // id and submission time are set server-side in n8n
+    const submissionData = { ...values, cfToken };
+
+    try {
+      const res = await fetch("https://n8n.charlesterrenal.com/webhook/61f81cd1-66f0-4c2a-903c-a7d3842a14d7", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(submissionData),
+        // without a limit, a stalled n8n leaves the button busy until Cloudflare gives up (~100s)
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.ok) {
+        setSentTo({ name: values.name.trim(), email: values.email.trim() });
+        setValues(empty);
+        setCfToken(null); // single-use token
+        setStatus("sent");
+      } else {
+        setStatus("error");
+        resetTurnstile();
+      }
+    } catch {
+      setStatus("error");
+      resetTurnstile();
+    }
+  };
+
+  const sending = status === "sending";
+  const props = (id) => ({
+    id,
+    name: id,
+    value: values[id],
+    onChange: handleChange,
+    "aria-invalid": errors[id] ? "true" : undefined,
+    "aria-describedby": errors[id] ? `${id}-error` : undefined,
+  });
+
   return (
-    <div className="transition-colors duration-500 relative">
-      <p className="text-sm text-black/60 dark:text-white/60 mb-6 lowercase max-w-lg">
-        fill out the form with your goals and preferred format. i'll review your inquiry and get back to you with a custom proposal.
+    <div>
+      <p aria-live="polite" className="sr-only">
+        {sending && "Sending…"}
+        {status === "sent" && "Message sent."}
+        {status === "error" && "That didn't send."}
       </p>
 
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {submitStatus === 'success' && 'Message sent. Thank you for reaching out!'}
-      </div>
+      {status === "sent" ? (
+        <div ref={sentRef} tabIndex={-1} className="flex flex-col gap-2.5 focus:outline-none">
+          <p className="t-h3">Message sent.</p>
+          <p className="t-body break-words text-muted">Thanks, {sentTo.name}. I'll reply to {sentTo.email}.</p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate aria-busy={sending} className="flex flex-col gap-3.5">
+          <div className="grid gap-3.5 md:grid-cols-2 md:gap-5">
+            <Field id="name" label="Full name" error={errors.name}>
+              <input {...props("name")} type="text" maxLength={100} autoComplete="name" placeholder="Juan dela Cruz" required className={inputClass(errors.name)} />
+            </Field>
+            <Field id="email" label="Email" error={errors.email}>
+              <input {...props("email")} type="email" autoComplete="email" placeholder="you@example.com" required className={inputClass(errors.email)} />
+            </Field>
+          </div>
 
-      <AnimatePresence mode="wait">
-        {submitStatus === 'success' ? (
-          <motion.div key="success" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="py-12 bg-[#e2e2dc]/50 dark:bg-[#1a1a1a]/50 rounded-xl text-black dark:text-white text-sm lowercase flex flex-col items-center justify-center text-center">
-            <div className="w-12 h-12 bg-black/5 dark:bg-white/5 rounded-full flex items-center justify-center mb-4">
-              <div className="w-2 h-4 border-b-2 border-r-2 border-black dark:border-white transform rotate-45 mb-1" />
+          <Field id="inquiryType" label="What's this about?" error={errors.inquiryType}>
+            <div className="relative">
+              <select {...props("inquiryType")} required className={`${inputClass(errors.inquiryType)} appearance-none pr-12 ${values.inquiryType ? "" : "text-muted"}`}>
+                <option value="" disabled>Select…</option>
+                {inquiryOptions.map((o) => <option key={o} value={o} className="bg-bg text-text">{o}</option>)}
+              </select>
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-text" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 8l5 5 5-5" /></svg>
             </div>
-            <h3 ref={successRef} tabIndex={-1} className="font-medium focus:outline-none">thanks for reaching out!</h3>
-            <span className="opacity-60 mt-1">i'll get back to you shortly.</span>
-            <span className="opacity-60 text-xs mt-4 px-4 leading-tight">if you don't receive a confirmation email, please check your spam folder.</span>
-            <button onClick={() => setSubmitStatus(null)} className="mt-4 text-xs opacity-60 hover:opacity-80 underline" aria-label="Dismiss success message">dismiss</button>
-          </motion.div>
-        ) : (
-          <motion.form key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onSubmit={handleFormSubmit} className="flex flex-col gap-3 relative z-10">
-          <div>
-            <label htmlFor="name" className="sr-only">Full Name</label>
-            <input 
-              id="name" type="text" name="name" required maxLength={100} placeholder="full name" autoComplete="name"
-              value={formData.name} onChange={handleFormChange}
-              className={fieldClass}
-            />
-          </div>
-          
-          <div>
-            <label htmlFor="email" className="sr-only">Email Address</label>
-            <input 
-              id="email" type="email" name="email" required placeholder="email" autoComplete="email"
-              value={formData.email} onChange={handleFormChange}
-              className={fieldClass}
-            />
-          </div>
+          </Field>
 
-          <div>
-            <label htmlFor="company" className="sr-only">Company or Organization (optional)</label>
-            <input 
-              id="company" type="text" name="company" placeholder="company / organization" autoComplete="organization"
-              value={formData.company} onChange={handleFormChange}
-              className={fieldClass}
-            />
-          </div>
+          <Field id="message" label="Message" error={errors.message}>
+            <textarea {...props("message")} rows={4} maxLength={5000} placeholder="What would you like to talk about?" required className={`${inputClass(errors.message)} min-h-[120px] resize-y`} />
+          </Field>
 
-          <div className="relative">
-            <label htmlFor="inquiryType" className="sr-only">Inquiry Type</label>
-            <select
-              id="inquiryType" name="inquiryType" required
-              value={formData.inquiryType} onChange={handleFormChange}
-              className={`w-full appearance-none bg-[#e2e2dc]/50 dark:bg-[#1a1a1a]/50 border border-black/10 dark:border-white/10 rounded-xl pl-4 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-black/30 dark:focus:border-white/30 transition-colors [&>option]:bg-white [&>option]:text-black dark:[&>option]:bg-[#1a1a1a] dark:[&>option]:text-white ${formData.inquiryType ? "text-black dark:text-white" : "text-black/60 dark:text-white/60"}`}
+          {status === "error" && (
+            <div className="flex flex-col gap-1.5 border border-accent-text px-5 py-4">
+              <p className="text-lg font-medium">That didn't send.</p>
+              <p className="t-small">Try again, or email <a href="mailto:contact@charlesterrenal.com" className="underline">contact@charlesterrenal.com</a>.</p>
+            </div>
+          )}
+
+          <Turnstile
+            ref={turnstileRef}
+            siteKey="0x4AAAAAAD7QAbgaqffQNNkX"
+            onSuccess={(token) => setCfToken(token)}
+            options={{ size: "invisible", theme: "dark" }}
+          />
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={sending}
+              className="flex min-h-[60px] w-full items-center justify-between gap-3 bg-accent-text py-[18px] pl-7 pr-6 text-lg text-bg transition-colors hover:bg-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text disabled:cursor-default disabled:hover:bg-accent-text md:w-auto md:justify-start"
             >
-              <option value="" disabled>select...</option>
-              {inquiryOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-black/60 dark:text-white/60"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              {sending ? "Sending…" : "Send message"}
+              {sending ? (
+                <span aria-hidden="true" className="size-2.5 bg-bg motion-safe:animate-pulse" />
+              ) : (
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 10h14M11 4l6 6-6 6" /></svg>
+              )}
+            </button>
           </div>
-
-          <div>
-            <label htmlFor="message" className="sr-only">Message</label>
-            <textarea 
-              id="message" name="message" required maxLength={5000} placeholder="what are you hoping to get out of it?" 
-              value={formData.message} onChange={handleFormChange} rows={3}
-              className={fieldClass}
-            />
-          </div>
-
-          {submitStatus === 'error' && (
-            <p role="alert" className="text-red-500 text-xs lowercase px-1 mt-1">something went wrong. please try again, or email <a href="mailto:contact@charlesterrenal.com" className="underline">contact@charlesterrenal.com</a>.</p>
-          )}
-
-          <div className="flex justify-center my-2">
-            <Turnstile
-              ref={turnstileRef}
-              siteKey="0x4AAAAAAD7QAbgaqffQNNkX"
-              onSuccess={(token) => setCfToken(token)}
-              options={{ theme: darkMode ? 'dark' : 'light' }}
-            />
-          </div>
-          {!cfToken && !isSubmitting && (
-            <p className="text-xs text-center text-black/60 dark:text-white/60 lowercase -mt-1">complete the check above to send your message.</p>
-          )}
-
-          <button
-            type="submit" disabled={isSubmitting || !cfToken}
-            className="w-full bg-black dark:bg-white text-white dark:text-black font-medium text-sm rounded-xl py-2.5 mt-2 hover:bg-black/90 dark:hover:bg-white/90 active:scale-[0.98] transition-all lowercase disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {isSubmitting ? (
-              <span className="flex items-center gap-2">
-                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-                submitting...
-              </span>
-            ) : (
-              'send message'
-            )}
-          </button>
-          </motion.form>
-        )}
-      </AnimatePresence>
+        </form>
+      )}
     </div>
   );
 };

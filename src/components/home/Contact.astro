@@ -1,0 +1,48 @@
+---
+import { Image } from "astro:assets";
+import ContactForm from "../ContactForm.jsx";
+import { email, socials } from "../../lib/socials.js";
+import photo from "../../assets/home/contact.png"; // stand-in from Figma: PH100 talk, needs a different shot
+---
+
+<section id="contact" data-reveal class="relative overflow-hidden pb-20 pt-[300px] md:pb-24 md:pt-[420px] lg:py-section">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[380px] md:h-[520px] lg:inset-y-0 lg:right-auto lg:h-auto lg:w-[44.44%]">
+    <Image src={photo} alt="Speaking at a PH100 event, pointing at a screen of photos" widths={[480, 768]} sizes="(min-width: 1024px) 640px, 100vw" format="webp" class="size-full object-cover object-[50%_20%] lg:object-left" />
+    <span class="photo-fade absolute inset-0"></span>
+  </div>
+  <div class="container-site relative">
+    <div class="grid-site">
+      <div class="hidden lg:block"></div>
+      <div class="flex flex-col gap-5">
+        <h2 class="t-section">Contact</h2>
+        <a href={`mailto:${email}`} class="min-h-11 break-words font-display text-[28px] font-black leading-[1] tracking-[-0.01em] text-accent-text underline transition-colors hover:text-text md:text-[40px] lg:text-[clamp(34px,3.333vw,48px)]">{email}</a>
+        <ul class="flex flex-wrap gap-x-6 gap-y-0 lg:gap-x-7">
+          {socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" class="group flex min-h-11 items-center gap-1.5 text-base transition-colors hover:text-accent-text md:min-h-0 lg:text-lg">
+                {s.label}<span class="sr-only"> (opens in a new tab)</span>
+                <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" /></svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="t-small mt-4 text-muted">Or send a message</p>
+        <ContactForm client:visible />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Figma 119:70 (phone/tablet) and 92:37 (desktop) */
+  .photo-fade { background-image: linear-gradient(180deg, #111 0%, rgba(17,17,17,.75) 12%, rgba(17,17,17,.1) 30%, rgba(17,17,17,.2) 50%, rgba(17,17,17,.9) 80%, #111 100%); }
+  @media (min-width: 1024px) {
+    .photo-fade {
+      background-image:
+        linear-gradient(270deg, rgba(17,17,17,0) 0%, rgba(17,17,17,0) 70%, rgba(17,17,17,.75) 100%),
+        linear-gradient(0deg, rgba(17,17,17,0) 0%, rgba(17,17,17,0) 72%, rgba(17,17,17,.75) 90%, #111 100%),
+        linear-gradient(180deg, rgba(17,17,17,0) 0%, rgba(17,17,17,0) 75%, #111 100%),
+        linear-gradient(90deg, rgba(17,17,17,0) 35%, #111 100%);
+    }
+  }
+</style>

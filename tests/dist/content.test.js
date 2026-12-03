@@ -62,6 +62,10 @@ test("/: hero images have alt, Currently at line, See my work links to #work", (
 
 test("/: work, experience, communities sections, no boxed carousel buttons", () => { const h = page("/");
   for (const id of ["work", "experience", "communities"]) assert.match(h, new RegExp(`<section[^>]*id="${id}"`));
-  const s = h.slice(h.indexOf('id="work"'), h.indexOf("</main>"));
+  const s = h.slice(h.indexOf('id="work"'), h.indexOf('id="contact"'));
   const buttons = s.match(/<button[^>]*>/g) || [];
   for (const b of buttons) assert.doesNotMatch(b, /\bborder\b|\brounded|bg-/); });
+
+test("/: lately and contact sections, no company field anywhere", () => { const h = page("/");
+  assert.match(h, /<section[^>]*id="lately"/); assert.match(h, /<section[^>]*id="contact"/);
+  assert.equal(/name=["']company["']|&quot;company&quot;|\bcompany:/.test(h.slice(h.indexOf('id="contact"'))), false); });

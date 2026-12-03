@@ -113,7 +113,7 @@
 
 @layer components {
   /* runs a block to the body's right edge: past the side padding and, above 1440, past the centered container; cqw (main's width) not vw, so a classic scrollbar doesn't cause sideways scroll */
-  main { container-type: inline-size; }
+  main { container-type: inline-size; overflow-x: clip; } /* About cracks bleed past the phone padding; clip at the screen edge instead of widening the page */
   .bleed-r {
     margin-right: calc(-1 * var(--pad) - max(0px, (100cqw - 1440px) / 2));
   }

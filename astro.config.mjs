@@ -23,7 +23,7 @@ export default defineConfig({
         "form-action 'self'",
       ],
       scriptDirective: { resources: ["'self'", "https://challenges.cloudflare.com"] },
-      // 'unsafe-inline' (styles only): react-zoom-pan-pinch injects a <style> tag and Shiki uses style attributes.
+      // 'unsafe-inline' (styles only): Shiki uses style attributes.
       // It only takes effect while the page has no hashed inline <style>, hence build.inlineStylesheets: "never".
       styleDirective: { resources: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"] },
     },
