@@ -72,7 +72,7 @@ export const expertise = [
   },
   {
     name: "Productivity",
-    claim: "I set up the docs, notes and chat that keep a team moving.",
+    claim: "I set up the docs, notes, chat and design tools that keep a team moving.",
     logos: [
       // Microsoft 365: the 2022 logo from Wikimedia Commons (Microsoft trademark). The file holds a cream silhouette and the real
       // gradient logo; Expertise.astro crossfades to the gradient when the cell lights (user's pick), so `color` only tints the silhouette
@@ -80,6 +80,8 @@ export const expertise = [
       { name: "Notion", slug: "notion", color: cream },
       { name: "Obsidian", slug: "obsidian", color: "#7C3AED" },
       { name: "Slack", slug: "slack", color: "#E01E5A" },
+      { name: "Figma", slug: "figma", color: "#F24E1E" },
+      { name: "Canva", slug: "canva", color: "#00C4CC" },
     ],
   },
 ];
