@@ -3,6 +3,7 @@ import "../styles/global.css";
 import TopBar from "../components/TopBar.astro";
 import Footer from "../components/Footer.astro";
 import Reveal from "../components/Reveal.astro";
+import PageTransition from "../components/PageTransition.astro";
 import prepaint from "../scripts/prepaint.js?raw";
 
 interface Props {
@@ -53,6 +54,7 @@ const ogImage = new URL("/images/og-image.png", Astro.site);
     <slot name="head" />
   </head>
   <body class="bg-bg font-sans text-text antialiased t-body">
+    <PageTransition />
     <a href="#main-content" class="sr-only z-50 bg-text px-4 py-3 text-small font-medium leading-normal text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
     <TopBar current={current} />
     <main id="main-content">

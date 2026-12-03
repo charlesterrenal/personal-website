@@ -144,3 +144,9 @@ html { scrollbar-gutter: stable; }
 
 /* covers (intro, page transition) hide themselves at 3s if their script never runs: animation: cover-failsafe 0s linear 3s forwards */
 @keyframes cover-failsafe { to { visibility: hidden; pointer-events: none; } }
+
+/* PageTransition.astro: the landing square stays hidden until the pink lands on it; its section skips its entrance (shown at once, already is-revealed) */
+.pt-target { visibility: hidden; }
+.pt-landed,
+.pt-landed .t-section,
+.pt-landed .sh-square { transition: none !important; }

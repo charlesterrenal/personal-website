@@ -1,0 +1,98 @@
+---
+// Page transition: on an internal link click the C mark's pink dot grows to cover the screen, the browser navigates normally,
+// and the next page (covered before first paint by prepaint.js's html.pt-in) shrinks the pink into its target square.
+// A manual popover, so the cover sits in the top layer above the open menu <dialog>. No JS / reduced motion: plain navigation.
+---
+
+<div id="pt" popover="manual" aria-hidden="true" class="pt"><div class="pt-sq"></div></div>
+
+<style is:global>
+  .pt { inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; }
+  /* scales about its center (coverScale assumes that); JS sets left/top/width/height */
+  .pt-sq { position: fixed; background: #d24973; }
+  /* arrival, before any JS: full-screen pink; hides itself at 3s if the script never runs */
+  html.pt-in .pt { display: block; z-index: 2147483647; position: fixed; animation: cover-failsafe 0s linear 3s forwards; }
+  html.pt-in .pt-sq { inset: 0; }
+</style>
+
+<script>
+  import { shouldAnimate, coverScale } from "../scripts/transition-link.js";
+
+  const html = document.documentElement;
+  const pt = document.getElementById("pt")!;
+  const sq = pt.firstElementChild as HTMLElement;
+  let failsafe = 0;
+
+  type Rect = { left: number; top: number; width: number; height: number };
+  const inView = (r: Rect) => r.width > 0 && r.left >= 0 && r.top >= 0 && r.left + r.width <= innerWidth && r.top + r.height <= innerHeight;
+  // layout box ignoring transforms: an unrevealed section's title square is still translated and scale(0)
+  const box = (el: HTMLElement): Rect => {
+    let x = -scrollX, y = -scrollY;
+    for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+    return { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight };
+  };
+  const place = (r: Rect) => Object.assign(sq.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  const note = (v?: string) => { try { v ? sessionStorage.setItem("pt", v) : sessionStorage.removeItem("pt"); } catch {} };
+  const end = () => {
+    for (const a of pt.getAnimations({ subtree: true })) a.cancel();
+    if (pt.matches(":popover-open")) pt.hidePopover();
+    html.classList.remove("pt-in");
+    document.querySelector(".pt-target")?.classList.remove("pt-target");
+  };
+
+  async function arrive() {
+    try {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame); // layout and hash scroll settled
+      if (getComputedStyle(pt).visibility === "hidden") return; // the CSS failsafe already uncovered the page (slow fonts)
+      const dot = document.querySelector<HTMLElement>("[data-topbar] [data-c-dot]");
+      const home = location.pathname === "/" && !location.hash;
+      const target = [...(home ? [] : document.querySelectorAll<HTMLElement>(".sh-square")), dot].find((el) => el && inView(box(el)));
+      if (target) {
+        // its section skips its own entrance: the shrinking square is the entrance
+        target.closest("[data-reveal]")?.classList.add("pt-landed", "is-revealed");
+        target.classList.add("pt-target");
+        const r = target.getBoundingClientRect();
+        place(r);
+        sq.style.transform = `scale(${coverScale(r, innerWidth, innerHeight)})`; // still full pink
+      } else place({ left: 0, top: 0, width: innerWidth, height: innerHeight });
+      pt.showPopover(); // same frame as removing pt-in, so the cover never blinks
+      html.classList.remove("pt-in");
+      if (!target) { await pt.animate({ opacity: [1, 0] }, { duration: 150, fill: "forwards" }).finished; return; }
+      // hold 160ms from navigation start (= the old page's grow end); a slow load has held long enough already
+      await new Promise((r) => setTimeout(r, Math.max(0, 160 - performance.now())));
+      await sq.animate([{ transform: sq.style.transform }, { transform: "scale(1)" }], { duration: 520, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" }).finished;
+    } finally {
+      end();
+    }
+  }
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.remove("pt-in");
+  else {
+    // on document (bubble), so MobileMenu's own link handler has already called dialog.close()
+    document.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+      if (e.defaultPrevented || !a || !shouldAnimate({ href: a.href, target: a.target, download: a.hasAttribute("download") }, e, location.href)) return;
+      e.preventDefault();
+      if (pt.matches(":popover-open")) return; // already leaving
+      // grow from the C dot (the menu's own when the click is in the open menu), else from the click
+      let r: Rect | undefined = (a.closest("#site-menu") ?? document.querySelector("[data-topbar]"))?.querySelector("[data-c-dot]")?.getBoundingClientRect();
+      if (!r || !inView(r)) {
+        const l = a.getBoundingClientRect();
+        const [x, y] = e.detail ? [e.clientX, e.clientY] : [l.left + l.width / 2, l.top + l.height / 2]; // detail 0: keyboard
+        r = { left: x - 3.5, top: y - 3.5, width: 7, height: 7 };
+      }
+      pt.showPopover();
+      place(r);
+      sq.animate([{ transform: "scale(1)" }, { transform: `scale(${coverScale(r, innerWidth, innerHeight)})` }], { duration: 520, easing: "cubic-bezier(.7,0,.84,0)", fill: "forwards" }).onfinish = () => {
+        note(String(Date.now()));
+        location.href = a.href;
+        // navigation didn't happen (aborted, 204): uncover
+        failsafe = setTimeout(() => { note(); end(); }, 4000);
+      };
+    });
+    // restored from bfcache: never show a leftover cover
+    addEventListener("pageshow", (e) => { if (e.persisted) { clearTimeout(failsafe); note(); end(); } });
+    if (html.classList.contains("pt-in")) arrive();
+  }
+</script>

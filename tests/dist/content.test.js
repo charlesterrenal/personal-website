@@ -89,3 +89,11 @@ test("pre-paint script ships inline on every page and its hash is in the CSP", (
     const hash = createHash("sha256").update(m[1]).digest("base64");
     assert.ok(h.includes(`'sha256-${hash}'`), `CSP lacks the pre-paint hash on ${p}`);
     assert.equal(/class="[^"]*(intro-run|pt-in)/.test(h.split("<body")[0]), false); } }); // never server-rendered
+test("transition cover on every page: hidden popover, top-bar dot hook", () => {
+  for (const p of ["/", "/blog/", "/events/", "/privacy/", "/blog/example-post/"]) { const h = page(p);
+    assert.equal(count(h, /<div id="pt" popover="manual" aria-hidden="true"/g), 1);
+    assert.ok(h.indexOf('id="pt"') < h.indexOf('href="#main-content"'));
+    assert.ok(count(h, /data-c-dot/g) >= 2); } });
+test("both covers carry the CSS failsafe", () => {
+  const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
+  assert.match(css, /@keyframes cover-failsafe/); assert.match(css, /\.pt-in [^{]*\.pt[^{]*\{[^}]*cover-failsafe/); });
