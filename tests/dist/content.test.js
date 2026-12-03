@@ -107,3 +107,16 @@ test("intro layer only on /, hidden from screen readers; hero text unchanged", (
   const text = h.match(/<h1[\s\S]*?<\/h1>/)[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   assert.equal(text, "I build things, and build up the people around them.");
   assert.equal(count(h, /\sdata-c-mark[\s>]/g), 1); });
+
+test("/: About reads as an opening quote + two quotes with pink key words", () => {
+  const h = page("/"); const a = h.slice(h.indexOf('id="about"'), h.indexOf('id="expertise"'));
+  const text = (s) => s.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const ps = [...a.matchAll(/<p[^>]*data-about-quote[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
+  assert.deepEqual(ps, [
+    "I usually don't have the title. I'm just the one who speaks up first.",
+    "What pulls me in isn't getting something to work. It's how I get it there. I love that process, and once I start something, I see it through.",
+    "Pressure is part of anything worth doing, and I see it as a blessing. When a team is struggling, I want to be in it with them first. Then, when it matters, I take the lead, because people follow an example. Making the call under pressure is what builds a leader, and that's who I'm becoming.",
+  ]);
+  assert.equal(count(a, /class="[^"]*text-accent-text[^"]*"/g) >= 5, true);
+  assert.equal(a.includes("network engineer"), false);
+});
