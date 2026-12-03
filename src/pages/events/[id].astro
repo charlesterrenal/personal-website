@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import PostLayout from "../../layouts/PostLayout.astro";
-import { getPublished, hasRecap } from "../../content.js";
+import { getPublished, hasRecap } from "../../lib/collections.js";
 
 export async function getStaticPaths() {
   const entries = await getPublished("events");
@@ -13,6 +13,6 @@ const { data } = entry;
 const { Content } = await render(entry);
 ---
 
-<PostLayout title={data.title} date={data.date} meta={[data.role, data.location]} photos={data.photos} back={{ href: "/events/", label: "events" }}>
+<PostLayout title={data.title} date={data.date} meta={[data.role, data.location]} photos={data.photos.map((p) => p.src)} back={{ href: "/events/", label: "events" }}>
   <Content />
 </PostLayout>

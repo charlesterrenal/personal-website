@@ -1,5 +1,5 @@
 import rss from "@astrojs/rss";
-import { getPublished } from "../content.js";
+import { getPublished } from "../lib/collections.js";
 
 export async function GET(context) {
   const posts = (await getPublished("blog")).filter((post) => !post.data.draft);

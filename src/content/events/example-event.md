@@ -1,9 +1,13 @@
 ---
 title: example event
 date: 2026-11-15
+time: "09:00"
+end: "17:00"
 role: volunteer
 location: manila
-# photos: [./example-event/1.webp, ./example-event/2.webp]   # optional, up to 3
+photos:
+  - { src: ./example-event/1.webp, alt: "Orbit dashboard in dark mode showing container stats" }
+  - { src: ./example-event/2.webp, alt: "SmartH2WO dashboard showing water readings" }
 # link: https://example.com/event-page                       # optional
 draft: true
 ---

@@ -3,7 +3,6 @@ const links = [
   { href: "/", label: "home" },
   { href: "/blog/", label: "blog" },
   { href: "/events/", label: "events" },
-  { href: "/talks/", label: "talks" },
 ];
 const path = Astro.url.pathname;
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));

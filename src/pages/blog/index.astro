@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getPublished, formatDate } from "../../content.js";
+import { getPublished } from "../../lib/collections.js";
+import { formatDate } from "../../lib/dates.js";
 
 const posts = await getPublished("blog");
 ---

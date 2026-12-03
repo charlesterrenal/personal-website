@@ -12,7 +12,7 @@ optimize.md
 # Future-proofing
 .env
 node_modules/
-dist/
+/dist/
 .astro/
 
 # full-resolution certificate scans; the site uses the .webp copies

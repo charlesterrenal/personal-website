@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import { formatDate, hasRecap } from "../content.js";
+import { hasRecap } from "../lib/collections.js";
+import { formatDate } from "../lib/dates.js";
 
 interface Props {
   entries: any[];
@@ -33,8 +34,8 @@ const linkClass = "text-black/70 dark:text-white/70 hover:text-black dark:hover:
           </p>
           {data.photos.length > 0 && (
             <div class="flex gap-2 mt-3">
-              {data.photos.map((photo, n) => (
-                <Image src={photo} alt={`${data.title}, photo ${n + 1}`} width={288} class="w-28 sm:w-36 aspect-[4/3] object-cover rounded-lg border border-black/10 dark:border-white/10" />
+              {data.photos.map((photo) => (
+                <Image src={photo.src} alt={photo.alt} width={288} class="w-28 sm:w-36 aspect-[4/3] object-cover rounded-lg border border-black/10 dark:border-white/10" />
               ))}
             </div>
           )}

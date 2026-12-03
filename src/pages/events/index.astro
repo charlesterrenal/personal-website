@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import HappeningList from "../../components/HappeningList.astro";
-import { getPublished } from "../../content.js";
+import { getPublished } from "../../lib/collections.js";
 
 const entries = await getPublished("events");
 ---
