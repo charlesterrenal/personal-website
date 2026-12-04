@@ -1,8 +1,8 @@
 ---
 ---
 
-<!-- Fixed bottom-right, right edge on the menu square's; shown with it once the top bar scrolls away, hidden while the footer's bottom row is in view (its own "Back to top" link takes over). invisible = out of the tab order -->
-<div class="pointer-events-none fixed inset-x-0 bottom-5 z-30 md:bottom-8">
+<!-- Fixed bottom-right, right edge on the menu square's; shown with it once the top bar scrolls away, box bottom inset = menu square top inset (20px phone, 28px tablet, 52px - square/2 from 1024px); hidden while the footer's bottom row is in view (its own "Back to top" link takes over). invisible = out of the tab order -->
+<div class="pointer-events-none fixed inset-x-0 bottom-5 z-30 md:bottom-7 lg:bottom-[calc(52px-clamp(48px,3.889vw,56px)/2)]">
   <div class="mx-auto flex max-w-site justify-end px-6 md:px-10">
     <a href="#top" data-back-top aria-label="Back to top" class="btt pointer-events-auto invisible -m-2.5 p-2.5 opacity-0 transition-[opacity,visibility] duration-150 data-[shown]:visible data-[shown]:opacity-100">
       <span class="btt-box flex items-center gap-1.5 border border-text bg-bg px-2 font-display text-[14px] font-black uppercase leading-none lg:text-[16px]">

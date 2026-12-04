@@ -12,3 +12,5 @@ test("blog empty state", () => assert.match(readFileSync("dist/blog/index.html",
 test("rss exists, no .ics files", () => { assert.equal(existsSync("dist/rss.xml"), true);
   assert.equal(existsSync("dist/events") && readdirSync("dist/events", { recursive: true }).some((f) => f.endsWith(".ics")), false); });
 test("404 and privacy built", () => { assert.equal(existsSync("dist/404.html"), true); assert.equal(existsSync("dist/privacy/index.html"), true); });
+test("no arrows or svg in link text on the empty build", () => { for (const p of ["blog", "events"]) {
+  for (const a of readFileSync(`dist/${p}/index.html`, "utf8").matchAll(/<a\s[^>]*href=[^>]*>([\s\S]*?)<\/a>/g)) { assert.doesNotMatch(a[1], /[→↗←↑]/, a[0].slice(0, 120)); assert.doesNotMatch(a[1], /<svg/, a[0].slice(0, 120)); } } });
