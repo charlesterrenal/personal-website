@@ -1,28 +1,46 @@
 ---
+import { Image } from "astro:assets";
 import SectionHeader from "../SectionHeader.astro";
 import Carousel from "../Carousel.astro";
 import { work } from "../../data/home.js";
 
+const svgs = import.meta.glob("../../icons/*.svg", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const icon = (slug: string) => svgs[`../../icons/${slug}.svg`];
+
 // same center-focus carousel as Communities; the text sits under the image and shows on the focused card only
+// the slide shown focused at load, so a neighbor peeks on both sides
 const start = Math.min(1, work.length - 1);
 ---
 
 <section id="work" data-reveal class="py-section">
   <div class="container-site"><SectionHeader title="Work" tagline="Things I built and saw through." /></div>
-  <Carousel label="Projects" start={start} count={work.length} prevLabel="Previous project" nextLabel="Next project" class="wk">
+  <Carousel label="Projects" start={start} count={work.length} prevLabel="Previous project" nextLabel="Next project" class="wk" counter>
     {
       work.map((p, i) => (
         <li class="cs-slide wk-card" data-focus={i === start ? "" : undefined}>
-          {/* placeholder slot until real project images exist */}
-          <div class="cs-media wk-img flex items-center justify-center bg-border">
-            <span class="wk-img-label t-label text-muted">{p.image}</span>
-          </div>
+          {p.image ? (
+            <div class="cs-media wk-imgbox overflow-hidden">
+              <Image src={p.image} alt={p.imageAlt} widths={[720, 1440]} sizes="(min-width: 1024px) 50vw, (min-width: 768px) 560px, 310px" format="webp" class="wk-img size-full object-cover" />
+            </div>
+          ) : (
+            <div class="cs-media wk-img bg-border" />
+          )}
           <div data-caption class="wk-cap flex flex-col gap-2.5 pt-6">
             <p class="t-small text-muted">{p.year}</p>
-            <h3 class="t-h3">{p.name}</h3>
+            <h3 class="t-h3">
+              <a href={p.url} target="_blank" rel="noreferrer" class="underline-offset-4 hover:underline">
+                {p.name}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </h3>
             <p class="t-body text-muted">{p.line}</p>
-            <ul class="flex gap-3.5 pt-2" aria-hidden="true">
-              {p.stack.map(() => <li class="wk-logo size-6 border border-dashed border-muted" />)}
+            <ul class="flex gap-3.5 pt-2">
+              {p.stack.map((l) => (
+                <li class="wk-logo flex h-6 items-center [&>svg]:h-6 [&>svg]:w-auto" style={`--brand:${l.color}`}>
+                  <span class="sr-only">{l.name}</span>
+                  <Fragment set:html={icon(l.slug)} />
+                </li>
+              ))}
             </ul>
           </div>
         </li>
@@ -39,17 +57,19 @@ const start = Math.min(1, work.length - 1);
   @media (min-width: 1024px) {
     :global(.wk) { --fw: calc(720 * var(--u)); --fh: calc(437 * var(--u)); --sx: 0.6667; --sy: 0.6667; --gap: calc(40 * var(--u)); }
   }
-  .wk-cap { transition: opacity 300ms; }
-  :global(.wk .cs-slide:not([data-focus])) .wk-cap { opacity: 0; }
-  /* Figma Work card: stack logos cream at rest, brand color on hover (placeholder slots light to cream until real logos exist), image brightens.
-     shortcut: placeholder brightens instead of zooming; once real project images exist, zoom them 1.04 like Communities */
-  .wk-img, .wk-img-label, .wk-logo { transition: background-color 150ms, color 150ms, border-color 150ms, transform 300ms, opacity 300ms; }
+  .wk-cap { transition: opacity 300ms, visibility 0s 300ms; }
+  /* hidden captions leave the tab order; visibility flips after the fade out, and at once on the way in */
+  :global(.wk .cs-slide:not([data-focus])) .wk-cap { opacity: 0; visibility: hidden; }
+  :global(.wk .cs-slide[data-focus]) .wk-cap { transition: opacity 300ms, visibility 0s; }
+  /* Figma Work card: stack logos cream at rest, brand color on hover; the real image zooms 1.04 */
+  .wk-logo { color: #dfdcc9; transition: color 150ms; }
+  .wk-img { transition: transform 300ms; }
   @media (hover: hover) {
-    :global(.wk [data-focus]:hover) .wk-img { background-color: #3d3c37; }
-    :global(.wk [data-focus]:hover) .wk-img-label { color: #dfdcc9; }
-    :global(.wk [data-focus]:hover) .wk-logo { border-color: #dfdcc9; }
+    :global(.wk [data-focus]:hover) .wk-logo { color: var(--brand); }
+    :global(.wk [data-focus]:hover) .wk-img { transform: scale(1.04); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .wk-cap { transition: none; }
+    .wk-cap, :global(.wk .cs-slide[data-focus]) .wk-cap { transition: none; }
+    .wk-img { transition: none; transform: none !important; }
   }
 </style>

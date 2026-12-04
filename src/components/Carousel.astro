@@ -7,9 +7,11 @@ interface Props {
   prevLabel: string;
   nextLabel: string;
   class?: string;
+  /** shows "n / total" under the track */
+  counter?: boolean;
 }
 
-const { label, start = 0, count, prevLabel, nextLabel, class: className } = Astro.props;
+const { label, start = 0, count, prevLabel, nextLabel, class: className, counter = false } = Astro.props;
 const arrow = "M8 28h40M31 11l17 17-17 17";
 // center-focus carousel shared by Work and Communities. The consumer sets the size variables on `class`:
 // --fw/--fh focused media size, --sx/--sy neighbor scale, --gap focused-to-neighbor gap.
@@ -21,6 +23,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     <slot />
   </ul>
   <p class="sr-only" aria-live="polite" data-live></p>
+  {counter && <p data-count aria-hidden="true" class="t-small mt-6 text-center text-muted">{start + 1} / {count}</p>}
   {
     count > 1 && (
       <>
@@ -41,6 +44,8 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
   @media (min-width: 1024px) {
     .cs { --u: max(0.5px, min(clamp(0.7111px, 0.06944vw, 1px), calc((100vh - 300px) / 437))); }
   }
+  /* above 1440 nothing grows: the carousel stops at the page frame, so wide screens show no slides beyond it */
+  .cs { max-width: 1440px; margin-inline: auto; }
   .cs-track { scroll-snap-type: x mandatory; padding-inline: calc(50% - var(--fw) / 2); }
   .cs-slide {
     width: var(--fw);
@@ -71,6 +76,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     const track = root.querySelector<HTMLElement>("[data-track]")!;
     const slides = [...track.children] as HTMLElement[];
     const live = root.querySelector<HTMLElement>("[data-live]")!;
+    const counterEl = root.querySelector<HTMLElement>("[data-count]");
     const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
     const next = root.querySelector<HTMLButtonElement>("[data-next]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -100,6 +106,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
         const cap = slides[i].querySelector("[data-caption]");
         if (announce && cap) live.textContent = cap.textContent!.replace(/\s+/g, " ").trim();
       }
+      if (counterEl) counterEl.textContent = `${i + 1} / ${slides.length}`;
       place(prev, i - 1);
       place(next, i + 1);
     };

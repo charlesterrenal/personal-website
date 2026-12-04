@@ -13,7 +13,7 @@ import memoryHubImg from "../assets/work/memory-hub.png";
 import orbitImg from "../assets/work/orbit.png";
 import ahhsImg from "../assets/work/ahhs.png";
 
-const cream ="#DFDCC9"; // near-black brand colors (OpenAI, Notion) stay cream
+const cream = "#DFDCC9"; // near-black brand colors (OpenAI, Notion) stay cream
 
 export const expertise = [
   {

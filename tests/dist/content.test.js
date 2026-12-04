@@ -143,3 +143,16 @@ test("/: Work shows the five projects in order", () => {
   assert.deepEqual(names, ["HackathonsPH", "SmartH2wo", "Memory Hub", "Orbit", "AHHS"]);
   assert.equal(w.includes("[Project name]"), false);
 });
+
+test("/: Work cards: real image or placeholder, counter starts at 2 / 5", () => {
+  const h = page("/"); const w = h.slice(h.indexOf('id="work"'), h.indexOf('id="experience"'));
+  const cards = w.split('class="cs-slide wk-card').slice(1);
+  assert.equal(cards.length, 5);
+  assert.match(cards[2], /<img[^>]*alt="[^"]+"[^>]*src="[^"]+\.webp"|<img[^>]*src="[^"]+\.webp"[^>]*alt="[^"]+"/); // Memory Hub has its image
+  for (const c of cards) if (!/<img/.test(c)) assert.match(c, /wk-img/); // no image: placeholder block
+  for (const u of ["https://www.hackathons.ph", "https://github.com/charlesterrenal/smarth2wo", "https://github.com/charlesterrenal/memory-hub", "https://github.com/charlesterrenal/orbit-dashboard", "https://github.com/charlesterrenal/ahhs"])
+    assert.match(w, new RegExp(`<a[^>]*href="${u.replace(/\./g, "\\.")}"[^>]*target="_blank"[^>]*>[\\s\\S]*?\\(opens in a new tab\\)`));
+  for (const n of ["Next.js", "Supabase", "Markdown", "Vite", "Tailscale"]) assert.match(w, new RegExp(`<span class="sr-only"[^>]*>${n}</span>`));
+  assert.match(w, /data-count[^>]*>\s*2 \/ 5\s*</); // opens on SmartH2wo, like Communities
+  const cm = h.slice(h.indexOf('id="communities"')); assert.equal(cm.slice(0, cm.indexOf("</section>")).includes("data-count"), false);
+});
