@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { page, count } from "./helpers.js";
 
 test("talks route is gone", () => assert.equal(existsSync("dist/talks/index.html"), false));
@@ -198,4 +198,24 @@ test("back-to-top box on footer pages, hands over to the footer link", () => {
   const row = h.slice(h.indexOf("data-footer-row"));
   assert.match(row, /<a href="#top"[^>]*>[\s\S]*?bg-accent[\s\S]*?Back to top\s*<\/a>/); // pink square + label, no arrow
   assert.equal(readFileSync("dist/404.html", "utf8").includes("data-back-top"), false);
+});
+
+// texture: grain + halftone edges (docs/superpowers/specs/2026-12-05-texture-design.md)
+const css = () => readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("\n");
+
+test("grain: exactly one decorative overlay per page", () => {
+  const pages = ["/", "/blog/", "/events/", "/privacy/"].map((p) => page(p)).concat(readFileSync("dist/404.html", "utf8"));
+  for (const h of pages) { const tags = h.match(/<div[^>]*data-grain[^>]*>/g) || [];
+    assert.equal(tags.length, 1); assert.match(tags[0], /aria-hidden="true"/); }
+});
+test("texture assets ship within budget", () => {
+  const size = (f) => statSync(`dist/images/texture/${f}`).size;
+  assert.ok(size("grain.webp") <= 25000);
+  for (const f of ["halftone-y.png", "halftone-x.png", "halftone-fine-y.png"]) assert.ok(size(f) <= 8000, f);
+});
+test("global CSS: grain fixed, inert, above the intro; textures off in print and forced colors", () => { const c = css();
+  assert.match(c, /\[data-grain\]\{[^}]*position:fixed/); assert.match(c, /\[data-grain\]\{[^}]*pointer-events:none/);
+  assert.match(c, /\[data-grain\]\{[^}]*z-index:70/); assert.match(c, /\/images\/texture\/grain\.webp/);
+  assert.match(c, /\/images\/texture\/halftone-y\.png/); assert.match(c, /\/images\/texture\/halftone-x\.png/);
+  assert.match(c, /@media (print|\(forced-colors:active\))[^{]*\{\[data-grain\],\[data-halftone\]\{display:none/);
 });

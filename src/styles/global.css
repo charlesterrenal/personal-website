@@ -150,3 +150,17 @@ html { scrollbar-gutter: stable; }
 .pt-landed,
 .pt-landed .t-section,
 .pt-landed .sh-square { transition: none !important; }
+
+/* texture (spec 2026-12-05-texture-design): grain over every page, halftone dots on photo edges that fade into the page.
+   Grain is a fixed element on its own layer: a fixed background or a blend mode repaints on scroll and stutters on phones.
+   z 70: over the homepage intro curtain (60), under the page transition */
+[data-grain] { position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .1; background: url(/images/texture/grain.webp) 0 0 / 64px 64px repeat; }
+/* band size comes from --ht (height for top/bottom, width for left/right); the strips are solid at the photo edge */
+[data-halftone] { position: absolute; pointer-events: none; }
+[data-halftone="top"], [data-halftone="bottom"] { left: 0; right: 0; height: var(--ht); background: url(/images/texture/halftone-y.png) left bottom / auto 100% repeat-x; }
+[data-halftone="bottom"] { bottom: 0; }
+[data-halftone="top"] { top: 0; scale: 1 -1; }
+[data-halftone="left"], [data-halftone="right"] { top: 0; bottom: 0; width: var(--ht); background: url(/images/texture/halftone-x.png) left top / 100% auto repeat-y; }
+[data-halftone="left"] { left: 0; }
+[data-halftone="right"] { right: 0; scale: -1 1; }
+@media print, (forced-colors: active) { [data-grain], [data-halftone] { display: none; } }
