@@ -182,3 +182,16 @@ test("links that only an arrow marked are underlined", () => {
   assert.ok(seen["All events"] > 0, "All events link not found"); // the check must actually match something
   assert.ok(seen["Event page"] > 0 || seen["Slides"] > 0 || paths.length === 1, "no event link found");
 });
+
+test("back-to-top box on footer pages, hands over to the footer link", () => {
+  const h = page("/");
+  const box = h.match(/<a[^>]*data-back-top[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+  assert.match(box, /href="#top"/);
+  assert.match(box, /aria-label="Back to top"/);
+  assert.match(box, /\binvisible\b/); // hidden (not a tab stop) until the top bar scrolls away
+  assert.match(box, />\s*TOP\s*</);
+  assert.match(h, /<header[^>]*id="top"[^>]*tabindex="-1"|<header[^>]*tabindex="-1"[^>]*id="top"/);
+  const row = h.slice(h.indexOf("data-footer-row"));
+  assert.match(row, /<a href="#top"[^>]*>[\s\S]*?bg-accent[\s\S]*?Back to top\s*<\/a>/); // pink square + label, no arrow
+  assert.equal(readFileSync("dist/404.html", "utf8").includes("data-back-top"), false);
+});

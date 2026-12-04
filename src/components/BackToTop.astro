@@ -1,0 +1,36 @@
+---
+---
+
+<!-- Fixed bottom-right, right edge on the menu square's; shown with it once the top bar scrolls away, hidden while the footer's bottom row is in view (its own "Back to top" link takes over). invisible = out of the tab order -->
+<div class="pointer-events-none fixed inset-x-0 bottom-5 z-30 md:bottom-8">
+  <div class="mx-auto flex max-w-site justify-end px-6 md:px-10">
+    <a href="#top" data-back-top aria-label="Back to top" class="btt pointer-events-auto invisible -m-2.5 p-2.5 opacity-0 transition-[opacity,visibility] duration-150 data-[shown]:visible data-[shown]:opacity-100">
+      <span class="btt-box flex items-center gap-1.5 border border-text bg-bg px-2 font-display text-[14px] font-black uppercase leading-none lg:text-[16px]">
+        <span class="btt-sq size-[5px] bg-accent" aria-hidden="true"></span>
+        TOP
+      </span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .btt-box { height: 24px; }
+  @media (min-width: 1024px) { .btt-box { height: clamp(24px, 1.944vw, 28px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .btt-box { transition: transform 150ms ease-out; }
+    .btt-sq { transition: transform 150ms ease-out; }
+    .btt:active .btt-box { transform: scale(0.96); }
+    @media (hover: hover) {
+      .btt:hover .btt-sq { transform: translateY(-3px); }
+    }
+  }
+</style>
+
+<script>
+  const link = document.querySelector<HTMLElement>("[data-back-top]")!;
+  const row = document.querySelector("[data-footer-row]");
+  let topGone = false, footerIn = false;
+  const update = () => link.toggleAttribute("data-shown", topGone && !footerIn);
+  new IntersectionObserver(([e]) => { topGone = !e.isIntersecting; update(); }).observe(document.querySelector("[data-topbar]")!);
+  if (row) new IntersectionObserver(([e]) => { footerIn = e.isIntersecting; update(); }).observe(row);
+</script>
