@@ -149,7 +149,7 @@ test("/: Work cards: images, links, logos, dots start on SmartH2wo", () => {
   const cards = w.split('class="cs-slide wk-card').slice(1);
   assert.equal(cards.length, 5);
   for (const c of cards) assert.match(c, /<img[^>]*alt="[^"]+"[^>]*src="[^"]+\.webp"|<img[^>]*src="[^"]+\.webp"[^>]*alt="[^"]+"/); // every project ships a webp screenshot
-  for (const c of cards) if (!/<img/.test(c)) assert.match(c, /wk-img/); // no image: placeholder block
+  for (const c of cards) if (!/<img/.test(c)) assert.match(c, /cs-media[^"]*bg-border/); // no image: placeholder block
   for (const u of ["https://www.hackathons.ph", "https://github.com/charlesterrenal/smarth2wo", "https://github.com/charlesterrenal/memory-hub", "https://github.com/charlesterrenal/orbit-dashboard", "https://github.com/charlesterrenal/ahhs"])
     assert.match(w, new RegExp(`<a[^>]*href="${u.replace(/\./g, "\\.")}"[^>]*target="_blank"[^>]*>[\\s\\S]*?\\(opens in a new tab\\)`));
   for (const n of ["Next.js", "Supabase", "Markdown", "Vite", "Tailscale"]) assert.match(w, new RegExp(`<span class="sr-only"[^>]*>${n.replace(/\./g, "\\.")}</span>`));

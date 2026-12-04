@@ -50,9 +50,9 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
 
 <style is:global>
   /* desktop unit for consumers' sizes: the 1440 design scaled by width (as everywhere), and also capped by window height
-     so the focused slide and Work's text under it (~180px) fit on short screens: 437u + ~300px of text and margins <= 100vh */
+     so the focused slide and Work's text under it (~180px), the dots (68px) and margins fit: 437u + ~370px <= 100vh */
   @media (min-width: 1024px) {
-    .cs { --u: max(0.5px, min(clamp(0.7111px, 0.06944vw, 1px), calc((100vh - 300px) / 437))); }
+    .cs { --u: max(0.5px, min(clamp(0.7111px, 0.06944vw, 1px), calc((100vh - 370px) / 437))); }
   }
   /* above 1440 nothing grows: the carousel stops at the page frame, so wide screens show no slides beyond it */
   .cs { max-width: 1440px; margin-inline: auto; }

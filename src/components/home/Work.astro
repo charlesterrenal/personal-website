@@ -20,10 +20,10 @@ const start = Math.min(1, work.length - 1);
         <li class="cs-slide wk-card" data-focus={i === start ? "" : undefined}>
           {p.image ? (
             <div class="cs-media wk-imgbox overflow-hidden">
-              <Image src={p.image} alt={p.imageAlt} widths={[720, 1440]} sizes="(min-width: 1024px) 50vw, (min-width: 768px) 560px, 310px" format="webp" class="wk-img size-full object-cover" />
+              <Image src={p.image} alt={p.imageAlt} widths={[720, 1440]} sizes="(min-width: 1024px) min(50vw, 720px), (min-width: 768px) 560px, 310px" format="webp" class="wk-img size-full object-cover" />
             </div>
           ) : (
-            <div class="cs-media wk-img bg-border" />
+            <div class="cs-media bg-border" />
           )}
           <div data-caption class="wk-cap flex flex-col gap-2.5 pt-6">
             <p class="t-small text-muted">{p.year}</p>
