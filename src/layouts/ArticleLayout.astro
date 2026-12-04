@@ -38,7 +38,7 @@ const column = "mx-auto w-full md:max-w-[600px] lg:max-w-[680px]";
           {links.map((l) => (
             <li>
               <a href={l.href} class="flex min-h-11 items-center self-start t-small underline transition-colors hover:text-accent-text md:min-h-0" {...(l.external ? { target: "_blank", rel: "noreferrer" } : {})}>
-                {l.label}{l.external && <><span class="sr-only"> (opens in a new tab)</span></>}
+                {l.label}{l.external && <span class="sr-only"> (opens in a new tab)</span>}
               </a>
             </li>
           ))}

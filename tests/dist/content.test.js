@@ -172,7 +172,13 @@ test("no arrows in link text on any built page", () => {
   for (const h of files) assert.equal(/<footer[\s\S]*<svg[^>]*viewBox="0 0 16 16"/.test(h), false); // Elsewhere ↗ icons gone
 });
 test("links that only an arrow marked are underlined", () => {
-  const ev = readdirSync("dist/events", { withFileTypes: true }).find((d) => d.isDirectory() && /Event page|Slides/.test(page(`/events/${d.name}/`)));
-  const h = page("/events/") + (ev ? page(`/events/${ev.name}/`) : "");
-  for (const label of ["Event page", "Slides", "All events"]) for (const a of h.matchAll(new RegExp(`<a\b[^>]*>\s*${label}`, "g"))) assert.match(a[0], /\bunderline\b/, label);
+  const paths = ["/events/"];
+  for (const d of readdirSync("dist/events", { withFileTypes: true })) if (d.isDirectory()) paths.push(`/events/${d.name}/`);
+  const seen = {};
+  for (const p of paths) for (const label of ["Event page", "Slides", "All events"]) for (const a of page(p).matchAll(new RegExp(`<a\\b[^>]*>\\s*${label}`, "g"))) {
+    seen[label] = (seen[label] || 0) + 1;
+    assert.match(a[0], /\bunderline\b/, label);
+  }
+  assert.ok(seen["All events"] > 0, "All events link not found"); // the check must actually match something
+  assert.ok(seen["Event page"] > 0 || seen["Slides"] > 0 || paths.length === 1, "no event link found");
 });
