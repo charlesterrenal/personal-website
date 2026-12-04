@@ -170,6 +170,7 @@ test("no arrows in link text on any built page", () => {
   files.push(readFileSync("dist/404.html", "utf8"));
   for (const h of files) for (const a of h.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) assert.doesNotMatch(a[1], /[→↗←↑]/, a[0].slice(0, 120));
   for (const h of files) assert.equal(/<footer[\s\S]*<svg[^>]*viewBox="0 0 16 16"/.test(h), false); // Elsewhere ↗ icons gone
+  for (const h of files) for (const a of h.matchAll(/<a\s[^>]*href=[^>]*>([\s\S]*?)<\/a>/g)) assert.doesNotMatch(a[1], /<svg/, a[0].slice(0, 120)); // no arrow icons in any link (footer, contact, menu)
 });
 test("links that only an arrow marked are underlined", () => {
   const paths = ["/events/"];

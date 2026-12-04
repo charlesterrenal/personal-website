@@ -41,11 +41,8 @@ const { current, links } = Astro.props;
       <ul class="flex flex-wrap gap-x-6">
         {socials.map((s) => (
           <li>
-            <a href={s.href} target="_blank" rel="noreferrer" class="group flex min-h-11 items-center gap-1.5 text-[16px] leading-[1.55] transition-colors hover:text-accent-text">
+            <a href={s.href} target="_blank" rel="noreferrer" class="flex min-h-11 items-center text-[16px] leading-[1.55] transition-colors hover:text-accent-text">
               {s.label}
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5">
-                <path d="M4.66667 11.3333L11.3333 4.66667M4.66667 4.66667H11.3333V11.3333" stroke="currentColor" stroke-linecap="square" />
-              </svg>
               <span class="sr-only">(opens in a new tab)</span>
             </a>
           </li>
