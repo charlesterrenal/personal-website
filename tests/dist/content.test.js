@@ -191,6 +191,9 @@ test("back-to-top box on footer pages, hands over to the footer link", () => {
   assert.match(box, /aria-label="Back to top"/);
   assert.match(box, /\binvisible\b/); // hidden (not a tab stop) until the top bar scrolls away
   assert.match(box, />\s*TOP\s*</);
+  assert.match(box, /data-state="fold"/); // starts folded, unfolds on scroll
+  for (const part of ["data-btt-ol", "data-btt-sq", "data-btt-word"]) assert.match(box, new RegExp(part));
+  assert.match(h.slice(h.indexOf("data-footer-row")), /<span[^>]*data-footer-top-sq/); // the square the box is absorbed into
   assert.match(h, /<header[^>]*id="top"[^>]*tabindex="-1"|<header[^>]*tabindex="-1"[^>]*id="top"/);
   const row = h.slice(h.indexOf("data-footer-row"));
   assert.match(row, /<a href="#top"[^>]*>[\s\S]*?bg-accent[\s\S]*?Back to top\s*<\/a>/); // pink square + label, no arrow
