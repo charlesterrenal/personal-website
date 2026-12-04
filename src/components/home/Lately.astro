@@ -24,7 +24,7 @@ const rows = [
             <div class="grid gap-y-5 md:grid-cols-[320px_minmax(0,1fr)] md:gap-x-10 lg:grid-cols-[minmax(0,640fr)_minmax(0,600fr)] lg:gap-x-0">
               <div class="flex flex-col gap-3">
                 <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[clamp(48px,4.444vw,64px)]">{r.name}</h3>
-                <a href={r.all[1]} class={link}>{r.all[0]}<span aria-hidden="true">&nbsp;→</span></a>
+                <a href={r.all[1]} class={link}>{r.all[0]}</a>
               </div>
               <div class="group relative flex flex-col gap-2">
                 <p class="t-small text-accent-text">{r.label}</p>

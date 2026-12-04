@@ -6,14 +6,12 @@ interface Props {
 }
 
 const { heading, text, action } = Astro.props;
-// a trailing arrow is decoration: keep it out of the accessible name
-const [, label, arrow = ""] = action.label.match(/^(.*?)(?: ([→↗←]))?$/)!;
 ---
 
 <div class="grid-site gap-3 border-t border-border pt-8 md:pt-10 lg:gap-0">
   <h2 class="t-h3 lg:max-w-[84.375%]">{heading}</h2>
   <div class="flex flex-col gap-1.5 md:gap-4">
     <p class="t-body max-w-[600px] text-muted">{text}</p>
-    <a href={action.href} class="flex min-h-11 items-center self-start t-small text-accent-text underline transition-colors hover:text-text md:min-h-0">{label}{arrow && <span aria-hidden="true">&nbsp;{arrow}</span>}</a>
+    <a href={action.href} class="flex min-h-11 items-center self-start t-small text-accent-text underline transition-colors hover:text-text md:min-h-0">{action.label}</a>
   </div>
 </div>

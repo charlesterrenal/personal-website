@@ -18,7 +18,7 @@ const { href, title, date, description, tags, newest = false } = Astro.props;
     <time datetime={date.toISOString()} class:list={["t-small", newest ? "text-accent-text" : "text-muted"]}>{formatDate(date)}</time>
     <h2 class="t-h3">
       <a href={href} class="transition-colors after:absolute after:inset-0 group-hover:text-accent-text focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[3px] focus-visible:after:outline-text">
-        {title}<span aria-hidden="true" class="ml-3 inline-block text-accent-text opacity-0 transition-[opacity,transform] group-hover:opacity-100 motion-safe:-translate-x-1 motion-safe:group-hover:translate-x-0">→</span>
+        {title}
       </a>
     </h2>
   </div>

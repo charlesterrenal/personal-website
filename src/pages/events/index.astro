@@ -16,7 +16,7 @@ const hasPhotos = [...upcoming, ...past].some((e) => e.data.photos?.length);
   <section class="container-site py-section">
     <SectionHeader as="h1" title="Events" tagline="Where I've been, and where I'll be next." />
     {upcoming.length + past.length === 0 ? (
-      <EmptyState heading="No events yet." text="Upcoming and past events will show up here. Organizing something?" action={{ href: "/#contact", label: "Get in touch →" }} />
+      <EmptyState heading="No events yet." text="Upcoming and past events will show up here. Organizing something?" action={{ href: "/#contact", label: "Get in touch" }} />
     ) : (
       <>
         {upcoming.length > 0 && (

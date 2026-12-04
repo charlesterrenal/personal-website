@@ -12,7 +12,7 @@ const { id, data } = entry;
 const url = hasRecap(entry) ? new URL(`/events/${id}/`, Astro.site).href : (data.link ?? new URL("/events/", Astro.site).href);
 const google = googleCalendarUrl({ ...data, details: url });
 const time = formatTimeRange(data.time, data.end);
-const link = "flex min-h-11 items-center transition-colors hover:text-accent-text md:min-h-0";
+const link = "underline flex min-h-11 items-center transition-colors hover:text-accent-text md:min-h-0";
 ---
 
 <div class="grid-site gap-6 lg:gap-0">
@@ -29,9 +29,9 @@ const link = "flex min-h-11 items-center transition-colors hover:text-accent-tex
       <p class="t-small text-muted">{data.location}</p>
     </div>
     <div class="flex flex-wrap gap-x-6 t-small md:pt-2">
-      <a href={google} target="_blank" rel="noreferrer" class:list={[link, "text-accent-text underline"]}>Add to Google Calendar<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+      <a href={google} target="_blank" rel="noreferrer" class:list={[link, "text-accent-text"]}>Add to Google Calendar<span class="sr-only"> (opens in a new tab)</span></a>
       <a href={`/events/${id}.ics`} class={link}>Other calendars (.ics)</a>
-      {data.link && <a href={data.link} target="_blank" rel="noreferrer" class={link}>Event page<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (opens in a new tab)</span></a>}
+      {data.link && <a href={data.link} target="_blank" rel="noreferrer" class={link}>Event page<span class="sr-only"> (opens in a new tab)</span></a>}
     </div>
   </div>
 </div>

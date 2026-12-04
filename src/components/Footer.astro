@@ -10,7 +10,7 @@ const pages = [
 ];
 const elsewhere = [...socials.map((s) => ({ ...s, external: true })), { label: "RSS", href: "/rss.xml", external: false }];
 // phone: 44px rows instead of the design's 14px gaps (tap targets); tablet/desktop: design spacing
-const linkClass = "group flex min-h-11 items-center gap-1.5 t-body transition-colors hover:text-accent-text md:min-h-0";
+const linkClass = "flex min-h-11 items-center t-body transition-colors hover:text-accent-text md:min-h-0";
 ---
 
 <footer class="container-site pb-8 md:pb-10">
@@ -40,9 +40,6 @@ const linkClass = "group flex min-h-11 items-center gap-1.5 t-body transition-co
           <li>
             <a href={s.href} target={s.external ? "_blank" : undefined} rel={s.external ? "noreferrer" : undefined} class={linkClass}>
               {s.label}
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5">
-                <path d="M4.66667 11.3333L11.3333 4.66667M4.66667 4.66667H11.3333V11.3333" stroke="currentColor" stroke-linecap="square" />
-              </svg>
               {s.external && <span class="sr-only">(opens in a new tab)</span>}
             </a>
           </li>
@@ -57,7 +54,7 @@ const linkClass = "group flex min-h-11 items-center gap-1.5 t-body transition-co
     </div>
     <div class="flex gap-8">
       <a href="/privacy/" class="flex min-h-11 items-center transition-colors hover:text-text md:min-h-0">Privacy</a>
-      <a href="#top" class="flex min-h-11 items-center transition-colors hover:text-text md:min-h-0">Back to top <span aria-hidden="true">&nbsp;↑</span></a>
+      <a href="#top" class="flex min-h-11 items-center transition-colors hover:text-text md:min-h-0">Back to top</a>
     </div>
   </div>
 </footer>

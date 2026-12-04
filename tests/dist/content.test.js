@@ -164,3 +164,15 @@ test("/: Work cards: images, links, logos, dots start on SmartH2wo", () => {
   assert.equal(count(c, /data-dot\b/g), 3);
   assert.equal(count(c, /aria-current="true"/g), 1);
 });
+test("no arrows in link text on any built page", () => {
+  const files = ["/", "/blog/", "/events/", "/privacy/"].map((p) => page(p));
+  for (const dir of ["blog", "events"]) for (const d of readdirSync(`dist/${dir}`, { withFileTypes: true })) if (d.isDirectory()) files.push(page(`/${dir}/${d.name}/`));
+  files.push(readFileSync("dist/404.html", "utf8"));
+  for (const h of files) for (const a of h.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) assert.doesNotMatch(a[1], /[→↗←↑]/, a[0].slice(0, 120));
+  for (const h of files) assert.equal(/<footer[\s\S]*<svg[^>]*viewBox="0 0 16 16"/.test(h), false); // Elsewhere ↗ icons gone
+});
+test("links that only an arrow marked are underlined", () => {
+  const ev = readdirSync("dist/events", { withFileTypes: true }).find((d) => d.isDirectory() && /Event page|Slides/.test(page(`/events/${d.name}/`)));
+  const h = page("/events/") + (ev ? page(`/events/${ev.name}/`) : "");
+  for (const label of ["Event page", "Slides", "All events"]) for (const a of h.matchAll(new RegExp(`<a\b[^>]*>\s*${label}`, "g"))) assert.match(a[0], /\bunderline\b/, label);
+});

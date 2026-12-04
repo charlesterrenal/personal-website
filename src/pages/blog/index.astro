@@ -12,7 +12,7 @@ const posts = await getPublished("blog");
   <section class="container-site py-section">
     <SectionHeader as="h1" title="Blog" tagline="Things I figured out, written down." />
     {posts.length === 0 ? (
-      <EmptyState heading="No posts yet." text="The first one is on its way. Follow the RSS feed to get it when it's out." action={{ href: "/rss.xml", label: "Subscribe with RSS ↗" }} />
+      <EmptyState heading="No posts yet." text="The first one is on its way. Follow the RSS feed to get it when it's out." action={{ href: "/rss.xml", label: "Subscribe with RSS" }} />
     ) : (
       <ul>
         {posts.map((post, i) => (
