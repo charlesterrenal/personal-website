@@ -234,3 +234,11 @@ test("contact: halftone top, bottom and right on the photo", () => { const s = s
   for (const d of ["top", "bottom", "right"]) assert.match(b, new RegExp(`data-halftone="${d}"`));
 });
 test("communities: never dotted", () => assert.equal(bands(section(page("/"), 'id="communities"')).length, 0));
+test("about: Katakuri gets one fine bottom band", () => { const s = section(page("/"), 'id="about"');
+  const b = bands(s); assert.equal(b.length, 1); assert.match(b[0], /data-halftone="bottom"/);
+});
+test("cracks: the low left group is moved up 170 units", () => { const s = section(page("/"), 'id="about"');
+  const g = s.match(/<g transform="translate\(0 -170\)">([\s\S]*?)<\/g>/); assert.ok(g);
+  assert.equal((g[1].match(/<path /g) || []).length, 3);
+  for (const id of ["Vector_7", "Vector_8", "Vector_9"]) assert.match(g[1], new RegExp(`id="${id}"`));
+});

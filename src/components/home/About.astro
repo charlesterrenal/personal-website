@@ -25,7 +25,8 @@ const cracks = cracksRaw.replace(/<path /g, "<path pathLength=\"1\" ");
       <div class="relative aspect-[520/280] w-full shrink-0 md:w-[340px] lg:w-full">
         <div class="cracks pointer-events-none absolute" aria-hidden="true" set:html={cracks} />
         <Image src={katakuri} alt="Katakuri from One Piece" width={1040} quality={80} class="absolute inset-0 size-full object-cover object-bottom" />
-        <div class="absolute inset-x-0 bottom-0 h-[12%] bg-gradient-to-b from-bg/0 to-bg/95"></div>
+        <div class="ka-fade absolute inset-x-0 bottom-0 h-[30%]"></div>
+        <span data-halftone="bottom" class="ht-kat" aria-hidden="true"></span>
       </div>
       <figcaption class="min-w-0 flex-1 overflow-hidden">
         <p class="t-label text-accent-text" style="letter-spacing:0">Off the clock</p>
@@ -41,6 +42,9 @@ const cracks = cracksRaw.replace(/<path /g, "<path pathLength=\"1\" ");
   /* 720x400 crack art over the 520x280 strip: -100/-60 offsets, in % so it scales with the strip */
   .cracks { left: -19.23%; top: -21.43%; width: 138.46%; height: 142.86%; opacity: 0.5; transform: scaleX(-1); } /* mirrored: the busier side faces left, away from the quotes */
   .cracks :global(svg) { display: block; width: 100%; height: 100%; }
+  /* tall enough that the halftone sits where the image is already ~80% dark (spec 2026-12-05-texture-design) */
+  .ka-fade { background: linear-gradient(180deg, rgba(17,17,17,0) 0%, rgba(17,17,17,.8) 55%, #111 100%); }
+  .ht-kat { --ht: 10%; background-image: url(/images/texture/halftone-fine-y.png); }
   /* per the Figma note: draw out once (1.2s) when the section enters, then the glow breathes (4s loop) */
   :global(.reveal-ready) .cracks :global(path) { stroke-dasharray: 1; stroke-dashoffset: 1; }
   :global(.is-revealed) .cracks { animation: glow 4s ease-in-out 1.2s infinite; }

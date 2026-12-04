@@ -7,9 +7,11 @@
 <path id="Vector_4" d="M620 260L630 268.6L648.9 265.8L662.7 273.4L673.8 271L684.3 281.6" stroke-width="0.75" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.9"/>
 <path id="Vector_5" d="M56.1 235.4L37.1 246.6" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
 <path id="Vector_6" d="M100 240L88.9 233.7L70.5 243.8L56.1 235.4L41.1 242.9" stroke-width="0.75" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.9"/>
+<g transform="translate(0 -170)">
 <path id="Vector_7" d="M653.4 367.9L674.3 356.2L690.2 361.5" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
 <path id="Vector_8" d="M687.7 387.7L711 381.4L723.9 384.1" stroke-width="0.52" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.63"/>
 <path id="Vector_9" d="M620 340L641.5 345.5L653.4 367.9L665.7 371.4L670.5 381.9L687.7 387.7" stroke-width="0.75" stroke-linecap="square" stroke="#D24973" stroke-opacity="0.9"/>
+</g>
 </g>
 </g>
 <defs>
