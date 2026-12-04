@@ -48,22 +48,24 @@
   const sq = link.querySelector("[data-btt-sq]")!;
   const box = link.querySelector<HTMLElement>(".btt-box")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let topGone = false, footerIn = false;
+  let topGone = false, footerIn = false, pulse = 0;
   const update = () => {
     const state = footerIn ? "absorb" : topGone ? "open" : "fold";
     if (link.dataset.state === state) return;
+    clearTimeout(pulse);
+    const wasOpen = link.dataset.state === "open"; // fold straight to absorb: box never shown, no glide or pulse
     if (state !== "open") { // outline shrinks onto the square
       link.style.setProperty("--fx", String(5 / box.offsetWidth));
       link.style.setProperty("--fy", String(5 / box.offsetHeight));
     }
-    if (state === "absorb" && fsq) {
+    if (state === "absorb" && fsq && wasOpen) {
       const a = sq.getBoundingClientRect(), b = fsq.getBoundingClientRect(); // box is at rest here
       link.style.setProperty("--dx", `${b.left + b.width / 2 - (a.left + a.width / 2)}px`);
       link.style.setProperty("--dy", `${b.top + b.height / 2 - (a.top + a.height / 2)}px`);
-      if (!still) setTimeout(() => fsq.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)", offset: 0.4 }, { transform: "scale(1)" }], 240), 300);
+      if (!still) pulse = window.setTimeout(() => fsq.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)", offset: 0.4 }, { transform: "scale(1)" }], 240), 300);
     }
     link.dataset.state = state;
   };
   new IntersectionObserver(([e]) => { topGone = !e.isIntersecting; update(); }).observe(document.querySelector("[data-topbar]")!);
-  if (row) new IntersectionObserver(([e]) => { footerIn = e.intersectionRatio >= 0.99; update(); }, { threshold: [0, 1] }).observe(row);
+  if (row) new IntersectionObserver(([e]) => { footerIn = e.isIntersecting && e.boundingClientRect.bottom <= (e.rootBounds?.height ?? innerHeight) + 1; update(); }, { threshold: [0, 0.9, 0.95, 0.99, 1] }).observe(row);
 </script>
