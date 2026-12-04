@@ -163,4 +163,5 @@ html { scrollbar-gutter: stable; }
 [data-halftone="left"], [data-halftone="right"] { top: 0; bottom: 0; width: var(--ht); background: url(/images/texture/halftone-x.png) left top / 100% auto repeat-y; }
 [data-halftone="left"] { left: 0; }
 [data-halftone="right"] { right: 0; scale: -1 1; }
-@media print, (forced-colors: active) { [data-grain], [data-halftone] { display: none; } }
+/* !important: Tailwind's md:block / lg:block on the side bands come later in the cascade at the same specificity */
+@media print, (forced-colors: active) { [data-grain], [data-halftone] { display: none !important; } }

@@ -217,7 +217,7 @@ test("global CSS: grain fixed, inert, above the intro; textures off in print and
   assert.match(c, /\[data-grain\]\{[^}]*position:fixed/); assert.match(c, /\[data-grain\]\{[^}]*pointer-events:none/);
   assert.match(c, /\[data-grain\]\{[^}]*z-index:70/); assert.match(c, /\/images\/texture\/grain\.webp/);
   assert.match(c, /\/images\/texture\/halftone-y\.png/); assert.match(c, /\/images\/texture\/halftone-x\.png/);
-  assert.match(c, /@media (print|\(forced-colors:active\))[^{]*\{\[data-grain\],\[data-halftone\]\{display:none/);
+  assert.match(c, /@media (print|\(forced-colors:active\))[^{]*\{\[data-grain\],\[data-halftone\]\{display:none!important/); // !important: md:block/lg:block come later in the cascade
 });
 
 const section = (h, start) => { const i = h.indexOf(start); assert.ok(i >= 0, start); return h.slice(i, h.indexOf("</section>", i)); };
