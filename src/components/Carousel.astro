@@ -3,18 +3,18 @@ interface Props {
   label: string;
   /** slide focused at load, so a neighbor peeks on both sides */
   start?: number;
-  count: number;
+  /** one name per slide, in slide order: labels the dots, and its length is the slide count */
+  names: string[];
   prevLabel: string;
   nextLabel: string;
   class?: string;
-  /** shows "n / total" under the track */
-  counter?: boolean;
 }
 
-const { label, start = 0, count, prevLabel, nextLabel, class: className, counter = false } = Astro.props;
+const { label, start = 0, names, prevLabel, nextLabel, class: className } = Astro.props;
+const count = names.length;
 const arrow = "M8 28h40M31 11l17 17-17 17";
 // center-focus carousel shared by Work and Communities. The consumer sets the size variables on `class`:
-// --fw/--fh focused media size, --sx/--sy neighbor scale, --gap focused-to-neighbor gap.
+// Pass `names` (one per slide) for the dots. --fw/--fh focused media size, --sx/--sy neighbor scale, --gap focused-to-neighbor gap.
 // Slides are <li class="cs-slide"> with a scaled `.cs-media` inside (or on the li itself) and an optional [data-caption] read to screen readers on change.
 ---
 
@@ -23,7 +23,17 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     <slot />
   </ul>
   <p class="sr-only" aria-live="polite" data-live></p>
-  {counter && <p data-count aria-hidden="true" class="t-small mt-6 text-center text-muted">{start + 1} / {count}</p>}
+  {
+    count > 1 && (
+      <div data-dots role="group" aria-label={`${label}: go to`} class="mt-6 flex justify-center">
+        {names.map((name, i) => (
+          <button type="button" data-dot aria-label={name} aria-current={i === start ? "true" : undefined} class="cs-dot flex h-11 w-6 items-center justify-center">
+            <span aria-hidden="true" class="size-2 bg-muted"></span>
+          </button>
+        ))}
+      </div>
+    )
+  }
   {
     count > 1 && (
       <>
@@ -66,8 +76,15 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
   .cs-slide[data-focus] .cs-media, .cs-slide[data-focus].cs-media { transform: none; opacity: 1; }
   /* arrows sit on the media row's middle */
   .cs-arrow { top: calc(var(--fh) / 2); }
+  .cs-dot span { transition: background-color 150ms; }
+  .cs-dot[aria-current="true"] span { background-color: #D24973; }
+  @media (hover: hover) {
+    .cs-dot:hover span { background-color: #DFDCC9; }
+    .cs-dot[aria-current="true"]:hover span { background-color: #D24973; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .cs-media { transition: none; }
+    .cs-dot span { transition: none; }
   }
 </style>
 
@@ -76,7 +93,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     const track = root.querySelector<HTMLElement>("[data-track]")!;
     const slides = [...track.children] as HTMLElement[];
     const live = root.querySelector<HTMLElement>("[data-live]")!;
-    const counterEl = root.querySelector<HTMLElement>("[data-count]");
+    const dots = [...root.querySelectorAll<HTMLButtonElement>("[data-dot]")];
     const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
     const next = root.querySelector<HTMLButtonElement>("[data-next]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -106,7 +123,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
         const cap = slides[i].querySelector("[data-caption]");
         if (announce && cap) live.textContent = cap.textContent!.replace(/\s+/g, " ").trim();
       }
-      if (counterEl) counterEl.textContent = `${i + 1} / ${slides.length}`;
+      dots.forEach((d, n) => (n === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
       place(prev, i - 1);
       place(next, i + 1);
     };
@@ -120,6 +137,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     track.addEventListener("scroll", () => { announce = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
     new ResizeObserver(update).observe(track);
     slides.forEach((s, i) => s.addEventListener("click", () => i !== current && go(i)));
+    dots.forEach((d, n) => d.addEventListener("click", () => go(n)));
     prev?.addEventListener("click", () => go(current - 1));
     next?.addEventListener("click", () => go(current + 1));
     // open on the start slide, quietly (announce is still false)

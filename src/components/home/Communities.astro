@@ -11,7 +11,7 @@ const start = Math.min(1, communities.length - 1);
 
 <section id="communities" data-reveal class="py-section">
   <div class="container-site"><SectionHeader title="Communities" tagline="The people I build with." /></div>
-  <Carousel label="Communities" start={start} count={communities.length} prevLabel="Previous community" nextLabel="Next community" class="cm">
+  <Carousel label="Communities" start={start} names={communities.map((c) => c.name)} prevLabel="Previous community" nextLabel="Next community" class="cm">
     {
       communities.map((c, i) => (
         <li class="cs-slide cs-media relative overflow-hidden" data-focus={i === start ? "" : undefined} style={`--c:${c.color}`}>

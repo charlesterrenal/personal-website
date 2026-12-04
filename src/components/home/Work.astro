@@ -14,7 +14,7 @@ const start = Math.min(1, work.length - 1);
 
 <section id="work" data-reveal class="py-section">
   <div class="container-site"><SectionHeader title="Work" tagline="Things I built and saw through." /></div>
-  <Carousel label="Projects" start={start} count={work.length} prevLabel="Previous project" nextLabel="Next project" class="wk" counter>
+  <Carousel label="Projects" start={start} names={work.map((p) => p.name)} prevLabel="Previous project" nextLabel="Next project" class="wk">
     {
       work.map((p, i) => (
         <li class="cs-slide wk-card" data-focus={i === start ? "" : undefined}>
@@ -36,7 +36,7 @@ const start = Math.min(1, work.length - 1);
             <p class="t-body text-muted">{p.line}</p>
             <ul class="flex gap-3.5 pt-2">
               {p.stack.map((l) => (
-                <li class="wk-logo flex h-6 items-center [&>svg]:h-6 [&>svg]:w-auto" style={`--brand:${l.color}`}>
+                <li class="wk-logo flex h-6 items-center [&>svg]:h-6 [&>svg]:w-auto" style={`--brand:${l.color}`} title={l.name}>
                   <span class="sr-only">{l.name}</span>
                   <Fragment set:html={icon(l.slug)} />
                 </li>

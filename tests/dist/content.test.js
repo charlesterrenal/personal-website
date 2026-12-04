@@ -144,7 +144,7 @@ test("/: Work shows the five projects in order", () => {
   assert.equal(w.includes("[Project name]"), false);
 });
 
-test("/: Work cards: real image or placeholder, counter starts at 2 / 5", () => {
+test("/: Work cards: images, links, logos, dots start on SmartH2wo", () => {
   const h = page("/"); const w = h.slice(h.indexOf('id="work"'), h.indexOf('id="experience"'));
   const cards = w.split('class="cs-slide wk-card').slice(1);
   assert.equal(cards.length, 5);
@@ -153,6 +153,14 @@ test("/: Work cards: real image or placeholder, counter starts at 2 / 5", () => 
   for (const u of ["https://www.hackathons.ph", "https://github.com/charlesterrenal/smarth2wo", "https://github.com/charlesterrenal/memory-hub", "https://github.com/charlesterrenal/orbit-dashboard", "https://github.com/charlesterrenal/ahhs"])
     assert.match(w, new RegExp(`<a[^>]*href="${u.replace(/\./g, "\\.")}"[^>]*target="_blank"[^>]*>[\\s\\S]*?\\(opens in a new tab\\)`));
   for (const n of ["Next.js", "Supabase", "Markdown", "Vite", "Tailscale"]) assert.match(w, new RegExp(`<span class="sr-only"[^>]*>${n.replace(/\./g, "\\.")}</span>`));
-  assert.match(w, /data-count[^>]*>\s*2 \/ 5\s*</); // opens on SmartH2wo, like Communities
-  const cm = h.slice(h.indexOf('id="communities"')); assert.equal(cm.slice(0, cm.indexOf("</section>")).includes("data-count"), false);
+  const dots = [...w.matchAll(/<button[^>]*data-dot[^>]*>/g)].map((m) => m[0]);
+  assert.equal(dots.length, 5);
+  assert.deepEqual(dots.map((d) => d.match(/aria-label="([^"]+)"/)[1]), ["HackathonsPH", "SmartH2wo", "Memory Hub", "Orbit", "AHHS"]);
+  assert.deepEqual(dots.map((d) => /aria-current="true"/.test(d)), [false, true, false, false, false]);
+  for (const d of dots) assert.match(d, /\bh-11\b/), assert.match(d, /\bw-6\b/);
+  for (const n of ["Next.js", "Supabase"]) assert.match(w, new RegExp(`title="${n.replace(/\./g, "\\.")}"`)); // logo names on hover, like Expertise
+  assert.equal(w.includes("data-count"), false);
+  const cm = h.slice(h.indexOf('id="communities"')); const c = cm.slice(0, cm.indexOf("</section>"));
+  assert.equal(count(c, /data-dot\b/g), 3);
+  assert.equal(count(c, /aria-current="true"/g), 1);
 });
