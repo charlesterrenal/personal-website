@@ -9,6 +9,10 @@ import photo from "../../assets/home/contact.png"; // stand-in from Figma: PH100
   <div class="pointer-events-none absolute inset-x-0 top-0 h-[380px] md:h-[520px] lg:inset-y-0 lg:right-auto lg:h-auto lg:w-[44.44%]">
     <Image src={photo} alt="Speaking at a PH100 event, pointing at a screen of photos" widths={[480, 768]} sizes="(min-width: 1024px) 640px, 100vw" format="webp" class="size-full object-cover object-[50%_20%] lg:object-left" />
     <span class="photo-fade absolute inset-0"></span>
+    <!-- halftone dots only in the darkest part of the fade (spec 2026-12-05-texture-design) -->
+    <span data-halftone="top" class="ht-t" aria-hidden="true"></span>
+    <span data-halftone="bottom" class="ht-b" aria-hidden="true"></span>
+    <span data-halftone="right" class="ht-r hidden lg:block" aria-hidden="true"></span>
   </div>
   <div class="container-site relative">
     <div class="grid-site">
@@ -35,6 +39,13 @@ import photo from "../../assets/home/contact.png"; // stand-in from Figma: PH100
 <style>
   /* Figma 119:70 (phone/tablet) and 92:37 (desktop) */
   .photo-fade { background-image: linear-gradient(180deg, #111 0%, rgba(17,17,17,.75) 12%, rgba(17,17,17,.1) 30%, rgba(17,17,17,.2) 50%, rgba(17,17,17,.9) 80%, #111 100%); }
+  .ht-t { --ht: 30px; }
+  .ht-b { --ht: 65px; }
+  .ht-r { --ht: 83px; }
+  @media (min-width: 768px) {
+    .ht-t { --ht: 42px; }
+    .ht-b { --ht: 88px; }
+  }
   @media (min-width: 1024px) {
     .photo-fade {
       background-image:
@@ -43,5 +54,7 @@ import photo from "../../assets/home/contact.png"; // stand-in from Figma: PH100
         linear-gradient(180deg, rgba(17,17,17,0) 0%, rgba(17,17,17,0) 75%, #111 100%),
         linear-gradient(90deg, rgba(17,17,17,0) 35%, #111 100%);
     }
+    .ht-t { --ht: 89px; }
+    .ht-b { --ht: 64px; }
   }
 </style>

@@ -24,6 +24,9 @@ const lines = ["I build things,", "and build up the people", "around them."];
       <img src={p.src} width={p.attributes.width} height={p.attributes.height} alt={alt} class="size-full object-cover object-bottom" fetchpriority="high" />
     </picture>
     <div class="fade absolute inset-0"></div>
+    <!-- halftone dots only in the darkest part of the fade (spec 2026-12-05-texture-design) -->
+    <span data-halftone="bottom" class="ht-b" aria-hidden="true"></span>
+    <span data-halftone="left" class="ht-l hidden md:block" aria-hidden="true"></span>
   </div>
 
   <div class="intro container-site absolute inset-x-0 z-10 flex flex-col items-start gap-5 md:gap-6">
@@ -54,6 +57,8 @@ const lines = ["I build things,", "and build up the people", "around them."];
   .photo { inset: 0 0 auto 0; height: calc(540px - (844px - var(--h))); }
   .fade { background: linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.85) 82%, #111 100%); }
   .intro { top: calc(490px - (844px - var(--h))); }
+  .ht-b { --ht: 81px; }
+  .ht-l { --ht: 92px; }
   /* statement lines: masks for the opening intro (Intro.astro); the margin keeps descenders uncut at rest */
   [data-line] { overflow-clip-margin: 0.15em; }
   .marquee { height: 0.82em; } /* ~18% of the line box cut at the bottom, as in Figma */
@@ -67,6 +72,7 @@ const lines = ["I build things,", "and build up the people", "around them."];
     .photo { inset: 0 0 0 auto; width: 420px; height: auto; }
     .fade { background: linear-gradient(90deg, #111 0%, rgba(17,17,17,.85) 25%, rgba(17,17,17,0) 50%), linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.75) 80%, #111 100%); }
     .intro { top: 360px; }
+    .ht-b { --ht: 133px; }
   }
   /* desktop: u = one px of the 1440 x 820 design, scaled by width (71% at 1024) and capped by screen height, so the whole
      composition (photo, intro position, name size) shrinks together on short screens */
@@ -75,6 +81,8 @@ const lines = ["I build things,", "and build up the people", "around them."];
     .photo { width: calc(620 * var(--u)); }
     .intro { top: calc(230 * var(--u)); }
     .marquee { font-size: calc(300 * var(--u)); }
+    .ht-b { --ht: calc(108 * var(--u)); }
+    .ht-l { --ht: calc(136 * var(--u)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .track { animation: none; }

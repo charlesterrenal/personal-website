@@ -219,3 +219,18 @@ test("global CSS: grain fixed, inert, above the intro; textures off in print and
   assert.match(c, /\/images\/texture\/halftone-y\.png/); assert.match(c, /\/images\/texture\/halftone-x\.png/);
   assert.match(c, /@media (print|\(forced-colors:active\))[^{]*\{\[data-grain\],\[data-halftone\]\{display:none/);
 });
+
+const section = (h, start) => { const i = h.indexOf(start); assert.ok(i >= 0, start); return h.slice(i, h.indexOf("</section>", i)); };
+const bands = (s) => (s.match(/<span[^>]*data-halftone="(top|bottom|left|right)"[^>]*>/g) || []);
+
+test("hero: halftone bottom + left inside the photo, after the fade", () => { const s = section(page("/"), '<section class="hero');
+  const b = bands(s); assert.equal(b.length, 2);
+  assert.ok(s.indexOf('data-halftone="bottom"') > s.indexOf('class="fade'));
+  assert.ok(s.indexOf('data-halftone="left"') > s.indexOf('class="fade'));
+  for (const t of b) assert.match(t, /aria-hidden="true"/);
+});
+test("contact: halftone top, bottom and right on the photo", () => { const s = section(page("/"), 'id="contact"');
+  const b = bands(s).join(" "); assert.equal(bands(s).length, 3);
+  for (const d of ["top", "bottom", "right"]) assert.match(b, new RegExp(`data-halftone="${d}"`));
+});
+test("communities: never dotted", () => assert.equal(bands(section(page("/"), 'id="communities"')).length, 0));
