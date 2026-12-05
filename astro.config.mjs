@@ -14,21 +14,21 @@ export default defineConfig({
   integrations: [react(), sitemap()],
   // Emitted as a <meta> CSP with hashes for Astro's inline island scripts.
   // public/_headers keeps only the directives a <meta> CSP can't express (frame-ancestors).
-  // Turnstile: challenges.cloudflare.com; fonts: Google Fonts; contact form: n8n webhook.
+  // Turnstile: challenges.cloudflare.com; fonts: Google Fonts; contact form: n8n webhook; Cloudflare Web Analytics: beacon script + its report endpoint.
   security: {
     csp: {
       directives: [
         "default-src 'self'",
         "img-src 'self' data: blob:",
         "font-src 'self' https://fonts.gstatic.com",
-        "connect-src 'self' https://n8n.charlesterrenal.com https://challenges.cloudflare.com",
+        "connect-src 'self' https://n8n.charlesterrenal.com https://challenges.cloudflare.com https://cloudflareinsights.com",
         "frame-src https://challenges.cloudflare.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
       ],
       scriptDirective: {
-        resources: ["'self'", "https://challenges.cloudflare.com"],
+        resources: ["'self'", "https://challenges.cloudflare.com", "https://static.cloudflareinsights.com"],
         // Inline pre-paint script (BaseLayout); Astro does not hash is:inline scripts.
         hashes: [prepaintHash],
       },

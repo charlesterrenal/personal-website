@@ -362,3 +362,17 @@ test("/: Work logos light up like Expertise: one by one, also on touch, always l
   const rm = css.split("@media (hover:none) and (prefers-reduced-motion:reduce)").slice(1).map((b) => b.slice(0, b.indexOf("}}")));
   assert.ok(rm.some((b) => b.includes("wk-logo") && b.includes("color:var(--brand)")), "touch + reduced motion: Work logos always lit");
 });
+
+test("Cloudflare Web Analytics: beacon on every page, allowed by the CSP, named in the privacy policy", () => {
+  for (const p of ["/", "/blog/", "/events/", "/privacy/"]) {
+    const h = page(p);
+    assert.equal(count(h, /static\.cloudflareinsights\.com\/beacon\.min\.js/g), 1, p);
+    assert.match(h, /data-cf-beacon="\{&quot;token&quot;:&quot;[0-9a-f]{32}&quot;\}"/, p); // a real 32-hex site token, never the placeholder
+  }
+  const csp = page("/").match(/http-equiv="content-security-policy" content="([^"]+)"/i)[1];
+  assert.match(csp, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
+  assert.match(csp, /connect-src[^;]*https:\/\/cloudflareinsights\.com/);
+  const priv = page("/privacy/");
+  assert.match(priv, /Cloudflare Web Analytics/);
+  assert.equal(priv.includes("runs no analytics"), false);
+});
