@@ -17,6 +17,8 @@ content:
     label: Blog
     type: collection
     path: src/content/blog
+    # short title-based names, no date (the date is in the post); editable, but rename only before publishing: it changes the URL
+    filename: { template: '{primary}.md', field: true }
     format: yaml-frontmatter
     view:
       fields: [title, date, draft]
@@ -35,6 +37,8 @@ content:
     label: Events
     type: collection
     path: src/content/events
+    # short title-based names, no date (the date is in the post); editable, but rename only before publishing: it changes the URL
+    filename: { template: '{primary}.md', field: true }
     format: yaml-frontmatter
     subfolders: false
     view:
