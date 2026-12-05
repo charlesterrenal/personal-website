@@ -205,9 +205,9 @@ export const experience = [
 // order = carousel order; the second slide is focused at load (user: StellarPH is the main slide)
 export const communities = [
   {
-    name: "Cisco NetConnect",
+    name: "Cisco NetConnect PUP",
     role: "Enterprise Networking Co‑Lead", // non-breaking hyphen: phones broke it after "Co-"
-    line: "PUP Manila. Paperwork, events, and everything in between.",
+    line: "Manila chapter. Paperwork, events, and everything in between.",
     color: "#7B5CFF",
     url: "https://www.linkedin.com/company/cncp-mnl/",
     logo: cncpLogo,
@@ -215,7 +215,7 @@ export const communities = [
   },
   {
     name: "StellarPH",
-    role: "Team member, event tech crew",
+    role: "Tech team",
     line: "Inspiring, educating, and backing Filipino founders. I'm on the team and handle tech at the events.",
     color: "#731DFF",
     url: "https://stellarph.io",

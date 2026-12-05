@@ -339,3 +339,13 @@ test("/: community names link to their sites in a new tab; side captions leave t
   const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
   assert.match(css, /\.cm \.cs-slide:not\(\[data-focus\]\) \.cm-cap[^{]*\{[^}]*visibility:hidden/);
 });
+
+test("/: Work cards put the year on the title's line", () => {
+  const w = section(page("/"), 'id="work"');
+  const cards = w.split('class="cs-slide wk-card').slice(1);
+  for (const c of cards) {
+    const row = c.indexOf("wk-title"), h3 = c.indexOf("<h3"), year = c.indexOf("wk-year");
+    assert.ok(row >= 0 && row < h3 && h3 < year, "title then year, inside one row");
+    assert.ok(year < c.indexOf("</div>", h3), "the year closes the same row");
+  }
+});

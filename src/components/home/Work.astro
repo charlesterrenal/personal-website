@@ -26,13 +26,16 @@ const start = Math.min(1, work.length - 1);
             <div class="cs-media bg-border" />
           )}
           <div data-caption class="wk-cap flex flex-col gap-2.5 pt-6">
-            <p class="t-small text-muted">{p.year}</p>
-            <h3 class="t-h3">
-              <a href={p.url} target="_blank" rel="noreferrer" class="underline-offset-4 hover:underline">
-                {p.name}
-                <span class="sr-only"> (opens in a new tab)</span>
-              </a>
-            </h3>
+            {/* title and year share a line: year at the right edge, on the title baseline */}
+            <div class="wk-title flex items-baseline justify-between gap-4">
+              <h3 class="t-h3">
+                <a href={p.url} target="_blank" rel="noreferrer" class="underline-offset-4 hover:underline">
+                  {p.name}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </h3>
+              <p class="wk-year t-small shrink-0 text-muted">{p.year}</p>
+            </div>
             <p class="t-body text-muted">{p.line}</p>
             <ul class="flex gap-3.5 pt-2">
               {p.stack.map((l) => (
