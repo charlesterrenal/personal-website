@@ -39,7 +39,8 @@ test("auto-reply never echoes the sender's message", () => {
 test("auto-reply: exact copy and a first name that survives extra spaces", () => {
   const h = html["auto-reply"];
   for (const line of ["Your message reached me.", "I read every message myself and will reply from this address within a few days. If it's urgent, just reply to this email.", "Charles Vincent Terrenal", "I make things happen.", "charlesterrenal.com", "You're getting this because this address was entered in the contact form on charlesterrenal.com. If that wasn't you, ignore this email."])
-    assert.ok(h.includes(line), line);
+    assert.ok(h.replace(/<[^>]+>/g, "").includes(line), line); // tags stripped: domains are muted links so Gmail does not auto-link them blue
+  assert.doesNotMatch(h, /on charlesterrenal\.com\./); // a bare domain gets Gmail's blue auto-link
   assert.match(h, />Charles<\/td>/);
   assert.match(h, /THANKS, \{\{ \$\('Clean input'\)\.item\.json\.nameHtml\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \}\}/);
   assert.match(h, /text-transform:uppercase/);
@@ -53,3 +54,7 @@ test("notification: message keeps line breaks; footer lines exact", () => {
   assert.match(h, /href="mailto:\{\{ \$\('Clean input'\)\.item\.json\.emailHtml \}\}"/);
 });
 for (const [name, t] of Object.entries(txt)) test(`${name}.txt: plain text, no markup`, () => assert.equal(t.includes("<"), false));
+for (const [name, h] of Object.entries(html)) test(`${name}.html: white page, square #111 card at most 600 wide`, () => {
+  assert.match(h, /<body[^>]*bgcolor="#FFFFFF"/);
+  assert.match(h, /<table[^>]*width="600"[^>]*bgcolor="#111111"[^>]*max-width:600px/);
+});
