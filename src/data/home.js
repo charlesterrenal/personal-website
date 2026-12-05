@@ -205,13 +205,13 @@ export const experience = [
 // order = carousel order; the second slide is focused at load (user: StellarPH is the main slide)
 export const communities = [
   {
-    name: "Cisco NetConnect PUP Manila",
+    name: "Cisco NetConnect",
     role: "Enterprise Networking Co‑Lead", // non-breaking hyphen: phones broke it after "Co-"
-    line: "Officer for the Enterprise Networking department: paperwork, events, and everything in between.",
+    line: "PUP Manila. Paperwork, events, and everything in between.",
     color: "#7B5CFF",
     url: "https://www.linkedin.com/company/cncp-mnl/",
     logo: cncpLogo,
-    photo: cncpPhoto, photoAlt: "Cisco NetConnect members on a visit to the WhiteCloak office", focus: "68% 50%",
+    photo: cncpPhoto, photoAlt: "Cisco NetConnect members on a visit to the WhiteCloak office", focus: "68% 100%",
   },
   {
     name: "StellarPH",
@@ -229,15 +229,15 @@ export const communities = [
     color: "#E5482A",
     url: "https://www.facebook.com/ICPEP.SE.PUPManila",
     logo: icpepLogo,
-    photo: icpepPhoto, photoAlt: "ICPEP.SE PUP Manila members in a group photo", focus: "45% 60%",
+    photo: icpepPhoto, photoAlt: "ICPEP.SE PUP Manila members in a group photo", focus: "50% 35%",
   },
   {
-    name: "Tutorials Dojo Collaborations",
+    name: "Tutorials Dojo",
     role: null, // the community has no roles
     line: "Builders and people in tech coming together to collaborate.",
     color: "#0050B2",
     url: "https://community.tutorialsdojo.ai/community",
     logo: tdLogo,
-    photo: tdPhoto, photoAlt: "A selfie with a fellow builder at a Tutorials Dojo meetup", focus: "55% 35%",
+    photo: tdPhoto, photoAlt: "A selfie with a fellow builder at a Tutorials Dojo meetup", focus: "55% 42%",
   },
 ];
