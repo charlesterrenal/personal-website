@@ -117,7 +117,7 @@ const ContactForm = () => {
   };
 
   const sending = status === "sending";
-  const busy = sending || status === "leaving";
+  const busy = sending || status === "leaving"; // the button stays "Sending…" through the fade, so it never flips back
   const props = (id) => ({
     id,
     name: id,
@@ -192,10 +192,10 @@ const ContactForm = () => {
             <button
               type="submit"
               disabled={busy || !ready}
-              data-sending={sending ? "" : undefined}
+              data-sending={busy ? "" : undefined}
               className="flex min-h-[60px] w-full items-center justify-between gap-3 bg-accent-text py-[18px] pl-7 pr-6 text-lg text-bg transition-colors hover:bg-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text disabled:cursor-default disabled:hover:bg-accent-text md:w-auto md:justify-start"
             >
-              {sending ? "Sending…" : "Send message"}
+              {busy ? "Sending…" : "Send message"}
               {/* both mounted: while sending the arrow slides out and the square ticks in its place */}
               <span aria-hidden="true" data-cf-icon className="relative size-5 shrink-0">
                 <svg viewBox="0 0 20 20" className="absolute inset-0 size-5" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 10h14M11 4l6 6-6 6" /></svg>

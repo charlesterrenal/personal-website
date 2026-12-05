@@ -291,3 +291,11 @@ test("/: contact form ships the send-motion markup and CSS", () => {
   assert.match(css, /@keyframes cf-tick/); assert.match(css, /@keyframes cf-snap/);
   assert.match(css, /prefers-reduced-motion:\s*reduce\)[^@]*data-cf-/); // the cf rules have their reduced-motion override
 });
+
+test("contact form: a closed error box leaves the tab order and the button stays busy while the form fades", () => {
+  const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
+  assert.match(css, /\[data-cf-err\]\{[^}]*visibility:hidden/); // hidden once closed: no invisible tabbable mailto link
+  assert.match(css, /\[data-cf-err\]\[data-open\]\{[^}]*visibility:visible/);
+  const src = readFileSync("src/components/ContactForm.jsx", "utf8"); // "leaving" isn't rendered at build time, so read the source
+  assert.match(src, /data-sending=\{busy \?/); assert.match(src, /\{busy \? "Sending…" : "Send message"\}/);
+});
