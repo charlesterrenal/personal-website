@@ -76,6 +76,15 @@ test("/: work, experience, communities sections, no boxed carousel buttons", () 
 test("/: lately and contact sections, no company field anywhere", () => { const h = page("/");
   assert.match(h, /<section[^>]*id="lately"/); assert.match(h, /<section[^>]*id="contact"/);
   assert.equal(/name=["']company["']|&quot;company&quot;|\bcompany:/.test(h.slice(h.indexOf('id="contact"'))), false); });
+test("lately: a feed of 3 rows, next event first, both all-links, no BLOG/EVENTS names", () => {
+  const h = page("/"); const i = h.indexOf('id="lately"'); assert.ok(i >= 0);
+  const s = h.slice(i, h.indexOf("</section>", i));
+  const rows = s.match(/<li[^>]*data-feed-row[\s\S]*?<\/li>/g) || []; assert.equal(rows.length, 3);
+  assert.match(rows[0], />Next event</);
+  for (const r of rows) { assert.equal((r.match(/<a[\s>]/g) || []).length, 1); assert.match(r, /<time datetime="/); }
+  assert.match(s, /href="\/blog\/"[^>]*>All posts</); assert.match(s, /href="\/events\/"[^>]*>All events</);
+  assert.doesNotMatch(s, /<h3[^>]*>\s*(Blog|Events)\s*<\/h3>/);
+});
 
 test("404.html: noindex, one h1, no footer", () => { const h = readFileSync("dist/404.html", "utf8");
   assert.match(h, /<meta name="robots" content="noindex"/); assert.equal(count(h, "<h1"), 1); assert.equal(h.includes("<footer"), false); });

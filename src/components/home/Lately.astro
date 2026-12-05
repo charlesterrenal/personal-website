@@ -1,17 +1,13 @@
 ---
 import SectionHeader from "../SectionHeader.astro";
-import { getPublished, hasRecap } from "../../lib/collections.js";
-import { latelyEvent } from "../../lib/events.js";
+import { getPublished } from "../../lib/collections.js";
+import { latelyFeed } from "../../lib/events.js";
 import { formatDate } from "../../lib/dates.js";
 
 const [posts, events] = [await getPublished("blog"), await getPublished("events")];
-const post = posts[0];
-const ev = latelyEvent(events, new Date()); // now = build time; the daily rebuild keeps "Next event" fresh
+const rows = latelyFeed(posts, events, new Date()); // now = build time; the daily rebuild keeps "Next event" fresh
+const all = [posts.length > 0 && ["All posts", "/blog/"], events.length > 0 && ["All events", "/events/"]].filter(Boolean);
 const link = "t-small text-accent-text underline flex min-h-11 items-center transition-colors hover:text-text md:min-h-0";
-const rows = [
-  post && { name: "Blog", all: ["All posts", "/blog/"], label: "Latest post", date: post.data.date, title: post.data.title, href: `/blog/${post.id}/`, text: post.data.description },
-  ev && { name: "Events", all: ["All events", "/events/"], label: ev.label, date: ev.entry.data.date, title: ev.entry.data.title, href: hasRecap(ev.entry) ? `/events/${ev.entry.id}/` : "/events/", text: ev.entry.data.role },
-].filter(Boolean);
 ---
 
 {
@@ -20,24 +16,33 @@ const rows = [
       <SectionHeader title="Lately" tagline="What I've been up to." />
       <ul>
         {rows.map((r) => (
-          <li class="border-t border-border py-7 first:border-t-0 md:py-8 lg:py-[clamp(28.4px,2.778vw,40px)]">
-            <div class="grid gap-y-5 md:grid-cols-[320px_minmax(0,1fr)] md:gap-x-10 lg:grid-cols-[minmax(0,640fr)_minmax(0,600fr)] lg:gap-x-0">
-              <div class="flex flex-col gap-3">
-                <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[clamp(48px,4.444vw,64px)]">{r.name}</h3>
-                <a href={r.all[1]} class={link}>{r.all[0]}</a>
-              </div>
-              <div class="group relative flex flex-col gap-2">
-                <p class="t-small text-accent-text">{r.label}</p>
-                <time datetime={r.date.toISOString()} class="t-small text-muted">{formatDate(r.date)}</time>
-                <h4 class="t-h3">
-                  <a href={r.href} class="transition-colors after:absolute after:inset-0 group-hover:text-accent-text focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[3px] focus-visible:after:outline-text">{r.title}</a>
-                </h4>
-                <p class="t-body text-muted">{r.text}</p>
-              </div>
+          <li
+            data-feed-row
+            class="group relative grid gap-y-[10px] border-t border-border py-6 first:border-t-0 md:grid-cols-[320px_minmax(0,1fr)] md:py-7 lg:grid-cols-[minmax(0,300fr)_minmax(0,340fr)_minmax(0,600fr)] lg:py-[clamp(19.9px,1.944vw,28px)]"
+          >
+            <div class="flex items-baseline gap-3 md:flex-col md:items-start md:gap-2 lg:contents">
+              <time datetime={r.date.toISOString()} class="flex items-baseline gap-2 md:gap-[10px]">
+                <span class="font-display text-[32px] font-black uppercase leading-[0.9] md:text-[48px] lg:text-[clamp(34.1px,3.333vw,48px)]">
+                  {formatDate(r.date).split(",")[0]}
+                </span>
+                <span class="t-small text-muted">{r.date.getUTCFullYear()}</span>
+              </time>
+              <p class="t-small text-accent-text lg:pt-[14px]">{r.kind}</p>
+            </div>
+            <div class="flex flex-col gap-[6px]">
+              <h3 class="t-h3 md:max-lg:text-[22px]">
+                <a href={r.href} class="transition-colors after:absolute after:inset-0 group-hover:text-accent-text focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[3px] focus-visible:after:outline-text">{r.entry.data.title}</a>
+              </h3>
+              {r.line && <p class="t-body text-muted">{r.line}</p>}
             </div>
           </li>
         ))}
       </ul>
+      <div class="border-t border-border pt-6 md:grid md:grid-cols-[320px_minmax(0,1fr)] md:pt-7 lg:grid-cols-[minmax(0,640fr)_minmax(0,600fr)]">
+        <div class="flex gap-7 md:col-start-2">
+          {all.map(([label, href]) => <a href={href} class={link}>{label}</a>)}
+        </div>
+      </div>
     </section>
   )
 }
