@@ -169,7 +169,7 @@ test("/: Work cards: images, links, logos, dots start on SmartH2wo", () => {
   for (const n of ["Next.js", "Supabase"]) assert.match(w, new RegExp(`title="${n.replace(/\./g, "\\.")}"`)); // logo names on hover, like Expertise
   assert.equal(w.includes("data-count"), false);
   const cm = h.slice(h.indexOf('id="communities"')); const c = cm.slice(0, cm.indexOf("</section>"));
-  assert.equal(count(c, /data-dot\b/g), 3);
+  assert.equal(count(c, /data-dot\b/g), 4); // CNCP, StellarPH, ICPEP.SE, Tutorials Dojo
   assert.equal(count(c, /aria-current="true"/g), 1);
 });
 test("no arrows in link text on any built page", () => {
