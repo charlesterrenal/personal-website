@@ -7,6 +7,11 @@ import sttgdcMark from "../assets/logos/sttgdc-mark.png";
 import nexusLogo from "../assets/logos/nexus-logo.webp";
 import cncpLogo from "../assets/logos/cncp-logo.webp";
 import icpepLogo from "../assets/logos/icpeppup-logo.webp";
+// community photos: one grade for all (brightness matched, saturation 0.85) from the originals; focus = object-position keeping faces in the phone crop
+import stellarPhoto from "../assets/home/communities/stellarph.jpg";
+import cncpPhoto from "../assets/home/communities/cncp.jpg";
+import icpepPhoto from "../assets/home/communities/icpep.jpg";
+import tdPhoto from "../assets/home/communities/tutorialsdojo.jpg";
 import tdLogo from "../assets/logos/td-logo.png"; // community.tutorialsdojo.ai/brand/td-icon-192.png, white mark flattened on black
 import hackathonsPhImg from "../assets/work/hackathons-ph.png";
 import smarth2woImg from "../assets/work/smarth2wo.png";
@@ -206,6 +211,7 @@ export const communities = [
     color: "#7B5CFF",
     url: "https://www.linkedin.com/company/cncp-mnl/",
     logo: cncpLogo,
+    photo: cncpPhoto, photoAlt: "Cisco NetConnect members on a visit to the WhiteCloak office", focus: "68% 50%",
   },
   {
     name: "StellarPH",
@@ -214,6 +220,7 @@ export const communities = [
     color: "#731DFF",
     url: "https://stellarph.io",
     logo: stellarLogo,
+    photo: stellarPhoto, photoAlt: "The StellarPH team at PH100, in front of the event screen", focus: "50% 40%",
   },
   {
     name: "ICPEP.SE PUP Manila",
@@ -222,6 +229,7 @@ export const communities = [
     color: "#E5482A",
     url: "https://www.facebook.com/ICPEP.SE.PUPManila",
     logo: icpepLogo,
+    photo: icpepPhoto, photoAlt: "ICPEP.SE PUP Manila members in a group photo", focus: "45% 60%",
   },
   {
     name: "Tutorials Dojo Collaborations",
@@ -230,5 +238,6 @@ export const communities = [
     color: "#0050B2",
     url: "https://community.tutorialsdojo.ai/community",
     logo: tdLogo,
+    photo: tdPhoto, photoAlt: "A selfie with a fellow builder at a Tutorials Dojo meetup", focus: "55% 35%",
   },
 ];
