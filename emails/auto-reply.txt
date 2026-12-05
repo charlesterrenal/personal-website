@@ -1,0 +1,14 @@
+Thanks, {{ $('Clean input').item.json.name.trim().split(/\s+/)[0] }}
+
+Your message reached me.
+
+I read every message myself and will reply from this address within a few days. If it's urgent, just reply to this email.
+
+Charles
+
+--
+Charles Vincent Terrenal
+I make things happen.
+https://charlesterrenal.com
+
+You're getting this because this address was entered in the contact form on charlesterrenal.com. If that wasn't you, ignore this email.

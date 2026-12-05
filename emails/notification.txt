@@ -1,0 +1,10 @@
+{{ $('Clean input').item.json.inquiryType }}
+{{ $('Clean input').item.json.name }}
+{{ $('Clean input').item.json.email }}
+
+{{ $('Clean input').item.json.message }}
+
+--
+Sent {{ $('Clean input').item.json.submittedDate }}, {{ $('Clean input').item.json.submittedTime }} (Manila)
+Saved to the contact sheet, row #{{ $('Clean input').item.json.id }}
+Press Reply to answer {{ $('Clean input').item.json.name }}.
