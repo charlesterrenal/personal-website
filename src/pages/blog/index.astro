@@ -8,7 +8,7 @@ import { getPublished } from "../../lib/collections.js";
 const posts = await getPublished("blog");
 ---
 
-<BaseLayout title="Blog - Charles Terrenal" description="Writeups on networking, homelab, cloud and things I'm learning." current="blog">
+<BaseLayout title="Blog - Charles Vincent Terrenal" description="Writeups on networking, homelab, cloud and things I'm learning." current="blog">
   <section class="container-site py-section">
     <SectionHeader as="h1" title="Blog" tagline="Things I figured out, written down." />
     {posts.length === 0 ? (

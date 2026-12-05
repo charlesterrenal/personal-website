@@ -4,7 +4,7 @@ import { getPublished } from "../lib/collections.js";
 export async function GET(context) {
   const posts = (await getPublished("blog")).filter((post) => !post.data.draft);
   return rss({
-    title: "Charles Terrenal - blog",
+    title: "Charles Vincent Terrenal - blog",
     description: "Writeups on networking, homelab, cloud and things I'm learning.",
     site: context.site,
     items: posts.map((post) => ({

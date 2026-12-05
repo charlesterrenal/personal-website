@@ -9,9 +9,23 @@ import Experience from "../components/home/Experience.astro";
 import Communities from "../components/home/Communities.astro";
 import Lately from "../components/home/Lately.astro";
 import Contact from "../components/home/Contact.astro";
+import { socials } from "../lib/socials.js";
+
+// tells search engines who the site is about (not shown on the page)
+const person = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Charles Vincent Terrenal",
+  url: Astro.site,
+  jobTitle: "Engineer & Community Leader",
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Polytechnic University of the Philippines" },
+  knowsAbout: ["Computer Engineering", "Networking", "Cloud Computing", "IoT"],
+  sameAs: socials.map((s) => s.href),
+});
 ---
 
 <BaseLayout>
+  <script slot="head" type="application/ld+json" is:inline set:html={person} />
   {/* body level, outside <main>: its container-type must never become the fixed layer's containing block */}
   <Intro slot="intro" />
   <Hero />

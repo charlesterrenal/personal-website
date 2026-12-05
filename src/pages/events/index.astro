@@ -12,7 +12,7 @@ const { upcoming, past } = splitEvents(await getPublished("events"), new Date())
 const hasPhotos = [...upcoming, ...past].some((e) => e.data.photos?.length);
 ---
 
-<BaseLayout title="Events - Charles Terrenal" description="Tech events I've attended, volunteered at, or helped organize." current="events">
+<BaseLayout title="Events - Charles Vincent Terrenal" description="Tech events I've attended, volunteered at, or helped organize." current="events">
   <section class="container-site py-section">
     <SectionHeader as="h1" title="Events" tagline="Where I've been, and where I'll be next." />
     {upcoming.length + past.length === 0 ? (
