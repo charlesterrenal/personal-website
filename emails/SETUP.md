@@ -2,7 +2,7 @@
 
 The two email templates in this folder are pasted into the n8n contact workflow. Both emails send from `contact@charlesterrenal.com` through Resend. Mail *to* `contact@` stays on Porkbun forwarding: do **not** enable Cloudflare Email Routing.
 
-Do the steps in order. Step 9 can run any time after step 2. Steps 1-7 and 9 were done in December 2026; step 8 is the one left.
+Do the steps in order. Step 9 can run any time after step 2. All steps were done in December 2026 (step 8 on 2026-12-05, after the domain moved).
 
 **Before step 5:** the templates load the C mark from `https://charlesterrenal.com/images/email/c-mark.png` (`public/images/email/c-mark.png`, live once it is on `main`). Open that URL in a browser and check that it shows the C. If you pasted the templates into n8n while they still pointed at the `*.workers.dev` host, paste the current `.html` again (or change the `src` in both email nodes).
 
