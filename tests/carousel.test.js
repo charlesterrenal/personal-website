@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy, isMoveKey, timeLeft } from "../src/scripts/carousel.js";
+import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy, isMoveKey, timeLeft, unclonedAt } from "../src/scripts/carousel.js";
 
 test("isMoveKey: only keys that scroll the track count as a user move", () => {
   for (const k of ["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"]) assert.equal(isMoveKey(k), true, k);
@@ -32,4 +32,19 @@ test("start state: stored pause or reduced motion", () => {
   assert.equal(startsPaused({ stored: null, reduced: false }), false);
   assert.equal(startsPaused({ stored: "1", reduced: false }), true);
   assert.equal(startsPaused({ stored: null, reduced: true }), true);
+});
+test("unclonedAt: a run of quick one-step moves never lands on the outermost copy (its far side would be blank)", () => {
+  for (const count of [3, 5]) {
+    const last = count + 2 * PAD - 1;
+    for (let at = 0; at <= last; at++) for (const dir of [-1, 1]) {
+      let pos = at;
+      for (let n = 0; n < 12; n++) { // twelve clicks, each before the previous glide settles
+        const from = unclonedAt(pos, count);
+        assert.equal(isClone(from, count), false, `count ${count}: moves start from a real slide`);
+        assert.equal(toReal(from, count), toReal(pos, count), "same slide on screen");
+        pos = nearestCopy(toReal(from, count) + dir, from, count);
+        assert.ok(pos > 0 && pos < last, `count ${count}, start ${at}, dir ${dir}: landed on edge ${pos}`);
+      }
+    }
+  }
 });

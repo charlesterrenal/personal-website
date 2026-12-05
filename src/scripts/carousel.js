@@ -14,3 +14,6 @@ export const isMoveKey = (key) => MOVE_KEYS.has(key);
 // ms a hold still has after running from `startedAt` to `now`
 export const timeLeft = (remaining, startedAt, now) => Math.max(0, remaining - (now - startedAt));
 export const startsPaused = ({ stored, reduced }) => stored === "1" || reduced;
+// the real track index showing the same slide as `at`: moves start from here, so quick repeated moves
+// never glide past the first copy onto the outermost one, whose far side is empty
+export const unclonedAt = (at, count, pad = PAD) => (isClone(at, count, pad) ? toTrack(toReal(at, count, pad), pad) : at);

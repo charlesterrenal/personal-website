@@ -120,7 +120,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
 </style>
 
 <script>
-  import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy, isMoveKey, timeLeft } from "../scripts/carousel.js";
+  import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy, isMoveKey, timeLeft, unclonedAt } from "../scripts/carousel.js";
 
   const KEY = "carousel-paused"; // only a pause is stored, for the visit
   const stored = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
@@ -241,9 +241,20 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     };
     const scrollToTrack = (t: number, smooth = true) =>
       track.scrollTo({ left: center(all[t]) - track.clientWidth / 2, behavior: smooth && !reduced.matches ? "smooth" : "instant" });
+    // on a copy (a glide still running, so settle hasn't jumped yet): jump to the real slide now, keeping any part-way offset;
+    // quick repeated moves otherwise glide copy by copy to the track's end, where one side shows nothing
+    const unclone = () => {
+      const to = unclonedAt(at, count);
+      if (!looping || to === at) return;
+      root.classList.add("cs-jump");
+      track.scrollTo({ left: track.scrollLeft + center(all[to]) - center(all[at]), behavior: "instant" });
+      update();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("cs-jump")));
+    };
     // go to a real slide through its nearest copy, so a step past the last glides forward onto the first's copy
     const go = (r: number) => {
       if (!looping) { if (slides[r]) scrollToTrack(r); return; }
+      unclone();
       scrollToTrack(nearestCopy(r, at, count));
     };
     // a glide that ends on a copy jumps, invisibly, to the real slide (transitions off for that frame)
@@ -263,7 +274,8 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     track.addEventListener("scroll", () => {
       if (!stepping) announce = true; // auto-step glides stay quiet
       cancelAnimationFrame(raf); raf = requestAnimationFrame(update);
-      if (!("onscrollend" in window)) { clearTimeout(debounce); debounce = window.setTimeout(settle, 120); }
+      // also where scrollend exists: Chromium skips it when a glide is cut short by the next quick move, leaving a copy (inert, dead links) centred
+      clearTimeout(debounce); debounce = window.setTimeout(settle, 120);
     }, { passive: true });
     track.addEventListener("scrollend", settle);
     track.addEventListener("touchstart", () => { touching = true; }, { passive: true });
@@ -277,7 +289,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     track.addEventListener("click", (e) => {
       if (e.detail === 0) return; // keyboard Enter on a link: no pointer position to read
       const i = all.findIndex((s) => { const r = s.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
-      if (i >= 0 && i !== at) { userMove(); scrollToTrack(i); }
+      if (i >= 0 && i !== at) { userMove(); const d = i - at; unclone(); scrollToTrack(at + d); } // same step, from the real slide
     });
     dots.forEach((d, n) => d.addEventListener("click", () => { userMove(); go(n); }));
     prev?.addEventListener("click", () => { userMove(); go(current - 1); });
@@ -287,7 +299,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     // 10s idle after any user move; one pause shared by every carousel (event + sessionStorage)
     track.addEventListener("pointerdown", userMove);
     track.addEventListener("keydown", (e) => {
-      if (isMoveKey(e.key)) userMove();
+      if (isMoveKey(e.key)) { userMove(); unclone(); } // before the browser's own key scroll starts
       // Home/End would scroll to the outer copies; go to the first or last real slide instead
       if (looping && (e.key === "Home" || e.key === "End")) { e.preventDefault(); go(e.key === "Home" ? 0 : count - 1); }
     });
