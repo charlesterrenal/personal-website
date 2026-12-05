@@ -299,3 +299,9 @@ test("contact form: a closed error box leaves the tab order and the button stays
   const src = readFileSync("src/components/ContactForm.jsx", "utf8"); // "leaving" isn't rendered at build time, so read the source
   assert.match(src, /data-sending=\{busy \?/); assert.match(src, /\{busy \? "Sending…" : "Send message"\}/);
 });
+
+test("/: contact form offers the four categories in order", () => {
+  const c = page("/").slice(page("/").indexOf('id="contact"'));
+  const v = [...c.matchAll(/<option[^>]*value="([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
+  assert.deepEqual(v, ["Project or collaboration", "Speaking or community", "Work or hiring", "Something else"]);
+});

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 
-const inquiryOptions = ["General Inquiry", "Project Request", "Consulting"];
+const inquiryOptions = ["Project or collaboration", "Speaking or community", "Work or hiring", "Something else"];
 const empty = { name: "", email: "", inquiryType: "", message: "" };
 
 const inputClass = (invalid) =>
