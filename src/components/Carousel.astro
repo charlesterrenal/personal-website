@@ -90,7 +90,9 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
   .cs-slide[data-focus] .cs-media, .cs-slide[data-focus].cs-media { transform: none; opacity: 1; }
   /* arrows sit on the media row's middle */
   .cs-arrow { top: calc(var(--fh) / 2); }
-  .cs-dot span { transition: background-color 150ms; }
+  /* the active dot widens into the progress bar; dots glide aside at the carousel pace */
+  .cs-dot { transition: width 300ms; }
+  .cs-dot span { transition: background-color 150ms, width 300ms; }
   .cs-dot[aria-current="true"] span { background-color: #D24973; }
   @media (hover: hover) {
     .cs-dot:hover span { background-color: #DFDCC9; }
@@ -109,11 +111,11 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
   .cs-play { display: none; }
   .cs[data-paused] .cs-bars { display: none; }
   .cs[data-paused] .cs-play { display: inline; }
-  /* the silent jump from a loop copy back to its real slide: no transition for that frame */
-  .cs-jump, .cs-jump * { transition: none !important; }
+  /* the silent jump from a loop copy back to its real slide: no transition on the slides for that frame (dots keep theirs) */
+  .cs-jump .cs-track, .cs-jump .cs-track * { transition: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .cs-media { transition: none; }
-    .cs-dot span { transition: none; }
+    .cs-dot, .cs-dot span { transition: none; }
   }
 </style>
 

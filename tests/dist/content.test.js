@@ -261,3 +261,7 @@ test("carousel CSS: progress bar animation and its reduced-motion fallback", () 
   assert.match(c, /@keyframes cs-progress/); assert.match(c, /animation-play-state:paused/);
   // smooth: scale the fill (sub-pixel, compositor), never animate width (snaps to 24 whole pixels)
   assert.match(c, /@keyframes cs-progress\s*\{[^}]*transform:\s*scaleX\(1\)/); });
+test("carousel CSS: the loop jump only freezes the slide row, and dots glide between widths", () => { const c = css();
+  assert.match(c, /\.cs-jump \.cs-track/);
+  assert.doesNotMatch(c, /\.cs-jump \*/); // would also freeze the dots at every loop wrap
+  assert.match(c, /\.cs-dot\{[^}]*transition:[^};]*width/); });
