@@ -309,6 +309,7 @@ test("/: contact form offers the four categories in order", () => {
 test("/privacy/: names the Sheet copy, the confirmation email, Resend and Google", () => {
   const h = page("/privacy/");
   assert.match(h, /Google Sheet/); assert.match(h, /confirmation email/);
+  assert.match(h, /Google also stores the contact sheet and my email inbox/); assert.match(h, /and my replies/);
   assert.match(h, /href="https:\/\/resend\.com\/legal\/privacy-policy"/);
   assert.match(h, /href="https:\/\/policies\.google\.com\/privacy"/);
   assert.equal(h.includes("keeps no copy"), false);

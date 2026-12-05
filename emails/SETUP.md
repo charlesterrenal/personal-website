@@ -2,7 +2,7 @@
 
 The two email templates in this folder are pasted into the n8n contact workflow. Both emails send from `contact@charlesterrenal.com` through Resend. Mail *to* `contact@` stays on Porkbun forwarding: do **not** enable Cloudflare Email Routing.
 
-Do the steps in order. Steps 1-7 can run now. Step 8 waits until the site with the new categories is deployed. Step 9 can run any time after step 2.
+Do the steps in order. Steps 1-7 can run now. Step 8 waits until `charlesterrenal.com` serves the new site (DEPLOYMENT.md step 7). Step 9 can run any time after step 2.
 
 **Before step 5:** the C mark image must be live. The templates load it from the Worker's `*.workers.dev` URL, and the Worker serves only what is on `main`. So `public/images/email/c-mark.png` must be merged and deployed first. Open `https://<worker>.workers.dev/images/email/c-mark.png` in a browser and check that it shows the C. Also check that the `src` in both `.html` files is the real Worker host, not the `WORKERS-SUBDOMAIN` placeholder.
 
@@ -43,14 +43,16 @@ In the inquiry-type check, the allowed list becomes all seven, so visitors on th
 
 ## 5. `Email to Self` node (notification)
 
+For every field below that contains `{{ ... }}`, and for HTML and Text, switch the field to **Expression** first (the Fixed / Expression toggle above it), then paste. In Fixed mode the emails arrive with raw `{{ $('Clean input')... }}` text.
+
 - Credential: `Resend SMTP`
 - From Email: `Contact form <contact@charlesterrenal.com>`
 - To Email: `charleichaz@gmail.com`
-- Subject: `={{ $('Clean input').item.json.inquiryType }} from {{ $('Clean input').item.json.name }}`
+- Subject (Expression): `{{ $('Clean input').item.json.inquiryType }} from {{ $('Clean input').item.json.name }}`
 - Email Format: **Both**
-- HTML: the whole of `emails/notification.html`
-- Text: the whole of `emails/notification.txt`
-- Options, Add option, Reply To: `={{ $('Clean input').item.json.email }}`
+- HTML (Expression): the whole of `emails/notification.html`
+- Text (Expression): the whole of `emails/notification.txt`
+- Options, Add option, Reply To (Expression): `{{ $('Clean input').item.json.email }}`
 
 ## 6. `Email to Client` node (auto-reply)
 
@@ -59,8 +61,8 @@ In the inquiry-type check, the allowed list becomes all seven, so visitors on th
 - To Email: unchanged (the sender's email)
 - Subject: `Got your message`
 - Email Format: **Both**
-- HTML: the whole of `emails/auto-reply.html`
-- Text: the whole of `emails/auto-reply.txt`
+- HTML (Expression): the whole of `emails/auto-reply.html`
+- Text (Expression): the whole of `emails/auto-reply.txt`
 
 Save and activate the workflow.
 
@@ -73,9 +75,9 @@ Send one message from the live (old) site with an old category, to an address yo
 - On the notification, Reply writes to the sender's address, not to you.
 - Show original (Gmail, three dots): `DKIM: 'PASS' with domain charlesterrenal.com` and SPF pass.
 
-## 8. After the new site is deployed
+## 8. After the domain moves (DEPLOYMENT.md step 7)
 
-Send one message from the new site with a new category, for example `Speaking or community`. When both emails arrive, trim the `Valid?` list to the new four:
+Not after the `*.workers.dev` deploy: until the domain moves, `charlesterrenal.com` still serves the old site with the old categories, and trimming early rejects every real visitor. Once `charlesterrenal.com` shows the new site, send one message from it with a new category, for example `Speaking or community`. When both emails arrive, trim the `Valid?` list to the new four:
 
 ```
 ['Project or collaboration','Speaking or community','Work or hiring','Something else']
