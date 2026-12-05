@@ -18,9 +18,18 @@ export const splitEvents = (entries, now) => {
   };
 };
 
-export const latelyEvent = (entries, now) => {
-  const { upcoming, past } = splitEvents(entries, now);
-  if (upcoming[0]) return { label: "Next event", entry: upcoming[0] };
-  if (past[0]) return { label: "Latest event", entry: past[0] };
-  return null;
+export const hasRecap = (entry) => Boolean(entry.body?.trim());
+
+// Homepage Lately: the next event, then the newest past events and posts by date.
+export const latelyFeed = (posts, events, now, limit = 3) => {
+  const { upcoming, past } = splitEvents(events, now);
+  const ev = (kind) => (entry) => ({
+    kind, entry, date: entry.data.date, line: entry.data.role,
+    href: hasRecap(entry) ? `/events/${entry.id}/` : "/events/",
+  });
+  const rest = [
+    ...past.map(ev("Event")),
+    ...posts.map((entry) => ({ kind: "Post", entry, date: entry.data.date, line: entry.data.description, href: `/blog/${entry.id}/` })),
+  ].sort((a, b) => b.date - a.date);
+  return [...upcoming.slice(0, 1).map(ev("Next event")), ...rest].slice(0, limit);
 };

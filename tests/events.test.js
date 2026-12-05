@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { eventEnd, splitEvents, latelyEvent } from "../src/lib/events.js";
+import { eventEnd, splitEvents, latelyFeed } from "../src/lib/events.js";
 
 const ev = (date, time, end, title) => ({ title, data: { date: new Date(date), time, end } });
 
@@ -33,12 +33,24 @@ test("ordering: upcoming soonest first, past newest first; input not mutated", (
   assert.deepEqual(entries.map((e) => e.title), ["far", "oldest", "near", "recent"]);
 });
 
-test("lately: next event, else latest past, else null", () => {
-  const now = new Date("2027-03-01T00:00:00Z");
-  const past = ev("2027-01-01", undefined, undefined, "past");
-  const older = ev("2026-12-01", undefined, undefined, "older");
-  const future = ev("2027-05-01", undefined, undefined, "future");
-  assert.equal(latelyEvent([], now), null);
-  assert.deepEqual(latelyEvent([past, future], now), { label: "Next event", entry: future });
-  assert.deepEqual(latelyEvent([older, past], now), { label: "Latest event", entry: past });
+const post = (id, date) => ({ id, data: { date: new Date(date), description: `d-${id}` } });
+const evt = (id, date, role = "Speaker", body = "") => ({ id, body, data: { date: new Date(date), role } });
+const now = new Date("2027-01-01T00:00:00Z");
+
+test("feed: next event first, then newest posts and past events, max 3", () => {
+  const f = latelyFeed([post("p1", "2026-11-28"), post("p0", "2026-01-01")], [evt("up", "2027-01-24"), evt("old", "2026-10-12"), evt("up2", "2027-03-01")], now);
+  assert.deepEqual(f.map((r) => [r.kind, r.entry.id]), [["Next event", "up"], ["Post", "p1"], ["Event", "old"]]);
 });
+test("feed: only one upcoming event is shown (the soonest)", () =>
+  assert.equal(latelyFeed([], [evt("a", "2027-02-01"), evt("b", "2027-01-10")], now).filter((r) => r.kind === "Next event").length, 1));
+test("feed: no upcoming, just past items newest first", () =>
+  assert.deepEqual(latelyFeed([post("p", "2026-05-01")], [evt("e", "2026-06-01")], now).map((r) => r.kind), ["Event", "Post"]));
+test("feed: hrefs and lines", () => {
+  const [p] = latelyFeed([post("x", "2026-01-01")], [], now);
+  assert.equal(p.href, "/blog/x/"); assert.equal(p.line, "d-x");
+  const [e] = latelyFeed([], [evt("y", "2026-01-01", "Volunteer")], now);
+  assert.equal(e.href, "/events/"); assert.equal(e.line, "Volunteer");
+  const [r] = latelyFeed([], [evt("z", "2026-01-01", "Speaker", "Recap text")], now);
+  assert.equal(r.href, "/events/z/");
+});
+test("feed: empty in, empty out", () => assert.deepEqual(latelyFeed([], [], now), []));
