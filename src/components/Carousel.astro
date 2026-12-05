@@ -117,7 +117,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
 </style>
 
 <script>
-  import { PAD, loops, toReal, toTrack, isClone, startsPaused } from "../scripts/carousel.js";
+  import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy } from "../scripts/carousel.js";
 
   const KEY = "carousel-paused"; // only a pause is stored, for the visit
   const stored = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
@@ -158,6 +158,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     let paused = startsPaused({ stored: stored(), reduced: reduced.matches });
     let visible = false, hover = false, focus = false, holding = false;
     let hold = 0, idle = 0, wait = Number(root.dataset.delay) || 0;
+    let stepping = false, stepEnd = 0; // an auto-step glide is running; the next hold starts when it settles
     const progress = (on: boolean) => dots.forEach((d, n) => d.toggleAttribute("data-progress", on && n === current));
     const stopHold = () => { clearTimeout(hold); holding = false; progress(false); };
     // decides whether a hold may run, and starts a fresh one when it may
@@ -177,11 +178,17 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
       if (holding) return;
       holding = true;
       progress(false); void root.offsetWidth; progress(true); // restart the bar
-      hold = window.setTimeout(() => { holding = false; announce = false; scrollToTrack(at + 1); sync(); }, 5000);
+      hold = window.setTimeout(() => {
+        stopHold(); announce = false; stepping = true;
+        go(current + 1);
+        stepEnd = window.setTimeout(endStep, 1000); // in case the glide never reports its end
+      }, 5000);
     };
+    const endStep = () => { if (!stepping) return; stepping = false; clearTimeout(stepEnd); sync(); };
     const userMove = () => {
       announce = true;
       if (!looping) return;
+      stepping = false; clearTimeout(stepEnd);
       stopHold(); clearTimeout(idle);
       idle = window.setTimeout(() => { idle = 0; sync(); }, 10000);
     };
@@ -223,40 +230,46 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     // go to a real slide through its nearest copy, so a step past the last glides forward onto the first's copy
     const go = (r: number) => {
       if (!looping) { if (slides[r]) scrollToTrack(r); return; }
-      r = ((r % count) + count) % count;
-      const t = [toTrack(r) - count, toTrack(r), toTrack(r) + count].filter((c) => all[c]).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
-      scrollToTrack(t);
+      scrollToTrack(nearestCopy(r, at, count));
     };
     // a glide that ends on a copy jumps, invisibly, to the real slide (transitions off for that frame)
     const settle = () => {
+      if (!looping) return;
       const i = nearest();
-      if (!looping || !isClone(i, count)) return;
-      root.classList.add("cs-jump");
-      scrollToTrack(toTrack(real(i)), false);
-      update();
-      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("cs-jump")));
+      if (isClone(i, count)) {
+        root.classList.add("cs-jump");
+        scrollToTrack(toTrack(real(i)), false);
+        update();
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("cs-jump")));
+      }
+      endStep();
     };
     let raf = 0, debounce = 0;
     track.addEventListener("scroll", () => {
-      if (!holding) announce = true; // auto-steps glide while the next hold runs, so they stay quiet
+      if (!stepping) announce = true; // auto-step glides stay quiet
       cancelAnimationFrame(raf); raf = requestAnimationFrame(update);
       if (!("onscrollend" in window)) { clearTimeout(debounce); debounce = window.setTimeout(settle, 120); }
     }, { passive: true });
     track.addEventListener("scrollend", settle);
-    new ResizeObserver(update).observe(track);
+    // after a resize or rotation, re-centre the focused real slide (re-snap alone may leave a copy in the middle)
+    new ResizeObserver(() => { if (looping) scrollToTrack(toTrack(current), false); update(); }).observe(track);
     // copies are inert, so clicks on them land on the track: find the slide under the pointer
     track.addEventListener("click", (e) => {
       const i = all.findIndex((s) => { const r = s.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
       if (i >= 0 && i !== at) { userMove(); scrollToTrack(i); }
     });
     dots.forEach((d, n) => d.addEventListener("click", () => { userMove(); go(n); }));
-    prev?.addEventListener("click", () => { userMove(); looping ? scrollToTrack(at - 1) : go(current - 1); });
-    next?.addEventListener("click", () => { userMove(); looping ? scrollToTrack(at + 1) : go(current + 1); });
+    prev?.addEventListener("click", () => { userMove(); go(current - 1); });
+    next?.addEventListener("click", () => { userMove(); go(current + 1); });
 
     // auto-step: hold 5s, then glide to the next; only while half on screen, frozen on hover or keyboard focus,
     // 10s idle after any user move; one pause shared by every carousel (event + sessionStorage)
     track.addEventListener("pointerdown", userMove);
-    track.addEventListener("keydown", userMove);
+    track.addEventListener("keydown", (e) => {
+      userMove();
+      // Home/End would scroll to the outer copies; go to the first or last real slide instead
+      if (looping && (e.key === "Home" || e.key === "End")) { e.preventDefault(); go(e.key === "Home" ? 0 : count - 1); }
+    });
     track.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) userMove(); }, { passive: true });
     root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
     root.addEventListener("pointerleave", () => { if (hover) { hover = false; holding = false; sync(); } });

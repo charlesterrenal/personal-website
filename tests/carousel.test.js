@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PAD, loops, toReal, toTrack, isClone, startsPaused } from "../src/scripts/carousel.js";
+import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy } from "../src/scripts/carousel.js";
+
+test("nearestCopy: the copy of a real slide closest to the current track index, always on the track", () => {
+  assert.equal(nearestCopy(0, 8, 5), 7); // from the last copy: stays in range (track 0..8)
+  assert.equal(nearestCopy(1, 6, 5), 8); // last real slide -> next glides forward onto a copy
+  assert.equal(nearestCopy(4, 2, 5), 1); // first real slide -> previous glides back onto a copy
+  assert.equal(nearestCopy(-1, 2, 5), 1); // wraps negative input
+  assert.equal(nearestCopy(2, 4, 5), 4);
+});
 
 test("loops only from 3 slides", () => { assert.equal(loops(2), false); assert.equal(loops(3), true); });
 test("track <-> real with 2 clones per side (5 slides: track 0..8)", () => {
