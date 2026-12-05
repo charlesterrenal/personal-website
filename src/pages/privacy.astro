@@ -21,11 +21,11 @@ const sections = [
   },
   {
     title: "Where it goes and how long I keep it",
-    text: ["The form sends your message to my n8n workflow, which forwards it to my email inbox and keeps no copy. I keep messages for up to 12 months, then delete them."],
+    text: ["The form sends your message to my n8n workflow. The workflow emails it to my inbox, saves a copy in a private Google Sheet, and sends you a confirmation email. I keep messages for up to 12 months, then delete them, the sheet rows included."],
   },
   {
     title: "Services that process data",
-    text: ["Cloudflare hosts this site and runs Turnstile, the spam check on the contact form. To deliver pages and tell people from bots, Cloudflare may process your IP address and basic browser details. See ", { href: "https://www.cloudflare.com/privacypolicy/", label: "Cloudflare's privacy policy" }, " and its ", { href: "https://www.cloudflare.com/turnstile-privacy-policy/", label: "Turnstile Privacy Addendum" }, ". The site's fonts load from Google Fonts, so Google receives your IP address when a page loads. See ", { href: "https://policies.google.com/privacy", label: "Google's privacy policy" }, "."],
+    text: ["Cloudflare hosts this site and runs Turnstile, the spam check on the contact form. To deliver pages and tell people from bots, Cloudflare may process your IP address and basic browser details. See ", { href: "https://www.cloudflare.com/privacypolicy/", label: "Cloudflare's privacy policy" }, " and its ", { href: "https://www.cloudflare.com/turnstile-privacy-policy/", label: "Turnstile Privacy Addendum" }, ". The site's fonts load from Google Fonts, so Google receives your IP address when a page loads. Google also stores the contact sheet. See ", { href: "https://policies.google.com/privacy", label: "Google's privacy policy" }, ". Resend sends both contact emails, so it handles your name, email address and, for the email to me, your message. Resend keeps that data only as long as it needs to run its service and doesn't publish a fixed period. See ", { href: "https://resend.com/legal/privacy-policy", label: "Resend's privacy policy" }, "."],
   },
   {
     title: "Cookies and analytics",
