@@ -8,9 +8,11 @@ interface Props {
   prevLabel: string;
   nextLabel: string;
   class?: string;
+  /** ms before the first auto-step hold, so two carousels never step together */
+  delay?: number;
 }
 
-const { label, start = 0, names, prevLabel, nextLabel, class: className } = Astro.props;
+const { label, start = 0, names, prevLabel, nextLabel, class: className, delay = 0 } = Astro.props;
 const count = names.length;
 const arrow = "M8 28h40M31 11l17 17-17 17";
 // center-focus carousel shared by Work and Communities. The consumer sets the size variables on `class`:
@@ -18,19 +20,31 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
 // Slides are <li class="cs-slide"> with a scaled `.cs-media` inside (or on the li itself) and an optional [data-caption] read to screen readers on change.
 ---
 
-<div class:list={["cs relative", className]} data-carousel data-start={start}>
+<div class:list={["cs relative", className]} data-carousel data-start={start} data-delay={delay}>
   <ul data-track tabindex="0" aria-label={label} class="cs-track relative flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     <slot />
   </ul>
   <p class="sr-only" aria-live="polite" data-live></p>
   {
     count > 1 && (
-      <div data-dots role="group" aria-label={`${label}: go to`} class="mt-6 flex justify-center">
-        {names.map((name, i) => (
-          <button type="button" data-dot aria-label={name} aria-current={i === start ? "true" : undefined} class="cs-dot flex h-11 w-6 items-center justify-center">
-            <span aria-hidden="true" class="size-2 bg-muted"></span>
+      <div class="mt-6 flex items-center justify-center">
+        <div data-dots role="group" aria-label={`${label}: go to`} class="flex">
+          {names.map((name, i) => (
+            <button type="button" data-dot aria-label={name} aria-current={i === start ? "true" : undefined} class="cs-dot flex h-11 w-6 items-center justify-center">
+              <span aria-hidden="true" class="size-2 bg-muted"></span>
+            </button>
+          ))}
+        </div>
+        {/* 28px square 24px after the dots; 44px hit area on phone */}
+        {count >= 3 && (
+          <button type="button" data-pause aria-label="Pause slideshow" class="ml-2 flex size-11 items-center justify-center md:ml-4 md:size-7">
+            <svg aria-hidden="true" viewBox="0 0 28 28" class="size-7" fill="none">
+              <rect x="0.5" y="0.5" width="27" height="27" stroke="#DFDCC9" />
+              <g class="cs-bars" fill="#DFDCC9"><rect x="10" y="9" width="2" height="10" /><rect x="16" y="9" width="2" height="10" /></g>
+              <path class="cs-play" d="M11 9l8 5-8 5z" fill="#D24973" />
+            </svg>
           </button>
-        ))}
+        )}
       </div>
     )
   }
@@ -82,6 +96,18 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     .cs-dot:hover span { background-color: #DFDCC9; }
     .cs-dot[aria-current="true"]:hover span { background-color: #D24973; }
   }
+  /* P3: while a hold runs, the current dot is a 24x8 bar filling pink over 5s; it freezes on hover or focus */
+  .cs-dot[data-progress] { width: 40px; }
+  .cs-dot[aria-current="true"][data-progress] span { position: relative; width: 24px; background-color: #2E2D29; }
+  .cs-dot[data-progress] span::after {
+    content: ""; position: absolute; inset-block: 0; left: 0; width: 0;
+    background-color: #D24973; animation: cs-progress 5s linear forwards;
+  }
+  .cs[data-hold-paused] .cs-dot[data-progress] span::after { animation-play-state: paused; }
+  @keyframes cs-progress { to { width: 100%; } }
+  .cs-play { display: none; }
+  .cs[data-paused] .cs-bars { display: none; }
+  .cs[data-paused] .cs-play { display: inline; }
   /* the silent jump from a loop copy back to its real slide: no transition for that frame */
   .cs-jump, .cs-jump * { transition: none !important; }
   @media (prefers-reduced-motion: reduce) {
@@ -91,7 +117,10 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
 </style>
 
 <script>
-  import { PAD, loops, toReal, toTrack, isClone } from "../scripts/carousel.js";
+  import { PAD, loops, toReal, toTrack, isClone, startsPaused } from "../scripts/carousel.js";
+
+  const KEY = "carousel-paused"; // only a pause is stored, for the visit
+  const stored = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
     const track = root.querySelector<HTMLElement>("[data-track]")!;
@@ -125,6 +154,38 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     let current = real(at); // real slide index
     let announce = false; // stay quiet until the user moves it
 
+    const pauseBtn = root.querySelector<HTMLButtonElement>("[data-pause]");
+    let paused = startsPaused({ stored: stored(), reduced: reduced.matches });
+    let visible = false, hover = false, focus = false, holding = false;
+    let hold = 0, idle = 0, wait = Number(root.dataset.delay) || 0;
+    const progress = (on: boolean) => dots.forEach((d, n) => d.toggleAttribute("data-progress", on && n === current));
+    const stopHold = () => { clearTimeout(hold); holding = false; progress(false); };
+    // decides whether a hold may run, and starts a fresh one when it may
+    const sync = () => {
+      if (!looping) return;
+      root.toggleAttribute("data-paused", paused);
+      pauseBtn?.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+      if (paused || !visible || idle) return stopHold();
+      if (wait) { // one-time first-start delay
+        const w = wait; wait = 0;
+        idle = window.setTimeout(() => { idle = 0; sync(); }, w);
+        return stopHold();
+      }
+      const frozen = hover || focus;
+      root.toggleAttribute("data-hold-paused", frozen);
+      if (frozen) { clearTimeout(hold); return; } // the bar stays where it is
+      if (holding) return;
+      holding = true;
+      progress(false); void root.offsetWidth; progress(true); // restart the bar
+      hold = window.setTimeout(() => { holding = false; announce = false; scrollToTrack(at + 1); sync(); }, 5000);
+    };
+    const userMove = () => {
+      announce = true;
+      if (!looping) return;
+      stopHold(); clearTimeout(idle);
+      idle = window.setTimeout(() => { idle = 0; sync(); }, 10000);
+    };
+
     const center = (s: HTMLElement) => s.offsetLeft + s.offsetWidth / 2;
     const nearest = () => {
       const mid = track.scrollLeft + track.clientWidth / 2;
@@ -155,6 +216,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
       dots.forEach((d, n) => (n === current ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
       place(prev, i - 1);
       place(next, i + 1);
+      if (holding) progress(true); // the bar follows the current dot
     };
     const scrollToTrack = (t: number, smooth = true) =>
       track.scrollTo({ left: center(all[t]) - track.clientWidth / 2, behavior: smooth && !reduced.matches ? "smooth" : "instant" });
@@ -176,7 +238,7 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     };
     let raf = 0, debounce = 0;
     track.addEventListener("scroll", () => {
-      announce = true;
+      if (!holding) announce = true; // auto-steps glide while the next hold runs, so they stay quiet
       cancelAnimationFrame(raf); raf = requestAnimationFrame(update);
       if (!("onscrollend" in window)) { clearTimeout(debounce); debounce = window.setTimeout(settle, 120); }
     }, { passive: true });
@@ -185,11 +247,37 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
     // copies are inert, so clicks on them land on the track: find the slide under the pointer
     track.addEventListener("click", (e) => {
       const i = all.findIndex((s) => { const r = s.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
-      if (i >= 0 && i !== at) scrollToTrack(i);
+      if (i >= 0 && i !== at) { userMove(); scrollToTrack(i); }
     });
-    dots.forEach((d, n) => d.addEventListener("click", () => go(n)));
-    prev?.addEventListener("click", () => (looping ? scrollToTrack(at - 1) : go(current - 1)));
-    next?.addEventListener("click", () => (looping ? scrollToTrack(at + 1) : go(current + 1)));
+    dots.forEach((d, n) => d.addEventListener("click", () => { userMove(); go(n); }));
+    prev?.addEventListener("click", () => { userMove(); looping ? scrollToTrack(at - 1) : go(current - 1); });
+    next?.addEventListener("click", () => { userMove(); looping ? scrollToTrack(at + 1) : go(current + 1); });
+
+    // auto-step: hold 5s, then glide to the next; only while half on screen, frozen on hover or keyboard focus,
+    // 10s idle after any user move; one pause shared by every carousel (event + sessionStorage)
+    track.addEventListener("pointerdown", userMove);
+    track.addEventListener("keydown", userMove);
+    track.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) userMove(); }, { passive: true });
+    root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
+    root.addEventListener("pointerleave", () => { if (hover) { hover = false; holding = false; sync(); } });
+    root.addEventListener("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) { focus = true; sync(); } });
+    root.addEventListener("focusout", (e) => {
+      if (focus && !root.contains(e.relatedTarget as Node | null)) { focus = false; holding = false; sync(); }
+    });
+    new IntersectionObserver((entries) => {
+      const e = entries[entries.length - 1];
+      visible = e.isIntersecting && e.intersectionRatio >= 0.5;
+      if (!visible) stopHold();
+      sync();
+    }, { threshold: [0, 0.5] }).observe(root);
+    pauseBtn?.addEventListener("click", () => {
+      const v = !paused;
+      try { v ? sessionStorage.setItem(KEY, "1") : sessionStorage.removeItem(KEY); } catch {}
+      document.dispatchEvent(new CustomEvent("carousel-pause", { detail: { paused: v } }));
+    });
+    document.addEventListener("carousel-pause", (e) => { paused = (e as CustomEvent).detail.paused; stopHold(); sync(); });
+    // back/forward cache: re-read the stored pause, and never leave a stale timer running
+    addEventListener("pageshow", (e) => { if (e.persisted) { paused = startsPaused({ stored: stored(), reduced: reduced.matches }); stopHold(); sync(); } });
     // open on the start slide, quietly (announce is still false)
     scrollToTrack(at, false);
     update();

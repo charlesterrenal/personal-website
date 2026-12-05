@@ -251,3 +251,11 @@ test("cracks: the low left group is moved up 170 units", () => { const s = secti
   assert.equal((g[1].match(/<path /g) || []).length, 3);
   for (const id of ["Vector_7", "Vector_8", "Vector_9"]) assert.match(g[1], new RegExp(`id="${id}"`));
 });
+test("carousels: one labelled pause button after the dots, only when looping", () => { const h = page("/");
+  for (const id of ['id="work"', 'id="communities"']) { const i = h.indexOf(id); assert.ok(i >= 0, id);
+    const s = h.slice(i, h.indexOf("</section>", i));
+    const b = s.match(/<button[^>]*data-pause[^>]*>/g) || []; assert.equal(b.length, 1);
+    assert.match(b[0], /aria-label="Pause slideshow"/); assert.match(b[0], /type="button"/);
+    assert.ok(s.indexOf("data-pause") > s.indexOf("data-dots")); } });
+test("carousel CSS: progress bar animation and its reduced-motion fallback", () => { const c = css();
+  assert.match(c, /@keyframes cs-progress/); assert.match(c, /animation-play-state:paused/); });
