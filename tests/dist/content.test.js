@@ -349,3 +349,16 @@ test("/: Work cards put the year on the title's line", () => {
     assert.ok(year < c.indexOf("</div>", h3), "the year closes the same row");
   }
 });
+
+test("/: Work logos light up like Expertise: one by one, also on touch, always lit with touch + reduced motion", () => {
+  const w = section(page("/"), 'id="work"');
+  const logos = w.match(/<li class="wk-logo[^>]*>/g) || [];
+  assert.ok(logos.length > 0);
+  for (const l of logos) assert.match(l, /--i:[0-9]+/);
+  const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
+  const wk = css.split("}").filter((r) => r.includes("wk-logo"));
+  assert.ok(wk.some((r) => r.includes(":hover") && r.includes("calc(var(--i) * .12s)")), "hover: staggered");
+  assert.ok(wk.some((r) => r.includes("[data-lit]") && r.includes("calc(var(--i) * .12s)")), "touch: lit by scroll, staggered");
+  const rm = css.split("@media (hover:none) and (prefers-reduced-motion:reduce)").slice(1).map((b) => b.slice(0, b.indexOf("}}")));
+  assert.ok(rm.some((b) => b.includes("wk-logo") && b.includes("color:var(--brand)")), "touch + reduced motion: Work logos always lit");
+});
