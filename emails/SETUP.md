@@ -57,7 +57,7 @@ For every field below that contains `{{ ... }}`, and for HTML and Text, switch t
 ## 6. `Email to Client` node (auto-reply)
 
 - Credential: `Resend SMTP`
-- From Email: `Charles Terrenal <contact@charlesterrenal.com>`
+- From Email: `Charles Vincent Terrenal <contact@charlesterrenal.com>`
 - To Email: unchanged (the sender's email)
 - Subject: `Got your message`
 - Email Format: **Both**
@@ -87,7 +87,7 @@ Not after the `*.workers.dev` deploy: until the domain moves, `charlesterrenal.c
 
 Gmail, Settings, See all settings, Accounts and Import, Send mail as, Add another email address.
 
-- Name: `Charles Terrenal`. Email: `contact@charlesterrenal.com`. Leave "Treat as an alias" ticked.
+- Name: `Charles Vincent Terrenal`. Email: `contact@charlesterrenal.com`. Leave "Treat as an alias" ticked.
 - SMTP server: `smtp.resend.com`, port `465`, secured connection using SSL
 - Username: `resend`. Password: the `gmail send-as` key
 
