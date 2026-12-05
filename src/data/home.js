@@ -43,7 +43,7 @@ export const expertise = [
     name: "Homelab",
     claim: "I run my own server at home and watch it like production.",
     logos: [
-      { name: "Docker", slug: "docker", color: "#6172FF" },
+      { name: "Docker", slug: "docker", color: "#2496ED" },
       { name: "Proxmox", slug: "proxmox", color: "#E57000" },
       { name: "Linux", slug: "linux", color: "#FCC624" },
       { name: "Tailscale", slug: "tailscale", color: "#ECEAE3" },
@@ -146,7 +146,7 @@ export const work = [
     stack: [
       { name: "React", slug: "react", color: "#61DAFB" },
       { name: "Vite", slug: "vite", color: "#646CFF" },
-      { name: "Docker", slug: "docker", color: "#6172FF" },
+      { name: "Docker", slug: "docker", color: "#2496ED" },
       { name: "nginx", slug: "nginx", color: "#009639" },
       { name: "Proxmox", slug: "proxmox", color: "#E57000" },
     ],
@@ -160,7 +160,7 @@ export const work = [
     imageAlt: "Proxmox web console showing the homelab's containers and a server load graph",
     stack: [
       { name: "Proxmox", slug: "proxmox", color: "#E57000" },
-      { name: "Docker", slug: "docker", color: "#6172FF" },
+      { name: "Docker", slug: "docker", color: "#2496ED" },
       { name: "Cloudflare", slug: "cloudflare", color: "#F38020" },
       { name: "Tailscale", slug: "tailscale", color: "#ECEAE3" },
       { name: "n8n", slug: "n8n", color: "#FF91AC" },

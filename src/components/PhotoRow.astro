@@ -11,9 +11,9 @@ interface Props {
 const { photos, eventTitle, size } = Astro.props;
 const recap = size === "recap";
 const full = await Promise.all(photos.map((p) => getImage({ src: p.src, width: 1600 })));
-// row: 280x210 / 400x300 / 320x240; recap: same swipe on phone, three across from tablet up
+// row: 280x210 / 400x300 / 320x240; recap: same swipe on phone, three across from tablet up (never wider than a third, so 1-2 photos are not stretched)
 const item = recap
-  ? "h-[210px] w-[280px] md:h-[300px] md:w-auto md:min-w-0 md:flex-1"
+  ? "h-[210px] w-[280px] md:h-[300px] md:w-auto md:min-w-0 md:max-w-[calc((100%-40px)/3)] md:flex-1"
   : "h-[210px] w-[280px] md:h-[300px] md:w-[400px] lg:h-[240px] lg:w-[320px]";
 const gap = recap ? "ml-3 first:ml-0 md:ml-5" : "ml-2 first:ml-0 md:ml-4"; // flex gap: the track is ScrollRow's, the group is display: contents
 const sizes = recap ? "(min-width: 768px) 33vw, 280px" : "(min-width: 1024px) 320px, (min-width: 768px) 400px, 280px";
