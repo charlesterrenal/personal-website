@@ -46,7 +46,7 @@ In the inquiry-type check, the allowed list becomes all seven, so visitors on th
 For every field below that contains `{{ ... }}`, and for HTML and Text, switch the field to **Expression** first (the Fixed / Expression toggle above it), then paste. In Fixed mode the emails arrive with raw `{{ $('Clean input')... }}` text.
 
 - Credential: `Resend SMTP`
-- From Email: `Contact form <contact@charlesterrenal.com>`
+- From Email (Expression): `"{{ $('Clean input').item.json.name.replace(/["<>\\\r\n]/g, '') }} via charlesterrenal.com" <contact@charlesterrenal.com>` (the sender's name, so each message stands out in the inbox; the replace drops characters that would break the From header)
 - To Email: `charleichaz@gmail.com`
 - Subject (Expression): `{{ $('Clean input').item.json.inquiryType }} from {{ $('Clean input').item.json.name }}`
 - Email Format: **Both**
