@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy } from "../src/scripts/carousel.js";
+import { PAD, loops, toReal, toTrack, isClone, startsPaused, nearestCopy, isMoveKey, timeLeft } from "../src/scripts/carousel.js";
+
+test("isMoveKey: only keys that scroll the track count as a user move", () => {
+  for (const k of ["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"]) assert.equal(isMoveKey(k), true, k);
+  for (const k of ["Tab", "Shift", "Enter", " ", "Escape", "a"]) assert.equal(isMoveKey(k), false, k);
+});
+test("timeLeft: a frozen hold keeps the time it had left, never below 0", () => {
+  assert.equal(timeLeft(5000, 1000, 4000), 2000);
+  assert.equal(timeLeft(2000, 0, 500), 1500);
+  assert.equal(timeLeft(1000, 0, 3000), 0);
+});
 
 test("nearestCopy: the copy of a real slide closest to the current track index, always on the track", () => {
   assert.equal(nearestCopy(0, 8, 5), 7); // from the last copy: stays in range (track 0..8)

@@ -257,7 +257,7 @@ test("carousels: one labelled pause button after the dots, only when looping", (
     const b = s.match(/<button[^>]*data-pause[^>]*>/g) || []; assert.equal(b.length, 1);
     assert.match(b[0], /aria-label="Pause slideshow"/); assert.match(b[0], /type="button"/);
     assert.ok(s.indexOf("data-pause") > s.indexOf("data-dots")); } });
-test("carousel CSS: progress bar animation and its reduced-motion fallback", () => { const c = css();
+test("carousel CSS: progress bar animation, smooth and freezable", () => { const c = css();
   assert.match(c, /@keyframes cs-progress/); assert.match(c, /animation-play-state:paused/);
   // smooth: scale the fill (sub-pixel, compositor), never animate width (snaps to 24 whole pixels)
   assert.match(c, /@keyframes cs-progress\s*\{[^}]*transform:\s*scaleX\(1\)/); });

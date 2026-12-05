@@ -9,4 +9,8 @@ export const nearestCopy = (real, at, count, pad = PAD) => {
   const t = toTrack((((real % count) + count) % count), pad);
   return [t - count, t, t + count].filter((c) => c >= 0 && c < count + 2 * pad).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
 };
+const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"]);
+export const isMoveKey = (key) => MOVE_KEYS.has(key);
+// ms a hold still has after running from `startedAt` to `now`
+export const timeLeft = (remaining, startedAt, now) => Math.max(0, remaining - (now - startedAt));
 export const startsPaused = ({ stored, reduced }) => stored === "1" || reduced;
