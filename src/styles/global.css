@@ -165,3 +165,29 @@ html { scrollbar-gutter: stable; }
 [data-halftone="right"] { right: 0; scale: -1 1; }
 /* !important: Tailwind's md:block / lg:block on the side bands come later in the cascade at the same specificity */
 @media print, (forced-colors: active) { [data-grain], [data-halftone] { display: none !important; } }
+
+/* contact form send motion (spec 2026-12-05-contact-send-motion-design), driven by ContactForm.jsx's data attributes.
+   Sending: the arrow slides out, a square ticks in its place. Sent: the form fades (150ms), the stage glides from its locked
+   height to the confirmation's (300ms, height set in JS), SENT rises like a section title and its square snaps in.
+   The error box opens and closes smoothly (150ms); -14px = the form's gap-3.5, so a closed box leaves no gap. */
+[data-cf-stage] { transition: height 300ms ease-out; }
+[data-cf-stage][style*="height"] { overflow: clip; } /* only while gliding: input focus rings sit outside the box */
+[data-cf-icon] svg { transition: transform 150ms ease-out, opacity 150ms; }
+[data-cf-sq] { opacity: 0; transition: opacity 150ms; }
+[data-sending] [data-cf-icon] svg { transform: translateX(8px); opacity: 0; }
+[data-sending] [data-cf-sq] { opacity: 1; animation: cf-tick 900ms steps(1) infinite; }
+form[data-leaving] { opacity: 0; transition: opacity 150ms; }
+[data-cf-title] { animation: cf-rise 500ms ease-out both; }
+[data-cf-title] .sh-square { animation: cf-snap 120ms cubic-bezier(0.3, 1.6, 0.6, 1) 450ms both; }
+[data-cf-thanks] { animation: cf-fade 300ms ease-out 600ms both; }
+[data-cf-err] { display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: -14px; transition: grid-template-rows 150ms ease-out, opacity 150ms, margin-top 150ms ease-out; }
+[data-cf-err][data-open] { grid-template-rows: 1fr; opacity: 1; margin-top: 0; animation: cf-open 150ms ease-out; }
+@keyframes cf-tick { 0% { transform: translateX(-6px); } 33.333% { transform: none; } 66.667% { transform: translateX(6px); } }
+@keyframes cf-rise { from { opacity: 0; transform: translateY(0.25em); } }
+@keyframes cf-snap { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes cf-fade { from { opacity: 0; } }
+@keyframes cf-open { from { grid-template-rows: 0fr; opacity: 0; margin-top: -14px; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-cf-stage], [data-cf-icon] svg, [data-cf-sq], form[data-leaving], [data-cf-err] { transition: none; }
+  [data-cf-sq], [data-cf-title], [data-cf-title] .sh-square, [data-cf-thanks], [data-cf-err] { animation: none !important; }
+}

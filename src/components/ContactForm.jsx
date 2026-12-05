@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 
 const inquiryOptions = ["General Inquiry", "Project Request", "Consulting"];
@@ -6,6 +6,8 @@ const empty = { name: "", email: "", inquiryType: "", message: "" };
 
 const inputClass = (invalid) =>
   `block w-full rounded-none border bg-bg px-4 py-3 text-base text-text transition-colors placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text md:text-lg ${invalid ? "border-accent-text" : "border-border hover:border-muted"}`;
+
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const validate = (v) => {
   const e = {};
@@ -36,17 +38,28 @@ const ContactForm = () => {
   const [values, setValues] = useState(empty);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false); // after the first submit, validate live
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle"); // idle | sending | leaving | sent | error ("leaving" = the form fading out, 150ms)
+  const [errShown, setErrShown] = useState(false); // the error box stays mounted once shown, so it can close smoothly
   const [sentTo, setSentTo] = useState(null);
   const [cfToken, setCfToken] = useState(null);
   const [ready, setReady] = useState(false); // a submit before hydration would GET the form into the URL
   const turnstileRef = useRef(null);
   const sentRef = useRef(null);
+  const stageRef = useRef(null);
 
-  // the form unmounts on success, so move focus to the confirmation
   useEffect(() => setReady(true), []);
-  useEffect(() => {
-    if (status === "sent") sentRef.current?.focus();
+  // the form unmounts on success: glide the locked height to the confirmation's, then move focus there
+  useLayoutEffect(() => {
+    if (status !== "sent") return;
+    const stage = stageRef.current, sent = sentRef.current;
+    if (!stage.style.height) return sent.focus(); // reduced motion: instant swap, as before
+    stage.style.height = `${sent.offsetHeight}px`;
+    sent.focus({ preventScroll: true });
+    const t = setTimeout(() => {
+      stage.style.height = ""; // back to auto, so a resize can't leave a stale height
+      sent.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 320);
+    return () => clearTimeout(t);
   }, [status]);
 
   const handleChange = (e) => {
@@ -59,6 +72,12 @@ const ContactForm = () => {
   const resetTurnstile = () => {
     setCfToken(null);
     turnstileRef.current?.reset();
+  };
+
+  const fail = () => {
+    setErrShown(true);
+    setStatus("error");
+    resetTurnstile();
   };
 
   const handleSubmit = async (e) => {
@@ -84,20 +103,21 @@ const ContactForm = () => {
       });
       if (res.ok) {
         setSentTo({ name: values.name.trim(), email: values.email.trim() });
-        setValues(empty);
         setCfToken(null); // single-use token
-        setStatus("sent");
-      } else {
-        setStatus("error");
-        resetTurnstile();
-      }
+        const done = () => { setValues(empty); setStatus("sent"); };
+        if (reduceMotion()) return done();
+        const stage = stageRef.current;
+        stage.style.height = `${stage.offsetHeight}px`; // locked until the confirmation is in (see the layout effect)
+        setStatus("leaving");
+        setTimeout(done, 150);
+      } else fail();
     } catch {
-      setStatus("error");
-      resetTurnstile();
+      fail();
     }
   };
 
   const sending = status === "sending";
+  const busy = sending || status === "leaving";
   const props = (id) => ({
     id,
     name: id,
@@ -111,16 +131,20 @@ const ContactForm = () => {
     <div>
       <p aria-live="polite" className="sr-only">
         {sending && "Sending…"}
-                {status === "error" && "That didn't send."}
+        {status === "error" && "That didn't send."}
       </p>
 
+      <div ref={stageRef} data-cf-stage>
       {status === "sent" ? (
         <div ref={sentRef} tabIndex={-1} className="flex flex-col gap-2.5 focus:outline-none">
-          <p className="t-h3">Message sent.</p>
-          <p className="t-body break-words text-muted">Thanks, {sentTo.name}. I'll reply to {sentTo.email}.</p>
+          {/* sized like the Contact email, not a section title; rises like one, square snaps in (global.css, cf-) */}
+          <p data-cf-title className="font-display text-[28px] font-black uppercase leading-none tracking-[-0.01em] md:text-[48px] lg:text-[clamp(34px,3.333vw,48px)]">
+            Sent<span className="sh-square" aria-hidden="true" />
+          </p>
+          <p data-cf-thanks className="t-body break-words text-muted">Thanks, {sentTo.name}. I'll reply to {sentTo.email}.</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate aria-busy={sending} className="flex flex-col gap-3.5">
+        <form onSubmit={handleSubmit} noValidate aria-busy={busy} data-leaving={status === "leaving" ? "" : undefined} className="flex flex-col gap-3.5">
           <div className="grid gap-3.5 md:grid-cols-2 md:gap-5">
             <Field id="name" label="Full name" error={errors.name}>
               <input {...props("name")} type="text" maxLength={100} autoComplete="name" placeholder="Juan dela Cruz" required className={inputClass(errors.name)} />
@@ -144,10 +168,14 @@ const ContactForm = () => {
             <textarea {...props("message")} rows={4} maxLength={5000} placeholder="What would you like to talk about?" required className={`${inputClass(errors.message)} min-h-[120px] resize-y`} />
           </Field>
 
-          {status === "error" && (
-            <div className="flex flex-col gap-1.5 border border-accent-text px-5 py-4">
-              <p className="text-lg font-medium">That didn't send.</p>
-              <p className="t-small">Try again, or email <a href="mailto:contact@charlesterrenal.com" className="underline">contact@charlesterrenal.com</a>.</p>
+          {errShown && (
+            <div data-cf-err data-open={status === "error" ? "" : undefined}>
+              <div className="overflow-hidden">
+                <div className="flex flex-col gap-1.5 border border-accent-text px-5 py-4">
+                  <p className="text-lg font-medium">That didn't send.</p>
+                  <p className="t-small">Try again, or email <a href="mailto:contact@charlesterrenal.com" className="underline">contact@charlesterrenal.com</a>.</p>
+                </div>
+              </div>
             </div>
           )}
 
@@ -163,19 +191,21 @@ const ContactForm = () => {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={sending || !ready}
+              disabled={busy || !ready}
+              data-sending={sending ? "" : undefined}
               className="flex min-h-[60px] w-full items-center justify-between gap-3 bg-accent-text py-[18px] pl-7 pr-6 text-lg text-bg transition-colors hover:bg-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text disabled:cursor-default disabled:hover:bg-accent-text md:w-auto md:justify-start"
             >
               {sending ? "Sending…" : "Send message"}
-              {sending ? (
-                <span aria-hidden="true" className="size-2.5 bg-bg motion-safe:animate-pulse" />
-              ) : (
-                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 10h14M11 4l6 6-6 6" /></svg>
-              )}
+              {/* both mounted: while sending the arrow slides out and the square ticks in its place */}
+              <span aria-hidden="true" data-cf-icon className="relative size-5 shrink-0">
+                <svg viewBox="0 0 20 20" className="absolute inset-0 size-5" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 10h14M11 4l6 6-6 6" /></svg>
+                <span data-cf-sq className="absolute left-[5px] top-[5px] size-2.5 bg-bg" />
+              </span>
             </button>
           </div>
         </form>
       )}
+      </div>
     </div>
   );
 };

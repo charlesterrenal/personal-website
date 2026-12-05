@@ -281,3 +281,13 @@ test("recap: a photo never grows past a third of the row, so one photo isn't str
   const b = h.match(/<button[^>]*data-photo-index[^>]*>/g) || []; assert.ok(b.length > 0);
   for (const x of b) assert.match(x, /md:max-w-\[calc\(\(100%-40px\)\/3\)\]/);
 });
+
+test("/: contact form ships the send-motion markup and CSS", () => {
+  const h = page("/"); const c = h.slice(h.indexOf('id="contact"'));
+  assert.match(c, /data-cf-stage/);
+  const icon = c.match(/<span[^>]*data-cf-icon[^>]*>[\s\S]*?<\/span>\s*<\/span>/)?.[0] ?? "";
+  assert.match(icon, /<svg/); assert.match(icon, /data-cf-sq/);
+  const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
+  assert.match(css, /@keyframes cf-tick/); assert.match(css, /@keyframes cf-snap/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)[^@]*data-cf-/); // the cf rules have their reduced-motion override
+});
