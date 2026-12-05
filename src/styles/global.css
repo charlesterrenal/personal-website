@@ -176,7 +176,8 @@ html { scrollbar-gutter: stable; }
 [data-cf-sq] { opacity: 0; transition: opacity 150ms; }
 [data-sending] [data-cf-icon] svg { transform: translateX(8px); opacity: 0; }
 [data-sending] [data-cf-sq] { opacity: 1; animation: cf-tick 900ms steps(1) infinite; }
-form[data-leaving] { opacity: 0; transition: opacity 150ms; }
+[data-cf-stage] > [data-leaving] { opacity: 0; transition: opacity 150ms; } /* the form going to SENT, or SENT going back to the form */
+form[data-back] { animation: cf-fade 300ms ease-out both; }
 [data-cf-title] { animation: cf-rise 500ms ease-out both; }
 [data-cf-title] .sh-square { animation: cf-snap 120ms cubic-bezier(0.3, 1.6, 0.6, 1) 450ms both; }
 [data-cf-thanks] { animation: cf-fade 300ms ease-out 600ms both; }
@@ -189,6 +190,6 @@ form[data-leaving] { opacity: 0; transition: opacity 150ms; }
 @keyframes cf-fade { from { opacity: 0; } }
 @keyframes cf-open { from { grid-template-rows: 0fr; opacity: 0; margin-top: -14px; } }
 @media (prefers-reduced-motion: reduce) {
-  [data-cf-stage], [data-cf-icon] svg, [data-cf-sq], form[data-leaving], [data-cf-err] { transition: none; }
-  [data-cf-sq], [data-cf-title], [data-cf-title] .sh-square, [data-cf-thanks], [data-cf-err] { animation: none !important; }
+  [data-cf-stage], [data-cf-icon] svg, [data-cf-sq], [data-cf-stage] > [data-leaving], [data-cf-err] { transition: none; }
+  [data-cf-sq], [data-cf-title], [data-cf-title] .sh-square, [data-cf-thanks], [data-cf-err], form[data-back] { animation: none !important; }
 }

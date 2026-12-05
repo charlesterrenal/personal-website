@@ -7,6 +7,7 @@ const empty = { name: "", email: "", inquiryType: "", message: "" };
 const inputClass = (invalid) =>
   `block w-full rounded-none border bg-bg px-4 py-3 text-base text-text transition-colors placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text md:text-lg ${invalid ? "border-accent-text" : "border-border hover:border-muted"}`;
 
+const SENT_FOR = 8000; // ms the confirmation stays before the empty form glides back (user pick)
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const validate = (v) => {
@@ -38,7 +39,9 @@ const ContactForm = () => {
   const [values, setValues] = useState(empty);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false); // after the first submit, validate live
-  const [status, setStatus] = useState("idle"); // idle | sending | leaving | sent | error ("leaving" = the form fading out, 150ms)
+  // idle | sending | leaving | sent | returning | back | error
+  // leaving = the form fading out (150ms); returning = the confirmation fading out after SENT_FOR; back = the form gliding in
+  const [status, setStatus] = useState("idle");
   const [errShown, setErrShown] = useState(false); // the error box stays mounted once shown, so it can close smoothly
   const [sentTo, setSentTo] = useState(null);
   const [cfToken, setCfToken] = useState(null);
@@ -46,21 +49,50 @@ const ContactForm = () => {
   const turnstileRef = useRef(null);
   const sentRef = useRef(null);
   const stageRef = useRef(null);
+  const formRef = useRef(null);
+  const messageRef = useRef(null);
 
   useEffect(() => setReady(true), []);
-  // the form unmounts on success: glide the locked height to the confirmation's, then move focus there
+  // desktop: the Contact photo spans the section's height, so a dragged-taller message box would stretch and zoom it.
+  // --grow (the box's height past its natural size) lifts the photo's bottom by the same amount (Contact.astro)
+  useEffect(() => {
+    const box = messageRef.current, section = box?.closest("section");
+    if (!box || !section) return;
+    const natural = box.offsetHeight; // mounted without a dragged height
+    const ro = new ResizeObserver(() => section.style.setProperty("--grow", `${Math.max(0, box.offsetHeight - natural)}px`));
+    ro.observe(box);
+    return () => { ro.disconnect(); section.style.removeProperty("--grow"); };
+  }, [status === "sent" || status === "returning"]); // the form unmounts while the confirmation shows
+  // the stage's content swaps (form -> confirmation on success, back after SENT_FOR): glide the locked height to the new content's
   useLayoutEffect(() => {
-    if (status !== "sent") return;
-    const stage = stageRef.current, sent = sentRef.current;
-    if (!stage.style.height) return sent.focus(); // reduced motion: instant swap, as before
-    stage.style.height = `${sent.offsetHeight}px`;
-    sent.focus({ preventScroll: true });
-    const t = setTimeout(() => {
-      stage.style.height = ""; // back to auto, so a resize can't leave a stale height
-      sent.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }, 320);
-    return () => clearTimeout(t);
+    if (status !== "sent" && status !== "back") return;
+    const stage = stageRef.current, el = status === "sent" ? sentRef.current : formRef.current;
+    const timers = [];
+    if (status === "sent") el.focus({ preventScroll: !!stage.style.height });
+    if (stage.style.height) { // reduced motion never locks it: instant swap
+      stage.style.height = `${el.offsetHeight}px`;
+      timers.push(setTimeout(() => {
+        stage.style.height = ""; // back to auto, so a resize can't leave a stale height
+        if (status === "sent") el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }, 320));
+    }
+    if (status === "sent") timers.push(setTimeout(returnToForm, SENT_FOR));
+    else timers.push(setTimeout(() => setStatus("idle"), 320));
+    return () => timers.forEach(clearTimeout);
   }, [status]);
+
+  const returnToForm = () => {
+    const hadFocus = sentRef.current?.contains(document.activeElement);
+    const show = () => {
+      setSubmitted(false); setErrors({}); // a fresh form: no live validation until the next submit
+      setStatus(reduceMotion() ? "idle" : "back");
+      if (hadFocus) requestAnimationFrame(() => formRef.current?.focus({ preventScroll: true })); // focus stays in the section, not on <body>
+    };
+    if (reduceMotion()) return show();
+    stageRef.current.style.height = `${stageRef.current.offsetHeight}px`;
+    setStatus("returning");
+    setTimeout(show, 150);
+  };
 
   const handleChange = (e) => {
     const next = { ...values, [e.target.name]: e.target.value };
@@ -135,8 +167,8 @@ const ContactForm = () => {
       </p>
 
       <div ref={stageRef} data-cf-stage>
-      {status === "sent" ? (
-        <div ref={sentRef} tabIndex={-1} className="flex flex-col gap-2.5 focus:outline-none">
+      {status === "sent" || status === "returning" ? (
+        <div ref={sentRef} tabIndex={-1} data-leaving={status === "returning" ? "" : undefined} className="flex flex-col gap-2.5 focus:outline-none">
           {/* sized like the Contact email, not a section title; rises like one, square snaps in (global.css, cf-) */}
           <p data-cf-title className="font-display text-[28px] font-black uppercase leading-none tracking-[-0.01em] md:text-[48px] lg:text-[clamp(34px,3.333vw,48px)]">
             Sent<span className="sh-square" aria-hidden="true" />
@@ -144,7 +176,7 @@ const ContactForm = () => {
           <p data-cf-thanks className="t-body break-words text-muted">Thanks, {sentTo.name}. I'll reply to {sentTo.email}.</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate aria-busy={busy} data-leaving={status === "leaving" ? "" : undefined} className="flex flex-col gap-3.5">
+        <form ref={formRef} tabIndex={-1} onSubmit={handleSubmit} noValidate aria-busy={busy} data-leaving={status === "leaving" ? "" : undefined} data-back={status === "back" ? "" : undefined} className="flex flex-col gap-3.5 focus:outline-none">
           <div className="grid gap-3.5 md:grid-cols-2 md:gap-5">
             <Field id="name" label="Full name" error={errors.name}>
               <input {...props("name")} type="text" maxLength={100} autoComplete="name" placeholder="Juan dela Cruz" required className={inputClass(errors.name)} />
@@ -165,7 +197,7 @@ const ContactForm = () => {
           </Field>
 
           <Field id="message" label="Message" error={errors.message}>
-            <textarea {...props("message")} rows={4} maxLength={5000} placeholder="What would you like to talk about?" required className={`${inputClass(errors.message)} min-h-[120px] resize-y`} />
+            <textarea ref={messageRef} {...props("message")} rows={4} maxLength={5000} placeholder="What would you like to talk about?" required className={`${inputClass(errors.message)} min-h-[120px] resize-y`} />
           </Field>
 
           {errShown && (

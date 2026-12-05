@@ -314,3 +314,20 @@ test("/privacy/: names the Sheet copy, the confirmation email, Resend and Google
   assert.match(h, /href="https:\/\/policies\.google\.com\/privacy"/);
   assert.equal(h.includes("keeps no copy"), false);
 });
+
+test("contact: a taller message box lifts the desktop photo's bottom instead of stretching it", () => {
+  const s = section(page("/"), 'id="contact"');
+  assert.match(s.match(/<div class="pointer-events-none absolute[^"]*"/)[0], /lg:bottom-\[var\(--grow,0px\)\]/);
+  const src = readFileSync("src/components/ContactForm.jsx", "utf8");
+  assert.match(src, /setProperty\("--grow"/);
+});
+
+test("contact form: SENT glides back to an empty form after 8s", () => {
+  const src = readFileSync("src/components/ContactForm.jsx", "utf8");
+  assert.match(src, /const SENT_FOR = 8000;/);
+  assert.match(src, /setTimeout\(returnToForm, SENT_FOR\)/);
+  assert.match(src, /setSubmitted\(false\); setErrors\(\{\}\)/); // no live errors on the fresh form
+  const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
+  assert.match(css, /form\[data-back\]\{animation:[^}]*cf-fade/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)[^@]*form\[data-back\]/);
+});
