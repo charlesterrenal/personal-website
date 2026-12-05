@@ -202,16 +202,17 @@ export const experience = [
   },
 ];
 
-// order = carousel order; the second slide is focused at load (user: StellarPH is the main slide)
+// order = carousel order, and it loops; the second slide is focused at load (user: StellarPH is the main slide).
+// Tutorials Dojo (blue) sits between the two purples: StellarPH and, through the loop, Cisco NetConnect
 export const communities = [
   {
-    name: "Cisco NetConnect PUP",
-    role: "Enterprise Networking Co‑Lead", // non-breaking hyphen: phones broke it after "Co-"
-    line: "Manila chapter. Paperwork, events, and everything in between.",
-    color: "#7B5CFF",
-    url: "https://www.linkedin.com/company/cncp-mnl/",
-    logo: cncpLogo,
-    photo: cncpPhoto, photoAlt: "Cisco NetConnect members on a visit to the WhiteCloak office", focus: "68% 100%",
+    name: "Tutorials Dojo",
+    role: null, // the community has no roles
+    line: "Builders and people in tech coming together to collaborate.",
+    color: "#0050B2",
+    url: "https://community.tutorialsdojo.ai/community",
+    logo: tdLogo,
+    photo: tdPhoto, photoAlt: "A selfie with a fellow builder at a Tutorials Dojo meetup", focus: "55% 42%",
   },
   {
     name: "StellarPH",
@@ -232,12 +233,12 @@ export const communities = [
     photo: icpepPhoto, photoAlt: "ICPEP.SE PUP Manila members in a group photo", focus: "50% 35%",
   },
   {
-    name: "Tutorials Dojo",
-    role: null, // the community has no roles
-    line: "Builders and people in tech coming together to collaborate.",
-    color: "#0050B2",
-    url: "https://community.tutorialsdojo.ai/community",
-    logo: tdLogo,
-    photo: tdPhoto, photoAlt: "A selfie with a fellow builder at a Tutorials Dojo meetup", focus: "55% 42%",
+    name: "Cisco NetConnect PUP",
+    role: "Enterprise Networking Co‑Lead", // non-breaking hyphen: phones broke it after "Co-"
+    line: "Manila chapter. Paperwork, events, and everything in between.",
+    color: "#7B5CFF",
+    url: "https://www.linkedin.com/company/cncp-mnl/",
+    logo: cncpLogo,
+    photo: cncpPhoto, photoAlt: "Cisco NetConnect members on a visit to the WhiteCloak office", focus: "55% 100%",
   },
 ];

@@ -2,12 +2,12 @@
 import { Image } from "astro:assets";
 import ContactForm from "../ContactForm.jsx";
 import { email, socials } from "../../lib/socials.js";
-import photo from "../../assets/home/contact.png"; // stand-in from Figma: PH100 talk, needs a different shot
+import photo from "../../assets/home/contact.jpg"; // graduation day; same grade as the community photos
 ---
 
 <section id="contact" data-reveal class="relative overflow-hidden pb-20 pt-[300px] md:pb-24 md:pt-[420px] lg:py-section">
   <div class="pointer-events-none absolute inset-x-0 top-0 h-[380px] md:h-[520px] lg:inset-y-0 lg:bottom-[var(--grow,0px)] lg:right-auto lg:h-auto lg:w-[44.44%]">
-    <Image src={photo} alt="Speaking at a PH100 event, pointing at a screen of photos" widths={[480, 768, 1280]} sizes="(min-width: 1024px) 640px, 100vw" format="webp" class="size-full object-cover object-[50%_20%] lg:object-left" />
+    <Image src={photo} alt="Charles in his graduation cap and gown" widths={[480, 768, 1280]} sizes="(min-width: 1024px) 640px, 100vw" format="webp" class="size-full object-cover object-[50%_25%] lg:object-[45%_30%]" />
     <span class="photo-fade absolute inset-0"></span>
     <!-- halftone dots only in the darkest part of the fade (spec 2026-12-05-texture-design) -->
     <span data-halftone="top" class="ht-t" aria-hidden="true"></span>
