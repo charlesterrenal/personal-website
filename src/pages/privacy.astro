@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { email } from "../lib/socials.js";
 
 // Constant on purpose: update when the policy changes, not on every build.
-const updated = "Dec 3, 2026";
+const updated = "Dec 5, 2026";
 const mail = { href: `mailto:${email}`, label: email };
 // Each paragraph is a list of parts: plain text, or a link { href, label }.
 const sections = [
@@ -25,7 +25,7 @@ const sections = [
   },
   {
     title: "Services that process data",
-    text: ["Cloudflare hosts this site and runs Turnstile, the spam check on the contact form. To deliver pages and tell people from bots, Cloudflare may process your IP address and basic browser details. See ", { href: "https://www.cloudflare.com/privacypolicy/", label: "Cloudflare's privacy policy" }, ". The site's fonts load from Google Fonts, so Google receives your IP address when a page loads. See ", { href: "https://policies.google.com/privacy", label: "Google's privacy policy" }, "."],
+    text: ["Cloudflare hosts this site and runs Turnstile, the spam check on the contact form. To deliver pages and tell people from bots, Cloudflare may process your IP address and basic browser details. See ", { href: "https://www.cloudflare.com/privacypolicy/", label: "Cloudflare's privacy policy" }, " and its ", { href: "https://www.cloudflare.com/turnstile-privacy-policy/", label: "Turnstile Privacy Addendum" }, ". The site's fonts load from Google Fonts, so Google receives your IP address when a page loads. See ", { href: "https://policies.google.com/privacy", label: "Google's privacy policy" }, "."],
   },
   {
     title: "Cookies and analytics",
