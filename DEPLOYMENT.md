@@ -9,7 +9,7 @@ The site is static (`npm run build` writes `dist/`). It is hosted on **Cloudflar
 
 ## One-time setup (manual: needs your accounts)
 
-Done in December 2026: `charlesterrenal.com` and `www` serve this Worker since 2026-12-05 (`www` redirects to the root). n8n C mark and `Valid?` list updated the same day. Left from step 7: stop the old container. Keep the steps below for a rebuild from scratch.
+Done in December 2026: `charlesterrenal.com` and `www` serve this Worker since 2026-12-05 (`www` redirects to the root). n8n C mark and `Valid?` list updated the same day. The old Docker container (`portfolio`, GHCR image) was removed the same day, so the move is complete. Keep the steps below for a rebuild from scratch.
 
 1. **Create the Worker from the repo.** Cloudflare dashboard, Workers & Pages, Create, Import a repository, pick this repo. The Worker name must be `personal-website` (the `name` in `wrangler.jsonc`) or the build fails.
 2. **Build settings:** build command `npm run build`, deploy command `npx wrangler deploy`, root directory `/`. Docs: <https://developers.cloudflare.com/workers/ci-cd/builds/configuration/>.
