@@ -95,7 +95,8 @@ const links = [
 <script>
   const fixed = document.querySelector<HTMLElement>("[data-menu-fixed]")!;
   const morph = document.querySelector<HTMLElement>("[data-morph]")!;
-  new IntersectionObserver(([e]) => {
+  new IntersectionObserver((es) => {
+    const e = es.at(-1)!; // a batch can hold several updates for the one target: the last is current
     fixed.toggleAttribute("data-shown", !e.isIntersecting);
     morph.toggleAttribute("data-collapsed", !e.isIntersecting);
   }).observe(document.querySelector("[data-topbar]")!);

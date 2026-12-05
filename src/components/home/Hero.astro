@@ -58,7 +58,7 @@ const lines = ["I build things,", "and build up the people", "around them."];
   .fade { background: linear-gradient(180deg, rgba(17,17,17,.7) 0%, rgba(17,17,17,0) 20%, rgba(17,17,17,0) 50%, rgba(17,17,17,.85) 82%, #111 100%); }
   .intro { top: calc(490px - (844px - var(--h))); }
   .ht-b { --ht: 81px; }
-  .ht-l { --ht: 92px; }
+  .ht-l { --ht: 92px; left: -1px; } /* 1px past the photo edge: at fractional scales (zoom, Windows scaling) the edge pixel leaked a line of photo */
   /* statement lines: masks for the opening intro (Intro.astro); the margin keeps descenders uncut at rest */
   [data-line] { overflow-clip-margin: 0.15em; }
   .marquee { height: 0.82em; } /* ~18% of the line box cut at the bottom, as in Figma */

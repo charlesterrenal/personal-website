@@ -40,6 +40,10 @@ test("ics escapes backslash first, newlines, and folds long lines", () => {
   assert.ok(s.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
   assert.ok(s.replace(/\r\n /g, "").includes("\\nB\\\\C\r\n"));
 });
+test("ics escapes a lone carriage return", () => {
+  const s = toIcs({ ...e, title: "A\rB" }, new Date());
+  assert.ok(s.includes("SUMMARY:A\\nB\r\n"));
+});
 test("ics folding never splits multi-byte characters", () => {
   const s = toIcs({ ...e, title: "é".repeat(100) }, new Date());
   const lines = s.split("\r\n");

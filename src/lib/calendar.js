@@ -14,7 +14,7 @@ export const googleCalendarUrl = ({ title, date, time, end, location, details })
   return `https://calendar.google.com/calendar/render?${p}`;
 };
 
-const esc = (s) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+const esc = (s) => s.replace(/[\\;,]/g, "\\$&").replace(/\r\n|\r|\n/g, "\\n");
 
 // fold at 75 octets; continuation lines carry a leading space that counts toward 75
 const fold = (line) => {

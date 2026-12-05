@@ -18,7 +18,6 @@ content:
     type: collection
     path: src/content/blog
     format: yaml-frontmatter
-    exclude: [README.md]
     view:
       fields: [title, date, draft]
       sort: [date]
