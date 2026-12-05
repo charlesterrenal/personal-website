@@ -100,11 +100,12 @@ const arrow = "M8 28h40M31 11l17 17-17 17";
   .cs-dot[data-progress] { width: 40px; }
   .cs-dot[aria-current="true"][data-progress] span { position: relative; width: 24px; background-color: #2E2D29; }
   .cs-dot[data-progress] span::after {
-    content: ""; position: absolute; inset-block: 0; left: 0; width: 0;
-    background-color: #D24973; animation: cs-progress 5s linear forwards;
+    content: ""; position: absolute; inset: 0;
+    background-color: #D24973; transform: scaleX(0); transform-origin: left;
+    animation: cs-progress 5s linear forwards;
   }
   .cs[data-hold-paused] .cs-dot[data-progress] span::after { animation-play-state: paused; }
-  @keyframes cs-progress { to { width: 100%; } }
+  @keyframes cs-progress { to { transform: scaleX(1); } }
   .cs-play { display: none; }
   .cs[data-paused] .cs-bars { display: none; }
   .cs[data-paused] .cs-play { display: inline; }
