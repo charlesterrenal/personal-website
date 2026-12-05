@@ -28,7 +28,7 @@ for (const [name, h] of Object.entries(html)) {
     const img = h.match(/<img[^>]*>/g) || [];
     assert.equal(img.length, 1);
     assert.match(img[0], /alt="C"/);
-    assert.match(img[0], /src="https:\/\/(personal-website\.charleichaz\.workers\.dev|charlesterrenal\.com)\/images\/email\/c-mark\.png"/); // real host, never a placeholder
+    assert.match(img[0], /src="https:\/\/charlesterrenal\.com\/images\/email\/c-mark\.png"/); // the live domain, never workers.dev or a placeholder
   });
 }
 

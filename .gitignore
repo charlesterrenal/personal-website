@@ -7,7 +7,6 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
-optimize.md
 
 # Future-proofing
 .env
@@ -20,7 +19,8 @@ public/images/dcfc-certification.png
 public/images/nc2-css.png
 public/images/nc2-ms.png
 
-# brainstorming mockups
+# local working notes: brainstorming mockups, design specs and plans, session handoff
 .superpowers/
+docs/superpowers/
 HANDOFF.md
 emails/preview/

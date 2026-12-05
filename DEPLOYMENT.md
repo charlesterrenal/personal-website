@@ -9,7 +9,7 @@ The site is static (`npm run build` writes `dist/`). It is hosted on **Cloudflar
 
 ## One-time setup (manual: needs your accounts)
 
-Do these in order. The old self-hosted container keeps serving until step 7.
+Done in December 2026: `charlesterrenal.com` and `www` serve this Worker since 2026-12-05 (`www` redirects to the root). Left from step 7: test the live form, trim the n8n `Valid?` list (`emails/SETUP.md` step 8), change the C mark `src` in both n8n email nodes, and stop the old container. Keep the steps below for a rebuild from scratch.
 
 1. **Create the Worker from the repo.** Cloudflare dashboard, Workers & Pages, Create, Import a repository, pick this repo. The Worker name must be `personal-website` (the `name` in `wrangler.jsonc`) or the build fails.
 2. **Build settings:** build command `npm run build`, deploy command `npx wrangler deploy`, root directory `/`. Docs: <https://developers.cloudflare.com/workers/ci-cd/builds/configuration/>.
@@ -17,9 +17,26 @@ Do these in order. The old self-hosted container keeps serving until step 7.
 4. **Check the new deploy** at the `*.workers.dev` URL: pages, `/404`, fonts, the contact form, and the response headers (`X-Frame-Options`, the `/_astro/*` cache header). The form test only works if the Turnstile widget's allowed hostnames and the n8n webhook's CORS origin both include the `*.workers.dev` host; add it for the test (and remove it later if you like), or the form fails there even though the deploy is fine.
 5. **GitHub secrets for the daily build** (repo Settings, Secrets and variables, Actions): `CLOUDFLARE_API_TOKEN` (from the "Edit Cloudflare Workers" token template, <https://developers.cloudflare.com/fundamentals/api/get-started/create-token/>) and `CLOUDFLARE_ACCOUNT_ID` (shown in the dashboard under Workers & Pages). Then run the workflow once from the Actions tab to confirm it deploys.
 6. **Turnstile:** in the Cloudflare dashboard, open the widget with site key `0x4AAAAAAD7QAbgaqffQNNkX` and set Widget Mode to **Invisible**.
-7. **Custom domain and DNS:** Worker, Settings, Domains & Routes, add `charlesterrenal.com` (and `www` if used). This moves the domain to the new deploy, so do it only after step 4. Then stop the old container on the server.
-   After the domain moves: in n8n, change the C mark `src` in both `Email to Self` and `Email to Client` (and in `emails/*.html`) from the `*.workers.dev` host to `https://charlesterrenal.com/images/email/c-mark.png`. Send one test message to check the image loads.
+7. **Custom domain and DNS:** if the domain pointed at a Cloudflare Tunnel, remove its hostnames from the `cloudflared` ingress and delete the Tunnel DNS rows first. Then Worker, Settings, Domains & Routes, add `charlesterrenal.com` and `www` as custom domains. This moves the domain to the new deploy, so do it only after step 4. Then stop the old container on the server.
+   After the domain moves: in n8n, set the C mark `src` in both `Email to Self` and `Email to Client` to `https://charlesterrenal.com/images/email/c-mark.png` (`emails/*.html` already use it). Send one test message to check the image loads.
 8. **Pages CMS:** install the Pages CMS GitHub app on this repo (<https://github.com/apps/pages-cms>), sign in at <https://app.pagescms.org>, and check that `blog` and `events` list the example entries and that an edit saves as a commit. Upload a test image and check that it lands next to the entry and that the build resolves it; if not, adjust the media `output` in `.pages.yml`.
+
+## Analytics
+
+Cloudflare Web Analytics, site token in `src/layouts/BaseLayout.astro` (public by design). The beacon loads only in production builds. Automatic setup must stay off in the Web Analytics site settings, or Cloudflare injects a second beacon that the CSP blocks. The CSP allows `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (connect) in `astro.config.mjs`.
+
+## Security hardening (dashboard settings)
+
+From the 2026-12-05 audit. The site headers, CSP, form validation and dependencies passed; these settings live outside the repo:
+
+- [ ] **n8n editor:** Cloudflare Zero Trust, Access, add an application for `n8n.charlesterrenal.com` that requires login, with a Bypass policy for the path `/webhook/*` so the contact form still works. Turn on 2FA for the n8n account.
+- [ ] **DMARC:** DNS TXT record `_dmarc` with `v=DMARC1; p=none; rua=mailto:contact@charlesterrenal.com`. Move to `p=quarantine` after a few clean weeks of reports.
+- [ ] **HSTS:** SSL/TLS, Edge Certificates, HSTS on, max-age 6 months, subdomains off at first.
+- [ ] **Minimum TLS:** SSL/TLS, Edge Certificates, Minimum TLS Version 1.2.
+- [ ] **Webhook CORS:** n8n Webhook node, Options, Allowed Origins `https://charlesterrenal.com`.
+- [ ] **Rate limit:** Security, WAF, Rate limiting rules: one rule on `n8n.charlesterrenal.com` path `/webhook/` (for example 5 requests per 10 seconds per IP, block).
+- [ ] **workers.dev:** Worker, Settings, Domains & Routes: turn off the `workers.dev` route and Preview URLs, so the site has one public address.
+- [ ] Optional: CAA record limiting certificates to the CAs Cloudflare uses.
 
 ## Rolling back
 

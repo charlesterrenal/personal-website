@@ -2,9 +2,9 @@
 
 The two email templates in this folder are pasted into the n8n contact workflow. Both emails send from `contact@charlesterrenal.com` through Resend. Mail *to* `contact@` stays on Porkbun forwarding: do **not** enable Cloudflare Email Routing.
 
-Do the steps in order. Steps 1-7 can run now. Step 8 waits until `charlesterrenal.com` serves the new site (DEPLOYMENT.md step 7). Step 9 can run any time after step 2.
+Do the steps in order. Step 9 can run any time after step 2. Steps 1-7 and 9 were done in December 2026; step 8 is the one left.
 
-**Before step 5:** the C mark image must be live. The templates load it from the Worker's `*.workers.dev` URL, and the Worker serves only what is on `main`. So `public/images/email/c-mark.png` must be merged and deployed first. Open `https://<worker>.workers.dev/images/email/c-mark.png` in a browser and check that it shows the C. Also check that the `src` in both `.html` files is the real Worker host, not the `WORKERS-SUBDOMAIN` placeholder.
+**Before step 5:** the templates load the C mark from `https://charlesterrenal.com/images/email/c-mark.png` (`public/images/email/c-mark.png`, live once it is on `main`). Open that URL in a browser and check that it shows the C. If you pasted the templates into n8n while they still pointed at the `*.workers.dev` host, paste the current `.html` again (or change the `src` in both email nodes).
 
 To look at the templates with sample values: `npm run emails:preview`, then open `emails/preview/auto-reply.html` and `emails/preview/notification.html`.
 
@@ -77,7 +77,7 @@ Send one message from the live (old) site with an old category, to an address yo
 
 ## 8. After the domain moves (DEPLOYMENT.md step 7)
 
-Not after the `*.workers.dev` deploy: until the domain moves, `charlesterrenal.com` still serves the old site with the old categories, and trimming early rejects every real visitor. Once `charlesterrenal.com` shows the new site, send one message from it with a new category, for example `Speaking or community`. When both emails arrive, trim the `Valid?` list to the new four:
+`charlesterrenal.com` serves the new site since 2026-12-05, so this can run now. Send one message from it with a new category, for example `Speaking or community`. When both emails arrive, trim the `Valid?` list to the new four:
 
 ```
 ['Project or collaboration','Speaking or community','Work or hiring','Something else']

@@ -1,14 +1,15 @@
 # Portfolio Website
 
-Source code for my personal website at [charlesterrenal.com](https://charlesterrenal.com): a minimalist portfolio covering my work in computer engineering, networking, and systems administration, plus a blog and pages for the events and talks I'm part of.
+Source code for my personal website at [charlesterrenal.com](https://charlesterrenal.com): a dark, story-led portfolio (about, expertise, work, experience, communities, contact), plus a blog and an events page for the tech events I attend, speak at or help run.
 
 ## Tech Stack
 
-* **Frontend:** Astro 7 (static pages, Markdown content), a React 18 island for the contact form, Tailwind CSS
-* **Contact form:** n8n webhook workflow, protected by Cloudflare Turnstile
+* **Frontend:** Astro 7 (static pages, Markdown content), a React 18 island for the contact form, Tailwind CSS 3
+* **Contact form:** n8n webhook workflow, protected by Cloudflare Turnstile. It logs each message to a Google Sheet and sends two branded emails (to me and an auto-reply) from `contact@` through Resend. Templates and setup: `emails/`.
 * **Hosting:** Cloudflare Workers static assets: deployed on every push to `main`, rebuilt daily
-* **Content editing:** [Pages CMS](https://pagescms.org) (`.pages.yml`)
-* **Environment:** domain, Turnstile and hosting all on Cloudflare
+* **Analytics:** Cloudflare Web Analytics (cookieless, production builds only)
+* **Content editing:** [Pages CMS](https://pagescms.org) (`.pages.yml`) for the blog and events
+* **Environment:** domain, DNS, Turnstile, analytics and hosting all on Cloudflare
 
 ## Local Development
 
@@ -19,12 +20,20 @@ npm install
 npm run dev       # dev server at http://localhost:4321 (shows drafts)
 npm run build     # production build into dist/
 npm run preview   # serve the production build locally
+npm test          # unit tests (tests/*.test.js)
+npm run test:dist # builds twice (with the draft fixtures, then empty) and checks the output
+npm run emails:preview  # fills the email templates with sample values into emails/preview/
 ```
 
 ## Project Structure
 
 * `src/pages/`: one file per route (`index.astro`, `blog/`, `events/`, `privacy.astro`, `404.astro`, `rss.xml.js`).
+* `src/data/home.js`: the homepage content (expertise, work, experience, communities). Edit it to add a project or community; images go in `src/assets/`.
+* `src/components/home/`: one component per homepage section. Shared parts (top bar, footer, carousel, contact form) are in `src/components/`.
 * `src/content/`: the Markdown posts and events. Schemas are in `src/content.config.ts`.
+* `src/lib/`: helpers (dates, calendar links, socials, email address). `src/scripts/`: client scripts (motion, carousel, page transitions).
+* `emails/`: the two contact email templates pasted into n8n, and `SETUP.md` for the mail setup.
+* `tests/`: unit tests; `tests/dist/` checks the built site.
 * `public/`: files copied to the site root as-is, including `images/` and `_headers` (response headers a `<meta>` CSP can't set, plus asset caching).
 * `astro.config.mjs`: site config, including the Content-Security-Policy that Astro writes into every page as a `<meta>` tag. Update it when adding a new external script, font, iframe or API.
 * `.pages.yml`: Pages CMS fields for the blog and events collections.
