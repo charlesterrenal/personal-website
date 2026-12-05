@@ -331,3 +331,11 @@ test("contact form: SENT glides back to an empty form after 8s", () => {
   assert.match(css, /form\[data-back\]\{animation:[^}]*cf-fade/);
   assert.match(css, /prefers-reduced-motion:\s*reduce\)[^@]*form\[data-back\]/);
 });
+
+test("/: community names link to their sites in a new tab; side captions leave the tab order", () => {
+  const c = section(page("/"), 'id="communities"');
+  for (const u of ["https://www.linkedin.com/company/cncp-mnl/", "https://stellarph.io", "https://www.facebook.com/ICPEP.SE.PUPManila", "https://community.tutorialsdojo.ai/community"])
+    assert.match(c, new RegExp(`<h3[^>]*>\\s*<a[^>]*href="${u.replace(/[.?]/g, "\\$&")}"[^>]*target="_blank"[^>]*>[\\s\\S]*?\\(opens in a new tab\\)`), u);
+  const css = readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`dist/_astro/${f}`, "utf8")).join("");
+  assert.match(css, /\.cm \.cs-slide:not\(\[data-focus\]\) \.cm-cap[^{]*\{[^}]*visibility:hidden/);
+});

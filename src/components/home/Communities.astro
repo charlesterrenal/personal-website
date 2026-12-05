@@ -20,7 +20,14 @@ const start = Math.min(1, communities.length - 1);
           <span aria-hidden="true" class="cm-fade absolute inset-x-0 bottom-0 h-[60%]" />
           <div data-caption class="cm-cap absolute inset-x-5 bottom-5 flex flex-col gap-1.5 md:inset-x-8 md:bottom-7 lg:inset-x-[calc(32*var(--u))] lg:bottom-[calc(28*var(--u))]">
             {/* desktop: the caption scales with the slide (--u is capped by window height), so short windows keep the proportions */}
-            <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[max(32px,calc(64*var(--u)))]">{c.name}</h3>
+            <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[max(32px,calc(64*var(--u)))]">
+              {c.url ? (
+                <a href={c.url} target="_blank" rel="noreferrer" class="underline-offset-4 hover:underline">
+                  {c.name}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : c.name}
+            </h3>
             {(c.logo || c.role) && (
               <p class="flex items-center gap-2.5 text-base md:text-lg lg:text-[max(15px,calc(18*var(--u)))]">
                 {c.logo && <Image src={c.logo} alt="" width={24} densities={[1, 2]} class="size-6 bg-white object-contain" />}
@@ -56,10 +63,13 @@ const start = Math.min(1, communities.length - 1);
     --b: color-mix(in srgb, var(--c) 31%, #111);
     background: linear-gradient(to bottom, rgb(17 17 17 / 0), color-mix(in srgb, var(--b) 78%, transparent) 45%, var(--b));
   }
-  .cm-cap { transition: opacity 300ms; }
+  /* hidden captions leave the tab order (their names are links); visibility flips after the fade out, and at once on the way in (as Work) */
+  .cm-cap { transition: opacity 300ms, visibility 0s 300ms; }
   :global(.cm .cs-slide:not([data-focus])) .cm-cap, :global(.cm .cs-slide:not([data-focus])) .cm-fade { opacity: 0; }
+  :global(.cm .cs-slide:not([data-focus])) .cm-cap { visibility: hidden; }
+  :global(.cm .cs-slide[data-focus]) .cm-cap { transition: opacity 300ms, visibility 0s; }
   @media (prefers-reduced-motion: reduce) {
-    .cm-img, .cm-tint, .cm-cap { transition: none; }
+    .cm-img, .cm-tint, .cm-cap, :global(.cm .cs-slide[data-focus]) .cm-cap { transition: none; }
   }
 </style>
 
