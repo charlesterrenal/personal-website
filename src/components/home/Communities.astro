@@ -21,10 +21,12 @@ const start = Math.min(1, communities.length - 1);
           <div data-caption class="cm-cap absolute inset-x-5 bottom-5 flex flex-col gap-1.5 md:inset-x-8 md:bottom-7 lg:inset-x-[calc(32*var(--u))] lg:bottom-[calc(28*var(--u))]">
             {/* desktop: the caption scales with the slide (--u is capped by window height), so short windows keep the proportions */}
             <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[max(32px,calc(64*var(--u)))]">{c.name}</h3>
-            <p class="flex items-center gap-2.5 text-base md:text-lg lg:text-[max(15px,calc(18*var(--u)))]">
-              {c.logo && <Image src={c.logo} alt="" width={24} densities={[1, 2]} class="size-6 bg-white object-contain" />}
-              {c.role}
-            </p>
+            {(c.logo || c.role) && (
+              <p class="flex items-center gap-2.5 text-base md:text-lg lg:text-[max(15px,calc(18*var(--u)))]">
+                {c.logo && <Image src={c.logo} alt="" width={24} densities={[1, 2]} class="size-6 bg-white object-contain" />}
+                {c.role}
+              </p>
+            )}
             <p class="t-small text-text/80">{c.line}</p>
           </div>
         </li>

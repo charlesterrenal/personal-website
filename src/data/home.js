@@ -7,6 +7,7 @@ import sttgdcMark from "../assets/logos/sttgdc-mark.png";
 import nexusLogo from "../assets/logos/nexus-logo.webp";
 import cncpLogo from "../assets/logos/cncp-logo.webp";
 import icpepLogo from "../assets/logos/icpeppup-logo.webp";
+import tdLogo from "../assets/logos/td-logo.png"; // community.tutorialsdojo.ai/brand/td-icon-192.png, white mark flattened on black
 import hackathonsPhImg from "../assets/work/hackathons-ph.png";
 import smarth2woImg from "../assets/work/smarth2wo.png";
 import memoryHubImg from "../assets/work/memory-hub.png";
@@ -199,9 +200,9 @@ export const experience = [
 // order = carousel order; Figma shows ICpEP.SE focused with CNCP on its left and a placeholder on its right
 export const communities = [
   {
-    name: "CNCP",
-    role: "[Role]",
-    line: "[One line]",
+    name: "Cisco NetConnect PUP Manila",
+    role: "Enterprise Networking Co‑Lead", // non-breaking hyphen: phones broke it after "Co-"
+    line: "Officer for the Enterprise Networking department: paperwork, events, and everything in between.",
     color: "#7B5CFF",
     url: "https://www.linkedin.com/company/cncp-mnl/",
     logo: cncpLogo,
@@ -214,5 +215,12 @@ export const communities = [
     url: "https://www.facebook.com/ICPEP.SE.PUPManila",
     logo: icpepLogo,
   },
-  { name: "[Community]", role: "[Role]", line: "[One line]", color: "#D24973", url: null, logo: null },
+  {
+    name: "Tutorials Dojo Collaborations",
+    role: null, // the community has no roles
+    line: "Builders and people in tech coming together to collaborate.",
+    color: "#0050B2",
+    url: "https://community.tutorialsdojo.ai/community",
+    logo: tdLogo,
+  },
 ];
