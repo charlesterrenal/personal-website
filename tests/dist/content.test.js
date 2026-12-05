@@ -271,6 +271,10 @@ test("carousel CSS: the loop jump only freezes the slide row, and dots glide bet
   assert.match(c, /\.cs-jump \.cs-track/);
   assert.doesNotMatch(c, /\.cs-jump \*/); // would also freeze the dots at every loop wrap
   assert.match(c, /\.cs-dot\{[^}]*transition:[^};]*width/); });
+test("contact: email is 28 phone, 48 tablet (Figma 119:68 / 140:124)", () => {
+  const a = section(page("/"), 'id="contact"').match(/<a[^>]*href="mailto:[^>]*>/)[0];
+  assert.match(a, /text-\[28px\]/); assert.match(a, /md:text-\[48px\]/);
+});
 test("expertise: Docker uses its brand blue #2496ED (as in Figma)", () => { const h = page("/");
   assert.match(h, /#2496ED/i); assert.doesNotMatch(h, /#6172FF/i); });
 test("recap: a photo never grows past a third of the row, so one photo isn't stretched full width", () => {
