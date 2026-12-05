@@ -18,6 +18,7 @@ Do these in order. The old self-hosted container keeps serving until step 7.
 5. **GitHub secrets for the daily build** (repo Settings, Secrets and variables, Actions): `CLOUDFLARE_API_TOKEN` (from the "Edit Cloudflare Workers" token template, <https://developers.cloudflare.com/fundamentals/api/get-started/create-token/>) and `CLOUDFLARE_ACCOUNT_ID` (shown in the dashboard under Workers & Pages). Then run the workflow once from the Actions tab to confirm it deploys.
 6. **Turnstile:** in the Cloudflare dashboard, open the widget with site key `0x4AAAAAAD7QAbgaqffQNNkX` and set Widget Mode to **Invisible**.
 7. **Custom domain and DNS:** Worker, Settings, Domains & Routes, add `charlesterrenal.com` (and `www` if used). This moves the domain to the new deploy, so do it only after step 4. Then stop the old container on the server.
+   After the domain moves: in n8n, change the C mark `src` in both `Email to Self` and `Email to Client` (and in `emails/*.html`) from the `*.workers.dev` host to `https://charlesterrenal.com/images/email/c-mark.png`. Send one test message to check the image loads.
 8. **Pages CMS:** install the Pages CMS GitHub app on this repo (<https://github.com/apps/pages-cms>), sign in at <https://app.pagescms.org>, and check that `blog` and `events` list the example entries and that an edit saves as a commit. Upload a test image and check that it lands next to the entry and that the build resolves it; if not, adjust the media `output` in `.pages.yml`.
 
 ## Rolling back
