@@ -261,6 +261,12 @@ test("carousel CSS: progress bar animation and its reduced-motion fallback", () 
   assert.match(c, /@keyframes cs-progress/); assert.match(c, /animation-play-state:paused/);
   // smooth: scale the fill (sub-pixel, compositor), never animate width (snaps to 24 whole pixels)
   assert.match(c, /@keyframes cs-progress\s*\{[^}]*transform:\s*scaleX\(1\)/); });
+test("communities: desktop caption scales with the slide (--u), so short windows don't squash the photo under big text", () => {
+  const s = section(page("/"), 'id="communities"');
+  const cap = s.match(/<div[^>]*data-caption[^>]*>[\s\S]*?<\/h3>/)[0];
+  assert.match(cap, /lg:text-\[max\(32px,calc\(64\*var\(--u\)\)\)\]/);
+  assert.match(cap, /lg:bottom-\[calc\(28\*var\(--u\)\)\]/);
+});
 test("carousel CSS: the loop jump only freezes the slide row, and dots glide between widths", () => { const c = css();
   assert.match(c, /\.cs-jump \.cs-track/);
   assert.doesNotMatch(c, /\.cs-jump \*/); // would also freeze the dots at every loop wrap

@@ -18,9 +18,10 @@ const start = Math.min(1, communities.length - 1);
           <Image src={standIn} alt="Speaking at a PH100 event, pointing at a screen of photos" widths={[480, 720, 768]} sizes="(min-width: 1024px) 720px, 560px" format="webp" class="cm-img absolute inset-0 size-full object-cover" />
           <span aria-hidden="true" class="cm-tint absolute inset-0" />
           <span aria-hidden="true" class="cm-fade absolute inset-x-0 bottom-0 h-[60%]" />
-          <div data-caption class="cm-cap absolute inset-x-5 bottom-5 flex flex-col gap-1.5 md:inset-x-8 md:bottom-7">
-            <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[clamp(48px,4.444vw,64px)]">{c.name}</h3>
-            <p class="flex items-center gap-2.5 text-base md:text-lg">
+          <div data-caption class="cm-cap absolute inset-x-5 bottom-5 flex flex-col gap-1.5 md:inset-x-8 md:bottom-7 lg:inset-x-[calc(32*var(--u))] lg:bottom-[calc(28*var(--u))]">
+            {/* desktop: the caption scales with the slide (--u is capped by window height), so short windows keep the proportions */}
+            <h3 class="font-display text-[48px] font-black uppercase leading-none lg:text-[max(32px,calc(64*var(--u)))]">{c.name}</h3>
+            <p class="flex items-center gap-2.5 text-base md:text-lg lg:text-[max(15px,calc(18*var(--u)))]">
               {c.logo && <Image src={c.logo} alt="" width={24} densities={[1, 2]} class="size-6 bg-white object-contain" />}
               {c.role}
             </p>
